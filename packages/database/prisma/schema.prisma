@@ -1,0 +1,92 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum TaskStatus {
+  pending
+  in_progress
+  completed
+  failed
+}
+
+model Workflow {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  enabled     Boolean  @default(false)
+  nodes       Json     @default("{}")
+  connections Json     @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  webhooks    Webhook[]
+  executions  Execution[]
+}
+
+model Webhook {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  title      String
+  method     String
+  path       String
+  header     Json?    @default("{}")
+  secret     String?
+  isActive   Boolean  @default(true)
+  workflowId String   @db.ObjectId
+  workflow   Workflow @relation(fields: [workflowId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Credential {
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  title    String
+  platform String
+  data     Json   @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Execution {
+  id            String     @id @default(auto()) @map("_id") @db.ObjectId
+  workflowId    String     @db.ObjectId
+  workflow      Workflow   @relation(fields: [workflowId], references: [id])
+  status        TaskStatus @default(pending)
+  totalTasks    Int        @default(0)
+  taskDone      Int        @default(0)
+  inputPayload  Json       @default("{}")
+  outputPayload Json       @default("{}")
+  error         Json?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+model AvailableTriggers {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String
+  parameters  Json?
+}
+
+model AvailableActions {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String
+  parameters  Json?
+}
+
+model AvailableCredentialsApplications {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String
+  parameters  Json?
+}

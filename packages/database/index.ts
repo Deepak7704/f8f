@@ -1,15 +1,48 @@
-import mongoose, { Mongoose } from "mongoose";
+import mongoose, { type Mongoose } from "mongoose";
+import { PrismaClient } from "./generated/prisma";
+export * from "./generated/prisma";
 
-await mongoose.connect(process.env.DATABASE_URL || "").catch((error) => {
-  console.log("Error connecting to database:", error);
-});
+declare global {
+  var __DB__:
+    | {
+        prisma: PrismaClient;
+        mongoose: Mongoose;
+      }
+    | undefined;
+}
 
-const client = mongoose.connection.getClient().db("myDB");
+let prismaClient: PrismaClient;
+2;
+let mongooseClient: Mongoose;
+
+async function initDB() {
+  if (!global.__DB__) {
+    prismaClient = new PrismaClient();
+
+    mongooseClient = await mongoose.connect(process.env.DATABASE_URL || "");
+
+    global.__DB__ = { prisma: prismaClient, mongoose: mongooseClient };
+  } else {
+    prismaClient = global.__DB__.prisma;
+    mongooseClient = global.__DB__.mongoose;
+  }
+
+  return { prisma: prismaClient, mongoose: mongooseClient };
+}
+
+const { prisma, mongoose: connectedMongoose } = await initDB();
+
+const client = connectedMongoose.connection.getClient().db("f8f");
 
 const schema = mongoose.Schema;
-
 const model = mongoose.model;
-
 const ObjectId = mongoose.Types.ObjectId;
 
-export { client, schema, model, ObjectId, Mongoose };
+export {
+  prisma,
+  client,
+  schema,
+  model,
+  ObjectId,
+  connectedMongoose as mongoose,
+};

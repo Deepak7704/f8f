@@ -1,5 +1,5 @@
 import factory from "@/lib/factory";
-import { client } from "@repo/database";
+import { prisma } from "@repo/database";
 import type { Context } from "hono";
 
 export const handleCredentialDelete = factory.createHandlers(
@@ -9,9 +9,11 @@ export const handleCredentialDelete = factory.createHandlers(
       if (!id) {
         return c.json({ error: "ID is required" }, 400);
       }
-      await client
-        .collection<{ _id: string }>("credential")
-        .deleteOne({ _id: id });
+
+      await prisma.credential.delete({
+        where: { id },
+      });
+
       return c.json({ message: "Credential deleted successfully" }, 200);
     } catch (error) {
       console.error("Error deleting credential:", error);

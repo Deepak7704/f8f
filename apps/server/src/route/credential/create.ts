@@ -1,33 +1,27 @@
 import factory from "@/lib/factory";
-import { client } from "@repo/database";
+import { prisma } from "@repo/database";
 import type { Context } from "hono";
 
 export const handleCredentialCreate = factory.createHandlers(
   async (c: Context) => {
     try {
-      const { name, type, details } = await c.req.json();
-      if (!name) {
-        return c.json({ error: "Name is required" }, 400);
+      const { title, platform, data } = await c.req.json();
+      if (!title) {
+        return c.json({ error: "Title is required" }, 400);
       }
-      if (!type) {
-        return c.json({ error: "Type is required" }, 400);
-      }
-      if (!details) {
-        return c.json({ error: "Details are required" }, 400);
+      if (!platform) {
+        return c.json({ error: "Platform is required" }, 400);
       }
 
-      const newCredential = {
-        name: name.trim(),
-        type: type.trim(),
-        details,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
+      const result = await prisma.credential.create({
+        data: {
+          title: title.trim(),
+          platform: platform.trim(),
+          data: data || {},
+        },
+      });
 
-      const result = await client
-        .collection("credential")
-        .insertOne(newCredential);
-      return c.json({ id: result.insertedId, ...newCredential }, 201);
+      return c.json(result, 201);
     } catch (error) {
       console.error("Error creating credential:", error);
       return c.json({ error: "Failed to create credential" }, 500);

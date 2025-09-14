@@ -1,5 +1,5 @@
 import factory from "@/lib/factory";
-import { client } from "@repo/database";
+import { prisma } from "@repo/database";
 import type { Context } from "hono";
 
 export const handleWorkflowDelete = factory.createHandlers(
@@ -10,12 +10,13 @@ export const handleWorkflowDelete = factory.createHandlers(
         return c.json({ error: "ID is required" }, 400);
       }
 
-      await client
-        .collection<{ _id: string }>("workflow")
-        .deleteOne({ _id: id });
+      await prisma.workflow.delete({
+        where: { id },
+      });
+
       return c.json({ message: "Workflow deleted successfully" }, 200);
     } catch (error) {
-      console.error("Error deleteing workflow:", error);
+      console.error("Error deleting workflow:", error);
       return c.json({ error: "Failed to delete workflow" }, 500);
     }
   },

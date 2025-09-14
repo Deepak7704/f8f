@@ -1,5 +1,5 @@
 import factory from "@/lib/factory";
-import { client } from "@repo/database";
+import { prisma } from "@repo/database";
 import type { Context } from "hono";
 
 export const handleWorkflowUpdate = factory.createHandlers(
@@ -10,20 +10,20 @@ export const handleWorkflowUpdate = factory.createHandlers(
         return c.json({ error: "ID is required" }, 400);
       }
 
-      const { name, description } = await c.req.json();
-      if (!name) {
-        return c.json({ error: "Name is required" }, 400);
+      const { title, enabled, nodes, connections } = await c.req.json();
+      if (!title) {
+        return c.json({ error: "Title is required" }, 400);
       }
 
-      const updatedWorkflow = {
-        name,
-        description: description || "",
-        updatedAt: new Date(),
-      };
-
-      const workflow = await client
-        .collection<{ _id: string }>("workflow")
-        .updateOne({ _id: id }, { $set: updatedWorkflow });
+      const workflow = await prisma.workflow.update({
+        where: { id },
+        data: {
+          title,
+          enabled: enabled !== undefined ? enabled : false,
+          nodes: nodes !== undefined ? nodes : {},
+          connections: connections !== undefined ? connections : {},
+        },
+      });
 
       return c.json(workflow, 200);
     } catch (error) {
