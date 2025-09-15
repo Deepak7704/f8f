@@ -11,9 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as WorkflowsIndexRouteImport } from './routes/workflows/index'
 import { Route as ExecutionsIndexRouteImport } from './routes/executions/index'
 import { Route as CredentialsIndexRouteImport } from './routes/credentials/index'
 import { Route as WorkflowsWorkflowIdRouteImport } from './routes/workflows/$workflowId'
+import { Route as ExecutionsExecutionIdRouteImport } from './routes/executions/$executionId'
+import { Route as CredentialsCredentialIdRouteImport } from './routes/credentials/$credentialId'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -23,6 +26,11 @@ const LoginRoute = LoginRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkflowsIndexRoute = WorkflowsIndexRouteImport.update({
+  id: '/workflows/',
+  path: '/workflows/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExecutionsIndexRoute = ExecutionsIndexRouteImport.update({
@@ -40,54 +48,90 @@ const WorkflowsWorkflowIdRoute = WorkflowsWorkflowIdRouteImport.update({
   path: '/workflows/$workflowId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExecutionsExecutionIdRoute = ExecutionsExecutionIdRouteImport.update({
+  id: '/executions/$executionId',
+  path: '/executions/$executionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CredentialsCredentialIdRoute = CredentialsCredentialIdRouteImport.update({
+  id: '/credentials/$credentialId',
+  path: '/credentials/$credentialId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/credentials/$credentialId': typeof CredentialsCredentialIdRoute
+  '/executions/$executionId': typeof ExecutionsExecutionIdRoute
   '/workflows/$workflowId': typeof WorkflowsWorkflowIdRoute
   '/credentials': typeof CredentialsIndexRoute
   '/executions': typeof ExecutionsIndexRoute
+  '/workflows': typeof WorkflowsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/credentials/$credentialId': typeof CredentialsCredentialIdRoute
+  '/executions/$executionId': typeof ExecutionsExecutionIdRoute
   '/workflows/$workflowId': typeof WorkflowsWorkflowIdRoute
   '/credentials': typeof CredentialsIndexRoute
   '/executions': typeof ExecutionsIndexRoute
+  '/workflows': typeof WorkflowsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/credentials/$credentialId': typeof CredentialsCredentialIdRoute
+  '/executions/$executionId': typeof ExecutionsExecutionIdRoute
   '/workflows/$workflowId': typeof WorkflowsWorkflowIdRoute
   '/credentials/': typeof CredentialsIndexRoute
   '/executions/': typeof ExecutionsIndexRoute
+  '/workflows/': typeof WorkflowsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/login'
+    | '/credentials/$credentialId'
+    | '/executions/$executionId'
     | '/workflows/$workflowId'
     | '/credentials'
     | '/executions'
+    | '/workflows'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/workflows/$workflowId' | '/credentials' | '/executions'
+  to:
+    | '/'
+    | '/login'
+    | '/credentials/$credentialId'
+    | '/executions/$executionId'
+    | '/workflows/$workflowId'
+    | '/credentials'
+    | '/executions'
+    | '/workflows'
   id:
     | '__root__'
     | '/'
     | '/login'
+    | '/credentials/$credentialId'
+    | '/executions/$executionId'
     | '/workflows/$workflowId'
     | '/credentials/'
     | '/executions/'
+    | '/workflows/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
+  CredentialsCredentialIdRoute: typeof CredentialsCredentialIdRoute
+  ExecutionsExecutionIdRoute: typeof ExecutionsExecutionIdRoute
   WorkflowsWorkflowIdRoute: typeof WorkflowsWorkflowIdRoute
   CredentialsIndexRoute: typeof CredentialsIndexRoute
   ExecutionsIndexRoute: typeof ExecutionsIndexRoute
+  WorkflowsIndexRoute: typeof WorkflowsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -104,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workflows/': {
+      id: '/workflows/'
+      path: '/workflows'
+      fullPath: '/workflows'
+      preLoaderRoute: typeof WorkflowsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/executions/': {
@@ -127,15 +178,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkflowsWorkflowIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/executions/$executionId': {
+      id: '/executions/$executionId'
+      path: '/executions/$executionId'
+      fullPath: '/executions/$executionId'
+      preLoaderRoute: typeof ExecutionsExecutionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/credentials/$credentialId': {
+      id: '/credentials/$credentialId'
+      path: '/credentials/$credentialId'
+      fullPath: '/credentials/$credentialId'
+      preLoaderRoute: typeof CredentialsCredentialIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
+  CredentialsCredentialIdRoute: CredentialsCredentialIdRoute,
+  ExecutionsExecutionIdRoute: ExecutionsExecutionIdRoute,
   WorkflowsWorkflowIdRoute: WorkflowsWorkflowIdRoute,
   CredentialsIndexRoute: CredentialsIndexRoute,
   ExecutionsIndexRoute: ExecutionsIndexRoute,
+  WorkflowsIndexRoute: WorkflowsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,8 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { ModeToggle } from "./mode-toggle";
 import UserMenu from "./user-menu";
+import { cn } from "@/lib/utils";
 
-export default function Header() {
+interface HeaderProps {
+  className?: string;
+}
+
+export default function Header({ className }: HeaderProps = {}) {
   const links = [
     { to: "/", label: "Home" },
     { to: "/workflows", label: "Workflows" },
@@ -11,7 +16,7 @@ export default function Header() {
   ] as const;
 
   return (
-    <div>
+    <div className={cn("h-12", className)}>
       <div className="flex flex-row items-center justify-between px-2 py-1">
         <nav className="flex gap-4 text-lg">
           {links.map(({ to, label }) => {

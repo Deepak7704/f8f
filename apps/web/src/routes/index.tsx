@@ -1,58 +1,50 @@
 import { authClient } from "@/lib/auth-client";
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { Editor } from "@/components/workflow/editor";
 
 export const Route = createFileRoute("/")({
   component: HomeComponent,
 });
 
 const TITLE_TEXT = `
- ██████╗ ███████╗████████╗████████╗███████╗██████╗
- ██╔══██╗██╔════╝╚══██╔══╝╚══██╔══╝██╔════╝██╔══██╗
- ██████╔╝█████╗     ██║      ██║   █████╗  ██████╔╝
- ██╔══██╗██╔══╝     ██║      ██║   ██╔══╝  ██╔══██╗
- ██████╔╝███████╗   ██║      ██║   ███████╗██║  ██║
- ╚═════╝ ╚══════╝   ╚═╝      ╚═╝   ╚══════╝╚═╝  ╚═╝
-
- ████████╗    ███████╗████████╗ █████╗  ██████╗██╗  ██╗
- ╚══██╔══╝    ██╔════╝╚══██╔══╝██╔══██╗██╔════╝██║ ██╔╝
-    ██║       ███████╗   ██║   ███████║██║     █████╔╝
-    ██║       ╚════██║   ██║   ██╔══██║██║     ██╔═██╗
-    ██║       ███████║   ██║   ██║  ██║╚██████╗██║  ██╗
-    ╚═╝       ╚══════╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝
+███████╗ █████╗ ███████╗
+██╔════╝██╔══██╗██╔════╝
+█████╗  ╚█████╔╝█████╗  
+██╔══╝  ██╔══██╗██╔══╝  
+██║     ╚█████╔╝██║     
+╚═╝      ╚════╝ ╚═╝     
  `;
 
 function HomeComponent() {
   const { data: session, isPending } = authClient.useSession();
 
-  const navigate = Route.useNavigate();
-
-  useEffect(() => {
-    if (!session && !isPending) {
-      navigate({
-        to: "/login",
-      });
-    }
-  }, [session, isPending]);
-
   if (isPending) {
     return <div>Loading...</div>;
   }
 
+  if (!session) {
+    return (
+      <div className="container mx-auto max-w-3xl px-4 py-4 text-center">
+        <pre className="overflow-x-auto font-mono text-sm mb-8">
+          {TITLE_TEXT}
+        </pre>
+        <p className="text-xl text-gray-600 mb-12 max-w-2xl mx-auto">
+          Create and manage your workflows with our intuitive visual editor.
+          Build complex processes with ease using drag-and-drop functionality.
+        </p>
+        <div className="flex justify-center">
+          <Link to="/login">
+            <Button>Get Started</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-4">
-      {/* <pre className="overflow-x-auto font-mono text-sm">{TITLE_TEXT}</pre> */}
-      <div className="grid gap-6">
-        <section className="rounded-lg border p-4">
-          <h2 className="mb-2 font-medium">API Status</h2>
-        </section>
-      </div>
-      <br />
-      <div className="grid gap-6">
-        <section className="rounded-lg border p-4">
-          <p>Welcome {session?.user.name}</p>
-        </section>
-      </div>
+    <div className="container mx-auto my-auto h-screen px-4 py-4">
+      <Editor />
     </div>
   );
 }
