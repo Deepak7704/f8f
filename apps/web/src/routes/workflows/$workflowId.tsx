@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { authClient } from "@/lib/auth-client";
+import { Editor } from "@/components/workflow/editor";
 
 export const Route = createFileRoute("/workflows/$workflowId")({
   component: RouteComponent,
@@ -13,5 +14,9 @@ export const Route = createFileRoute("/workflows/$workflowId")({
 
 function RouteComponent() {
   const { workflowId } = Route.useParams();
-  return <div>Hello "/$workflowId"! {workflowId}</div>;
+  return (
+    <div className="container mx-auto my-auto h-full px-4 py-4">
+      <Editor key={workflowId} />
+    </div>
+  );
 }

@@ -3,56 +3,39 @@ import {
   applyEdgeChanges,
   applyNodeChanges,
   type Connection,
-  type Edge,
   type EdgeChange,
-  type Node,
   type NodeChange,
   ReactFlow,
   ConnectionLineType,
+  Background,
+  Controls,
+  MiniMap,
 } from "@xyflow/react";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import {
   InputPixelNode,
   OutputPixelNode,
   PixelNode,
   ProcessPixelNode,
 } from "./node/custom";
+import { useWorkflowStore } from "@/store";
+import { useTheme } from "@/components/theme-provider";
 
 export function Editor() {
-  const [nodes, setNodes] = useState<Node[]>([]);
-  const [edges, setEdges] = useState<Edge[]>([]);
-
-  const onAddNode = useCallback((type: string) => {
-    const nodeTypes = {
-      default: "pixelNode",
-      input: "inputPixelNode",
-      output: "outputPixelNode",
-      process: "processPixelNode",
-    };
-
-    const newNode: Node = {
-      id: `${type}-${Date.now()}`,
-      type: nodeTypes[type as keyof typeof nodeTypes] || "pixelNode",
-      position: { x: Math.random() * 400 + 100, y: Math.random() * 300 + 100 },
-      data: { label: `${type.toUpperCase()}` },
-    };
-    setNodes((nds) => [...nds, newNode]);
-  }, []);
+  const { nodes, edges, setNodes, setEdges } = useWorkflowStore();
+  const { resolvedTheme } = useTheme();
 
   const onNodesChange = useCallback(
-    (changes: NodeChange<Node>[]) =>
-      setNodes((nodesSnapshot) => applyNodeChanges(changes, nodesSnapshot)),
-    []
+    (changes: NodeChange[]) => setNodes(applyNodeChanges(changes, nodes)),
+    [nodes, setNodes]
   );
   const onEdgesChange = useCallback(
-    (changes: EdgeChange<Edge>[]) =>
-      setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot)),
-    []
+    (changes: EdgeChange[]) => setEdges(applyEdgeChanges(changes, edges)),
+    [edges, setEdges]
   );
   const onConnect = useCallback(
-    (params: Connection) =>
-      setEdges((edgesSnapshot) => addEdge(params, edgesSnapshot)),
-    []
+    (params: Connection) => setEdges(addEdge(params, edges)),
+    [edges, setEdges]
   );
 
   const nodeTypes = {
@@ -66,17 +49,22 @@ export function Editor() {
     <ReactFlow
       nodes={nodes}
       edges={edges}
+      colorMode={resolvedTheme as "light" | "dark"}
       onNodesChange={onNodesChange}
       onEdgesChange={onEdgesChange}
       onConnect={onConnect}
       nodeTypes={nodeTypes}
       connectionLineType={ConnectionLineType.Straight}
       fitView
-      className="bg-gray-300 h-screen"
+      className="bg-background border-2 rounded-xl"
       defaultEdgeOptions={{
         type: "smoothstep",
         style: { stroke: "#6b7280", strokeWidth: 1 },
       }}
-    />
+    >
+      <Background />
+      <Controls />
+      <MiniMap />
+    </ReactFlow>
   );
 }

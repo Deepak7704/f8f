@@ -43,7 +43,7 @@ function HomeComponent() {
   }
 
   return (
-    <div className="container mx-auto my-auto h-screen px-4 py-4">
+    <div className="container mx-auto my-auto h-full px-4 py-4">
       <Editor />
     </div>
   );
