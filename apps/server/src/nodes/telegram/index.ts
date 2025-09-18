@@ -1,4 +1,4 @@
-import TelegramBot from "node-telegram-bot-api";
+import { Bot } from "grammy";
 
 const token = process.env.TELEGRAM_BOT_TOKEN!;
 const chatId = process.env.TELEGRAM_CHAT_ID!;
@@ -11,11 +11,11 @@ if (!chatId) {
   throw new Error("TELEGRAM_CHAT_ID is not defined");
 }
 
-const bot = new TelegramBot(token, { polling: false });
+const bot = new Bot(token);
 
 export async function sendTelegramMessage(message: string) {
   try {
-    await bot.sendMessage(chatId, message, { parse_mode: "Markdown" });
+    await bot.api.sendMessage(chatId, message, { parse_mode: "MarkdownV2" });
   } catch (error) {
     console.error("Error sending Telegram message:", error);
     return false;

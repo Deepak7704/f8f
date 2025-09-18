@@ -1,0 +1,66 @@
+import factory from "@/lib/factory";
+import { prisma } from "@repo/database";
+import type { Context } from "hono";
+
+export const handleWebhookUpdate = factory.createHandlers(
+  async (c: Context) => {
+    try {
+      const { id } = c.req.param();
+      if (!id) {
+        return c.json({ error: "ID is required" }, 400);
+      }
+
+      const { title, method, path, header, secret, isActive } =
+        await c.req.json();
+
+      // Check if webhook exists
+      const existingWebhook = await prisma.webhook.findUnique({
+        where: { id },
+      });
+
+      if (!existingWebhook) {
+        return c.json({ error: "Webhook not found" }, 404);
+      }
+
+      // Prepare update data
+      const updateData: any = {};
+      if (title !== undefined) {
+        if (!title.trim()) {
+          return c.json({ error: "Title cannot be empty" }, 400);
+        }
+        updateData.title = title.trim();
+      }
+      if (method !== undefined) {
+        updateData.method = method.toUpperCase();
+      }
+      if (path !== undefined) {
+        if (!path.trim()) {
+          return c.json({ error: "Path cannot be empty" }, 400);
+        }
+        updateData.path = path.trim();
+      }
+      if (header !== undefined) {
+        updateData.header = header;
+      }
+      if (secret !== undefined) {
+        updateData.secret = secret;
+      }
+      if (isActive !== undefined) {
+        updateData.isActive = isActive;
+      }
+
+      const updatedWebhook = await prisma.webhook.update({
+        where: { id },
+        data: updateData,
+        include: {
+          workflow: true,
+        },
+      });
+
+      return c.json(updatedWebhook, 200);
+    } catch (error) {
+      console.error("Error updating webhook:", error);
+      return c.json({ error: "Failed to update webhook" }, 500);
+    }
+  },
+);

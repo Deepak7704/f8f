@@ -26,7 +26,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       },
       {
         name: "description",
-        content: "f8f is a web application",
+        content: "f8f is a workflow creation application",
       },
     ],
     links: [
