@@ -13,6 +13,7 @@ const workflow = new Schema(
       type: Object,
       default: {},
     },
+    userId: { type: String, ref: "User", required: true },
   },
   { timestamps: true, collection: "workflow" },
 );
@@ -27,6 +28,7 @@ const webhook = new Schema(
     secret: { type: String },
     isActive: { type: Boolean, default: true },
     workflowId: { type: String, ref: "Workflow", required: true },
+    userId: { type: String, ref: "User", required: true },
   },
   { timestamps: true, collection: "webhook" },
 );
@@ -40,6 +42,7 @@ const credential = new Schema(
       type: Object,
       default: {},
     },
+    userId: { type: String, ref: "User", required: true },
   },
   { timestamps: true, collection: "credential" },
 );
@@ -75,6 +78,7 @@ const execution = new Schema(
       type: Object,
       default: null,
     },
+    userId: { type: String, ref: "User", required: true },
   },
   { timestamps: true, collection: "execution" },
 );

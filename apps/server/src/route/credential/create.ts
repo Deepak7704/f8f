@@ -13,11 +13,13 @@ export const handleCredentialCreate = factory.createHandlers(
         return c.json({ error: "Platform is required" }, 400);
       }
 
+      const user = c.get("user");
       const result = await prisma.credential.create({
         data: {
           title: title.trim(),
           platform: platform.trim(),
           data: data || {},
+          userId: user.id,
         },
       });
 

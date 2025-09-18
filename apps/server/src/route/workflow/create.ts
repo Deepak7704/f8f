@@ -5,6 +5,7 @@ import type { Context } from "hono";
 export const handleWorkflowCreate = factory.createHandlers(
   async (c: Context) => {
     try {
+      const user = c.get("user");
       const { title } = await c.req.json();
       if (!title) {
         return c.json({ error: "Title is required" }, 400);
@@ -16,6 +17,7 @@ export const handleWorkflowCreate = factory.createHandlers(
           enabled: true,
           nodes: {},
           connections: {},
+          userId: user.id,
         },
       });
 

@@ -17,7 +17,7 @@ function RouteComponent() {
   return (
     <div className="container mx-auto my-auto h-full px-4 py-4">
       <div className="h-full w-full">
-        <Editor key={workflowId} />
+        <Editor workflowId={workflowId} />
       </div>
     </div>
   );

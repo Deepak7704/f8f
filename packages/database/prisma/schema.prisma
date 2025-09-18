@@ -27,6 +27,8 @@ model Workflow {
   enabled     Boolean  @default(false)
   nodes       Json     @default("{}")
   connections Json     @default("{}")
+  userId      String   @db.ObjectId
+  user        User     @relation(fields: [userId], references: [id])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   webhooks    Webhook[]
@@ -43,6 +45,8 @@ model Webhook {
   isActive   Boolean  @default(true)
   workflowId String   @db.ObjectId
   workflow   Workflow @relation(fields: [workflowId], references: [id])
+  userId     String   @db.ObjectId
+  user       User     @relation(fields: [userId], references: [id])
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 }
@@ -52,6 +56,8 @@ model Credential {
   title    String
   platform String
   data     Json   @default("{}")
+  userId   String @db.ObjectId
+  user     User   @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -66,6 +72,8 @@ model Execution {
   inputPayload  Json       @default("{}")
   outputPayload Json       @default("{}")
   error         Json?
+  userId        String     @db.ObjectId
+  user          User       @relation(fields: [userId], references: [id])
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 }
@@ -102,6 +110,10 @@ model User {
   updatedAt     DateTime  @updatedAt
   accounts      Account[]
   sessions      Session[]
+  workflows     Workflow[]
+  webhooks      Webhook[]
+  credentials   Credential[]
+  executions    Execution[]
 }
 
 model Account {

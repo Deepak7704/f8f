@@ -5,6 +5,7 @@ import type { Context } from "hono";
 export const handleWebhookDelete = factory.createHandlers(
   async (c: Context) => {
     try {
+      const user = c.get("user");
       const { id } = c.req.param();
       if (!id) {
         return c.json({ error: "ID is required" }, 400);
@@ -12,7 +13,7 @@ export const handleWebhookDelete = factory.createHandlers(
 
       // Check if webhook exists
       const existingWebhook = await prisma.webhook.findUnique({
-        where: { id },
+        where: { id, userId: user.id },
       });
 
       if (!existingWebhook) {
@@ -20,7 +21,7 @@ export const handleWebhookDelete = factory.createHandlers(
       }
 
       await prisma.webhook.delete({
-        where: { id },
+        where: { id, userId: user.id },
       });
 
       return c.json({ message: "Webhook deleted successfully" }, 200);

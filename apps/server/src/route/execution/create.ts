@@ -11,9 +11,10 @@ export const handleExecutionCreate = factory.createHandlers(
         return c.json({ error: "Workflow ID is required" }, 400);
       }
 
-      // Verify workflow exists
+      const user = c.get("user");
+      // Verify workflow exists and belongs to user
       const workflow = await prisma.workflow.findUnique({
-        where: { id: workflowId },
+        where: { id: workflowId, userId: user.id },
       });
 
       if (!workflow) {
@@ -28,6 +29,7 @@ export const handleExecutionCreate = factory.createHandlers(
           taskDone: 0,
           inputPayload: inputPayload || {},
           outputPayload: {},
+          userId: user.id,
         },
       });
 

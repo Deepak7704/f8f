@@ -6,13 +6,15 @@ import {
   type Connection,
   ConnectionLineType,
   Controls,
+  type Edge,
   type EdgeChange,
   MiniMap,
+  type Node,
   type NodeChange,
   ReactFlow,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import {
   InputPixelNode,
   OutputPixelNode,
@@ -21,10 +23,70 @@ import {
 } from "./node/custom";
 import { useWorkflowStore } from "@/store";
 import { useTheme } from "@/components/theme-provider";
+import { useWorkflowQuery } from "@/hooks/query/workflows";
+import { useUpdateWorkflowMutation } from "@/hooks/mutation/workflows";
 
-export function Editor() {
+interface EditorProps {
+  workflowId: string;
+}
+
+export function Editor({ workflowId }: EditorProps) {
   const { nodes, edges, setNodes, setEdges } = useWorkflowStore();
   const { resolvedTheme } = useTheme();
+  const { data: workflow, isLoading } = useWorkflowQuery(workflowId);
+  const updateWorkflowMutation = useUpdateWorkflowMutation();
+
+  useEffect(() => {
+    if (workflow && workflow.nodes && workflow.connections) {
+      const nodesArray: Node[] = Object.entries(workflow.nodes).map(
+        ([id, nodeData]: [string, any]) => ({
+          id,
+          ...nodeData,
+        })
+      );
+      const edgesArray: Edge[] = Object.entries(workflow.connections).map(
+        ([id, edgeData]: [string, any]) => ({
+          id,
+          ...edgeData,
+        })
+      );
+      setNodes(nodesArray);
+      setEdges(edgesArray);
+    }
+  }, [workflow, setNodes, setEdges]);
+
+  // Auto-save workflow
+  useEffect(() => {
+    if (workflow && nodes.length > 0) {
+      const nodesObj = Object.fromEntries(
+        nodes.map((node) => [
+          node.id,
+          {
+            type: node.type,
+            position: node.position,
+            data: node.data,
+          },
+        ])
+      );
+      const connectionsObj = Object.fromEntries(
+        edges.map((edge) => [
+          edge.id,
+          {
+            source: edge.source,
+            target: edge.target,
+          },
+        ])
+      );
+
+      updateWorkflowMutation.mutate({
+        id: workflowId,
+        data: {
+          nodes: nodesObj,
+          connections: connectionsObj,
+        },
+      });
+    }
+  }, [nodes, edges, workflowId, workflow, updateWorkflowMutation]);
 
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => setNodes(applyNodeChanges(changes, nodes)),

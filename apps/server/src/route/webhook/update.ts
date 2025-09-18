@@ -5,6 +5,7 @@ import type { Context } from "hono";
 export const handleWebhookUpdate = factory.createHandlers(
   async (c: Context) => {
     try {
+      const user = c.get("user");
       const { id } = c.req.param();
       if (!id) {
         return c.json({ error: "ID is required" }, 400);
@@ -15,7 +16,7 @@ export const handleWebhookUpdate = factory.createHandlers(
 
       // Check if webhook exists
       const existingWebhook = await prisma.webhook.findUnique({
-        where: { id },
+        where: { id, userId: user.id },
       });
 
       if (!existingWebhook) {
@@ -50,7 +51,7 @@ export const handleWebhookUpdate = factory.createHandlers(
       }
 
       const updatedWebhook = await prisma.webhook.update({
-        where: { id },
+        where: { id, userId: user.id },
         data: updateData,
         include: {
           workflow: true,

@@ -5,6 +5,7 @@ import type { Context } from "hono";
 export const handleExecutionDelete = factory.createHandlers(
   async (c: Context) => {
     try {
+      const user = c.get("user");
       const { id } = c.req.param();
       if (!id) {
         return c.json({ error: "ID is required" }, 400);
@@ -12,7 +13,7 @@ export const handleExecutionDelete = factory.createHandlers(
 
       // Check if execution exists
       const existingExecution = await prisma.execution.findUnique({
-        where: { id },
+        where: { id, userId: user.id },
       });
 
       if (!existingExecution) {
@@ -20,7 +21,7 @@ export const handleExecutionDelete = factory.createHandlers(
       }
 
       await prisma.execution.delete({
-        where: { id },
+        where: { id, userId: user.id },
       });
 
       return c.json({ message: "Execution deleted successfully" }, 200);

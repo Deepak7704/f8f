@@ -7,6 +7,7 @@ export type Workflow = {
   enabled: boolean;
   nodes: Record<string, any>;
   connections: Record<string, any>;
+  userId: string;
   createdAt: string;
   updatedAt: string;
 };

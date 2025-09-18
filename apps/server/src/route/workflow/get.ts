@@ -16,13 +16,14 @@ export const handleWorkflowGetAll = factory.createHandlers(
 
 export const handleWorkflowGet = factory.createHandlers(async (c: Context) => {
   try {
+    const user = c.get("user");
     const { id } = c.req.param();
     if (!id) {
       return c.json({ error: "ID is required" }, 400);
     }
 
     const workflow = await prisma.workflow.findUnique({
-      where: { id },
+      where: { id, userId: user.id },
     });
 
     if (!workflow) {

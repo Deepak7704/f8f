@@ -10,13 +10,11 @@ export const handleWorkflowUpdate = factory.createHandlers(
         return c.json({ error: "ID is required" }, 400);
       }
 
+      const user = c.get("user");
       const { title, enabled, nodes, connections } = await c.req.json();
-      if (!title) {
-        return c.json({ error: "Title is required" }, 400);
-      }
 
       const workflow = await prisma.workflow.update({
-        where: { id },
+        where: { id, userId: user.id },
         data: {
           title,
           enabled: enabled !== undefined ? enabled : false,

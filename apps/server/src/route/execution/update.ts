@@ -5,6 +5,7 @@ import type { Context } from "hono";
 export const handleExecutionUpdate = factory.createHandlers(
   async (c: Context) => {
     try {
+      const user = c.get("user");
       const { id } = c.req.param();
       if (!id) {
         return c.json({ error: "ID is required" }, 400);
@@ -15,7 +16,7 @@ export const handleExecutionUpdate = factory.createHandlers(
 
       // Check if execution exists
       const existingExecution = await prisma.execution.findUnique({
-        where: { id },
+        where: { id, userId: user.id },
       });
 
       if (!existingExecution) {
@@ -57,7 +58,7 @@ export const handleExecutionUpdate = factory.createHandlers(
       }
 
       const updatedExecution = await prisma.execution.update({
-        where: { id },
+        where: { id, userId: user.id },
         data: updateData,
         include: {
           workflow: true,

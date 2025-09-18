@@ -5,13 +5,14 @@ import type { Context } from "hono";
 export const handleCredentialDelete = factory.createHandlers(
   async (c: Context) => {
     try {
+      const user = c.get("user");
       const { id } = c.req.param();
       if (!id) {
         return c.json({ error: "ID is required" }, 400);
       }
 
       await prisma.credential.delete({
-        where: { id },
+        where: { id, userId: user.id },
       });
 
       return c.json({ message: "Credential deleted successfully" }, 200);

@@ -5,6 +5,7 @@ import type { Context } from "hono";
 export const handleCredentialUpdate = factory.createHandlers(
   async (c: Context) => {
     try {
+      const user = c.get("user");
       const { id } = c.req.param();
       if (!id) {
         return c.json({ error: "ID is required" }, 400);
@@ -14,7 +15,7 @@ export const handleCredentialUpdate = factory.createHandlers(
 
       // Check if credential exists
       const existingCredential = await prisma.credential.findUnique({
-        where: { id },
+        where: { id, userId: user.id },
       });
 
       if (!existingCredential) {
@@ -40,7 +41,7 @@ export const handleCredentialUpdate = factory.createHandlers(
       }
 
       const updatedCredential = await prisma.credential.update({
-        where: { id },
+        where: { id, userId: user.id },
         data: updateData,
       });
 

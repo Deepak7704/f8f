@@ -21,13 +21,14 @@ export const handleWebhookGetAll = factory.createHandlers(
 
 export const handleWebhookGet = factory.createHandlers(async (c: Context) => {
   try {
+    const user = c.get("user");
     const { id } = c.req.param();
     if (!id) {
       return c.json({ error: "ID is required" }, 400);
     }
 
     const webhook = await prisma.webhook.findUnique({
-      where: { id },
+      where: { id, userId: user.id },
       include: {
         workflow: true,
       },
@@ -46,13 +47,23 @@ export const handleWebhookGet = factory.createHandlers(async (c: Context) => {
 export const handleWebhookGetByWorkflow = factory.createHandlers(
   async (c: Context) => {
     try {
+      const user = c.get("user");
       const { workflowId } = c.req.param();
       if (!workflowId) {
         return c.json({ error: "Workflow ID is required" }, 400);
       }
 
+      // Ensure workflow belongs to user
+      const workflow = await prisma.workflow.findUnique({
+        where: { id: workflowId, userId: user.id },
+      });
+
+      if (!workflow) {
+        return c.json({ error: "Workflow not found" }, 404);
+      }
+
       const webhooks = await prisma.webhook.findMany({
-        where: { workflowId },
+        where: { workflowId, userId: user.id },
         include: {
           workflow: true,
         },

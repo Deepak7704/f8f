@@ -5,7 +5,21 @@ import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { appRouter } from "./routers";
 
-const app = new Hono();
+interface User {
+  id: string;
+  name?: string;
+  email: string;
+  emailVerified: boolean;
+  image?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const app = new Hono<{
+  Variables: {
+    user: User;
+  };
+}>();
 
 app.use(logger());
 app.use(
@@ -17,6 +31,22 @@ app.use(
     credentials: true,
   }),
 );
+
+app.use("/api/v1/*", async (c, next) => {
+  try {
+    const session = await auth.api.getSession({
+      headers: c.req.raw.headers,
+    });
+    if (!session || !session.user) {
+      return c.json({ error: "Unauthorized" }, 401);
+    }
+    c.set("user", session.user);
+    await next();
+  } catch (error) {
+    console.error("Auth middleware error:", error);
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+});
 
 app.use("/api/auth/*", async (c) => {
   const request = c.req.raw;

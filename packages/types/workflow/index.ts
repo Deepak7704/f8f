@@ -4,6 +4,7 @@ export interface Workflow {
   enabled: boolean;
   nodes: Record<string, any>; // JSON field for node data
   connections: Record<string, any>; // JSON field for connection data
+  userId: string;
   createdAt: Date;
   updatedAt: Date;
   webhooks?: Webhook[];
@@ -20,6 +21,7 @@ export interface Webhook {
   isActive: boolean;
   workflowId: string;
   workflow: Workflow;
+  userId: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -66,6 +68,7 @@ export interface Execution {
   inputPayload: Record<string, any>; // JSON field
   outputPayload: Record<string, any>; // JSON field
   error?: Record<string, any>; // JSON field
+  userId: string;
   createdAt: Date;
   updatedAt: Date;
 }

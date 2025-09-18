@@ -19,13 +19,14 @@ export const handleCredentialGetAll = factory.createHandlers(
 export const handleCredentialGet = factory.createHandlers(
   async (c: Context) => {
     try {
+      const user = c.get("user");
       const { id } = c.req.param();
       if (!id) {
         return c.json({ error: "ID is required" }, 400);
       }
 
       const credential = await prisma.credential.findUnique({
-        where: { id },
+        where: { id, userId: user.id },
       });
 
       if (!credential) {
