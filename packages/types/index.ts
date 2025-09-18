@@ -22,3 +22,9 @@ export type {
   UpdateExecutionRequest,
   ExecutionResponse as ExecutionsResponse,
 } from "./executions";
+
+// Form types
+export * from "./forms/webhook";
+export * from "./forms/workflow";
+export * from "./forms/email";
+export * from "./forms/telegram";

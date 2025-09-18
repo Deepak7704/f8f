@@ -1,0 +1,185 @@
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { X } from "lucide-react";
+
+interface WorkflowFormData {
+  title: string;
+  enabled: boolean;
+  description?: string;
+  tags?: string[];
+}
+
+interface WorkflowFormValidation {
+  title: boolean;
+  enabled: boolean;
+  description?: boolean;
+  tags?: boolean;
+}
+
+interface WorkflowDialogProps {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  initialData?: Partial<WorkflowFormData>;
+  onSave: (data: WorkflowFormData) => void;
+}
+
+export function WorkflowDialog({
+  isOpen,
+  onOpenChange,
+  initialData,
+  onSave,
+}: WorkflowDialogProps) {
+  const [formData, setFormData] = useState<WorkflowFormData>({
+    title: initialData?.title || "",
+    enabled: initialData?.enabled ?? true,
+    description: initialData?.description || "",
+    tags: initialData?.tags || [],
+  });
+
+  const [validation, setValidation] = useState<WorkflowFormValidation>({
+    title: true,
+    enabled: true,
+    description: true,
+    tags: true,
+  });
+
+  const [newTag, setNewTag] = useState("");
+
+  const validateForm = (): boolean => {
+    const newValidation: WorkflowFormValidation = {
+      title: !!formData.title.trim(),
+      enabled: true, // Always valid
+      description: true, // Optional
+      tags: true, // Optional
+    };
+
+    setValidation(newValidation);
+    return Object.values(newValidation).every((v) => v);
+  };
+
+  const handleSave = () => {
+    if (validateForm()) {
+      onSave(formData);
+      onOpenChange(false);
+    }
+  };
+
+  const addTag = () => {
+    if (newTag.trim() && !formData.tags!.includes(newTag.trim())) {
+      setFormData((prev) => ({
+        ...prev,
+        tags: [...(prev.tags || []), newTag.trim()],
+      }));
+      setNewTag("");
+    }
+  };
+
+  const removeTag = (tag: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      tags: prev.tags!.filter((t) => t !== tag),
+    }));
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Configure Workflow</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {/* Title */}
+          <div>
+            <Label htmlFor="title">Title</Label>
+            <Input
+              id="title"
+              value={formData.title}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, title: e.target.value }))
+              }
+              placeholder="My Workflow"
+            />
+            {!validation.title && (
+              <p className="text-sm text-red-500 mt-1">Title is required</p>
+            )}
+          </div>
+
+          {/* Enabled */}
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id="enabled"
+              checked={formData.enabled}
+              onCheckedChange={(checked) =>
+                setFormData((prev) => ({ ...prev, enabled: !!checked }))
+              }
+            />
+            <Label htmlFor="enabled">Enabled</Label>
+          </div>
+
+          {/* Description */}
+          <div>
+            <Label htmlFor="description">Description (Optional)</Label>
+            <Input
+              id="description"
+              value={formData.description}
+              onChange={(e) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  description: e.target.value,
+                }))
+              }
+              placeholder="Brief description of the workflow"
+            />
+          </div>
+
+          {/* Tags */}
+          <div>
+            <Label>Tags (Optional)</Label>
+            <div className="space-y-2">
+              {formData.tags!.map((tag) => (
+                <span
+                  key={tag}
+                  className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded"
+                >
+                  {tag}
+                  <X
+                    className="h-3 w-3 cursor-pointer"
+                    onClick={() => removeTag(tag)}
+                  />
+                </span>
+              ))}
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Add tag"
+                  value={newTag}
+                  onChange={(e) => setNewTag(e.target.value)}
+                  onKeyPress={(e) => e.key === "Enter" && addTag()}
+                />
+                <Button type="button" onClick={addTag} size="sm">
+                  Add
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button onClick={handleSave}>Save Configuration</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
