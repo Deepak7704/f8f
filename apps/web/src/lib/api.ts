@@ -2,7 +2,7 @@ import axios from "axios";
 import { toast } from "sonner";
 
 const axiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_SERVER_URL as string,
+  baseURL: import.meta.env.VITE_SERVER_URL || "http://localhost:3000",
   timeout: 10000,
   withCredentials: true,
 });
@@ -31,10 +31,9 @@ axiosInstance.interceptors.response.use(
       toast.error("Session expired, please log in again.");
       // Handle session expiration, e.g., redirect to login or refresh token
       console.error("Session expired, redirecting to login...");
-      // Redirect logic or token refresh logic can be added here
       setTimeout(() => {
-        window.location.reload();
-      }, 2000); // Reload the page after 2 seconds
+        isSessionExpired = false;
+      }, 5000);
     }
     return Promise.reject(error);
   },

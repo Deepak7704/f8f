@@ -11,18 +11,32 @@ app.use(logger());
 app.use(
   "/*",
   cors({
-    origin: process.env.CORS_ORIGIN || "",
+    origin: process.env.CORS_ORIGIN || "http://localhost:3001",
     allowMethods: ["GET", "POST", "OPTIONS", "PUT", "DELETE"],
     allowHeaders: ["Content-Type", "Authorization"],
     credentials: true,
   }),
 );
 
-app.on(["POST", "GET"], "/api/auth/**", (c) => auth.handler(c.req.raw));
+app.use("/api/auth/*", async (c) => {
+  const request = c.req.raw;
+  try {
+    const response = await auth.handler(request);
+    return response;
+  } catch (error) {
+    console.error("Auth error:", error);
+    return c.text("Auth Error", 500);
+  }
+});
 
 app.get("/", (c) => {
   return c.text("OK");
 });
 app.route("/api/v1", appRouter);
 
-export default app;
+const port = process.env.PORT || 3000;
+
+export default {
+  port,
+  fetch: app.fetch,
+};

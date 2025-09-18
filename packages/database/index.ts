@@ -12,13 +12,11 @@ declare global {
 }
 
 let prismaClient: PrismaClient;
-2;
 let mongooseClient: Mongoose;
 
 async function initDB() {
   if (!global.__DB__) {
     prismaClient = new PrismaClient();
-
     mongooseClient = await mongoose.connect(process.env.DATABASE_URL || "");
 
     global.__DB__ = { prisma: prismaClient, mongoose: mongooseClient };
