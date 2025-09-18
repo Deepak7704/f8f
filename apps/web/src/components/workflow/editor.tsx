@@ -2,15 +2,16 @@ import {
   addEdge,
   applyEdgeChanges,
   applyNodeChanges,
+  Background,
   type Connection,
+  ConnectionLineType,
+  Controls,
   type EdgeChange,
+  MiniMap,
   type NodeChange,
   ReactFlow,
-  ConnectionLineType,
-  Background,
-  Controls,
-  MiniMap,
 } from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
 import { useCallback } from "react";
 import {
   InputPixelNode,
@@ -55,16 +56,19 @@ export function Editor() {
       onConnect={onConnect}
       nodeTypes={nodeTypes}
       connectionLineType={ConnectionLineType.Straight}
-      fitView
-      className="bg-background border-2 rounded-xl"
+      fitView={nodes.length > 0}
+      nodesDraggable
+      nodesConnectable
+      elementsSelectable
+      className="h-full rounded-xl border-2 bg-background"
       defaultEdgeOptions={{
         type: "smoothstep",
         style: { stroke: "#6b7280", strokeWidth: 1 },
       }}
     >
       <Background />
-      <Controls />
-      <MiniMap />
+      <Controls position="bottom-left" />
+      <MiniMap position="bottom-right" />
     </ReactFlow>
   );
 }

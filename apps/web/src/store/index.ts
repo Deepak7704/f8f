@@ -38,6 +38,8 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
       type: nodeTypes[type as keyof typeof nodeTypes] || "pixelNode",
       position: { x: Math.random() * 400 + 100, y: Math.random() * 300 + 100 },
       data: { label: `${type.toUpperCase()}` },
+      draggable: true,
+      selectable: true,
     };
     set({ nodes: [...nodes, newNode] });
   },

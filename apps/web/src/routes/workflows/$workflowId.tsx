@@ -16,7 +16,9 @@ function RouteComponent() {
   const { workflowId } = Route.useParams();
   return (
     <div className="container mx-auto my-auto h-full px-4 py-4">
-      <Editor key={workflowId} />
+      <div className="h-full w-full">
+        <Editor key={workflowId} />
+      </div>
     </div>
   );
 }
