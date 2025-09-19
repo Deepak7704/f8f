@@ -7,23 +7,7 @@ export interface Workflow {
   userId: string;
   createdAt: Date;
   updatedAt: Date;
-  webhooks?: Webhook[];
   executions?: Execution[];
-}
-
-export interface Webhook {
-  id: string;
-  title: string;
-  method: string;
-  path: string;
-  header?: Record<string, any>; // JSON field
-  secret?: string;
-  isActive: boolean;
-  workflowId: string;
-  workflow: Workflow;
-  userId: string;
-  createdAt: Date;
-  updatedAt: Date;
 }
 
 // API request/response types
@@ -46,7 +30,6 @@ export interface WorkflowResponse {
   connections: Record<string, any>;
   createdAt: string; // API response has serialized dates
   updatedAt: string;
-  webhooks?: Webhook[];
   executions?: Execution[];
 }
 
@@ -78,10 +61,8 @@ export type { Graph } from "./graph";
 export interface WorkflowNode {
   id: string;
   type: string;
-  data: {
-    input: Record<string, string>;
-    output: string[];
-  };
+  position?: { x: number; y: number };
+  data: Record<string, any>; // Flexible data for different node types
 }
 
 export interface WorkflowEdge {

@@ -22,34 +22,19 @@ enum TaskStatus {
 }
 
 model Workflow {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  title       String
-  enabled     Boolean  @default(false)
-  userId      String   @db.ObjectId
-  user        User     @relation(fields: [userId], references: [id])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  webhooks    Webhook[]
-  executions  Execution[]
-  workflowNodes     WorkflowNode[]
-  workflowConnections WorkflowConnection[]
+   id          String   @id @default(auto()) @map("_id") @db.ObjectId
+   title       String
+   enabled     Boolean  @default(false)
+   userId      String   @db.ObjectId
+   user        User     @relation(fields: [userId], references: [id])
+   createdAt   DateTime @default(now())
+   updatedAt   DateTime @updatedAt
+   executions  Execution[]
+   workflowNodes     WorkflowNode[]
+   workflowConnections WorkflowConnection[]
 }
 
-model Webhook {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
-  title      String
-  method     String
-  path       String
-  header     Json?    @default("{}")
-  secret     String?
-  isActive   Boolean  @default(true)
-  workflowId String   @db.ObjectId
-  workflow   Workflow @relation(fields: [workflowId], references: [id])
-  userId     String   @db.ObjectId
-  user       User     @relation(fields: [userId], references: [id])
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-}
+
 
 model Credential {
   id       String @id @default(auto()) @map("_id") @db.ObjectId
@@ -132,19 +117,18 @@ model WorkflowConnection {
 
 // Better Auth models
 model User {
-  id            String    @id @default(auto()) @map("_id") @db.ObjectId
-  name          String?
-  email         String    @unique
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  accounts      Account[]
-  sessions      Session[]
-  workflows     Workflow[]
-  webhooks      Webhook[]
-  credentials   Credential[]
-  executions    Execution[]
+   id            String    @id @default(auto()) @map("_id") @db.ObjectId
+   name          String?
+   email         String    @unique
+   emailVerified Boolean   @default(false)
+   image         String?
+   createdAt     DateTime  @default(now())
+   updatedAt     DateTime  @updatedAt
+   accounts      Account[]
+   sessions      Session[]
+   workflows     Workflow[]
+   credentials   Credential[]
+   executions    Execution[]
 }
 
 model Account {

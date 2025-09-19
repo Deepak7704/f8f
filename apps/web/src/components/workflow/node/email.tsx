@@ -1,7 +1,7 @@
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { useState } from "react";
 import { EmailDialog } from "@/components/form/email/dialogs/dialog";
-import { Mail } from "lucide-react";
+import { Mail, X } from "lucide-react";
 import { useWorkflowStore } from "@/store";
 
 interface EmailNodeData {
@@ -14,6 +14,7 @@ interface EmailNodeData {
   attachments?: string[];
   selectedFields?: string[];
   onUpdate?: (nodeId: string, newData: any) => void;
+  onDelete?: (nodeId: string) => void;
   workflowParameters?: Record<string, any>;
 }
 
@@ -29,12 +30,26 @@ export function EmailNode({ data, id }: NodeProps) {
     }
   };
 
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (nodeData.onDelete) {
+      nodeData.onDelete(id);
+    }
+  };
+
   return (
     <>
       <div
-        className="px-4 py-2 shadow-md rounded-md bg-background border-2 border-border cursor-pointer hover:border-accent"
+        className="px-4 py-2 shadow-md rounded-md bg-background border-2 border-border cursor-pointer hover:border-accent relative"
         onClick={() => setIsDialogOpen(true)}
       >
+        <button
+          onClick={handleDelete}
+          className="absolute top-1 right-1 p-1 rounded-full hover:bg-destructive hover:text-destructive-foreground transition-colors"
+          title="Delete node"
+        >
+          <X className="w-3 h-3" />
+        </button>
         <div className="flex items-center">
           <Mail className="w-4 h-4 mr-2" />
           <div className="ml-2">

@@ -18,21 +18,6 @@ const workflow = new Schema(
   { timestamps: true, collection: "workflow" },
 );
 
-const webhook = new Schema(
-  {
-    _id: { type: String },
-    title: { type: String, required: true },
-    method: { type: String, required: true },
-    path: { type: String, required: true },
-    header: { type: Object },
-    secret: { type: String },
-    isActive: { type: Boolean, default: true },
-    workflowId: { type: String, ref: "Workflow", required: true },
-    userId: { type: String, ref: "User", required: true },
-  },
-  { timestamps: true, collection: "webhook" },
-);
-
 const credential = new Schema(
   {
     _id: { type: String },
@@ -110,7 +95,6 @@ const available_credentials_applications = new Schema(
   { _id: false, collection: "available_credentials_applications" },
 );
 
-const Webhook = model("Webhook", webhook);
 const Credential = model("Credential", credential);
 const Workflow = model("Workflow", workflow);
 const Execution = model("Execution", execution);
@@ -123,7 +107,6 @@ const AvailableCredentialsApplications = model(
 
 export {
   Workflow,
-  Webhook,
   Credential,
   Execution,
   AvailableTriggers,

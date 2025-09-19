@@ -29,6 +29,8 @@ export type Workflow = {
   updatedAt: string;
   workflowNodes: WorkflowNode[];
   workflowConnections: WorkflowConnection[];
+  nodes?: Record<string, any>; // For compatibility
+  connections?: Record<string, any>; // For compatibility
 };
 
 export const useWorkflowsQuery = () => {

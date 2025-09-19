@@ -41,6 +41,7 @@ interface WebhookDialogProps {
   onOpenChange: (open: boolean) => void;
   initialData?: Partial<WebhookFormData>;
   onSave: (data: WebhookFormData) => void;
+  webhookUrl?: string;
 }
 
 const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
@@ -50,6 +51,7 @@ export function WebhookDialog({
   onOpenChange,
   initialData,
   onSave,
+  webhookUrl,
 }: WebhookDialogProps) {
   const [formData, setFormData] = useState<WebhookFormData>({
     method: initialData?.method || "POST",
@@ -173,7 +175,7 @@ export function WebhookDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Configure Webhook Trigger</DialogTitle>
         </DialogHeader>
@@ -295,7 +297,7 @@ export function WebhookDialog({
                       />
                     </Badge>
                   </div>
-                ),
+                )
               )}
               <div className="grid grid-cols-4 gap-2">
                 <Input
@@ -351,7 +353,7 @@ export function WebhookDialog({
                       />
                     </Badge>
                   </div>
-                ),
+                )
               )}
               <div className="grid grid-cols-4 gap-2">
                 <Input
@@ -396,14 +398,16 @@ export function WebhookDialog({
                 {JSON.stringify(
                   {
                     method: formData.method,
-                    url: `https://your-domain.com${formData.path}${
-                      Object.keys(formData.queryParameters).length > 0
-                        ? "?" +
-                          Object.keys(formData.queryParameters)
-                            .map((key) => `${key}=value`)
-                            .join("&")
-                        : ""
-                    }`,
+                    url:
+                      webhookUrl ||
+                      `${import.meta.env.VITE_SERVER_URL}/api/v1/webhook/execute/{workflowId}${formData.path}${
+                        Object.keys(formData.queryParameters).length > 0
+                          ? "?" +
+                            Object.keys(formData.queryParameters)
+                              .map((key) => `${key}=value`)
+                              .join("&")
+                          : ""
+                      }`,
                     headers: {
                       "content-type":
                         formData.method !== "GET"
@@ -425,7 +429,7 @@ export function WebhookDialog({
                     }),
                   },
                   null,
-                  2,
+                  2
                 )}
               </pre>
               {Object.keys(formData.queryParameters).length > 0 && (

@@ -1,6 +1,6 @@
 import factory from "@/lib/factory";
 import { prisma } from "@repo/database";
-import { Webhook } from "../../classes/webhook";
+
 import type { Context } from "hono";
 
 export const handleWorkflowGetAll = factory.createHandlers(
@@ -28,7 +28,6 @@ export const handleWorkflowGet = factory.createHandlers(async (c: Context) => {
       include: {
         workflowNodes: true,
         workflowConnections: true,
-        webhooks: true,
       },
     });
 
@@ -36,17 +35,14 @@ export const handleWorkflowGet = factory.createHandlers(async (c: Context) => {
       return c.json({ error: "Workflow not found" }, 404);
     }
 
-    // Add URLs to webhook nodes
     const workflowWithUrls = {
       ...workflow,
       workflowNodes: workflow.workflowNodes.map((node) => {
         if (node.type === "webhook") {
-          const webhook = workflow.webhooks.find(
-            (w) => w.path === (node.data as any)?.path,
-          );
-          const url = webhook
-            ? Webhook.generateUrl(webhook.id, webhook.path)
-            : null;
+          const baseUrl =
+            process.env.BETTER_AUTH_URL || "http://localhost:3000";
+          const path = (node.data as any)?.path || "/";
+          const url = `${baseUrl}/api/v1/webhook/execute/${workflow.id}${path}`;
           return {
             ...node,
             data: {

@@ -1,0 +1,110 @@
+import factory from "@/lib/factory";
+import { prisma } from "@repo/database";
+import { Worker } from "../../classes/worker";
+import type { Context } from "hono";
+
+export const handleWebhookExecute = async (c: Context) => {
+  try {
+    const workflowId = c.req.param("workflowId");
+    const pathParam = c.req.param("*");
+    const path = pathParam ? `/${pathParam}` : "/";
+
+    if (!workflowId) {
+      return c.json({ error: "Workflow ID is required" }, 400);
+    }
+
+    const method = c.req.method;
+    const headers = Object.fromEntries(c.req.raw.headers.entries());
+    const query = Object.fromEntries(new URL(c.req.url).searchParams.entries());
+
+    let body;
+    try {
+      body = await c.req.json();
+    } catch {
+      body = {};
+    }
+
+    // Find workflow
+    const workflow = await prisma.workflow.findUnique({
+      where: { id: workflowId },
+      include: { workflowNodes: true },
+    });
+
+    if (!workflow) {
+      return c.json({ error: "Workflow not found" }, 404);
+    }
+
+    if (!workflow.enabled) {
+      return c.json({ error: "Workflow is not enabled" }, 400);
+    }
+
+    // Find webhook node that matches method and path
+    const webhookNode = workflow.workflowNodes.find(
+      (node) =>
+        node.type === "webhook" &&
+        node.data?.method === method &&
+        node.data?.path === path,
+    );
+
+    if (!webhookNode) {
+      return c.json({ error: "Webhook not found" }, 404);
+    }
+
+    // Validate secret if provided
+    if (webhookNode.data?.secret) {
+      const receivedSecret =
+        headers["x-webhook-secret"] || headers["authorization"];
+      if (receivedSecret !== webhookNode.data.secret) {
+        return c.json({ error: "Invalid secret" }, 401);
+      }
+    }
+
+    // Validate headers if specified
+    if (
+      webhookNode.data?.header &&
+      typeof webhookNode.data.header === "object"
+    ) {
+      for (const [key, expectedValue] of Object.entries(
+        webhookNode.data.header,
+      )) {
+        const receivedValue = headers[key.toLowerCase()];
+        if (receivedValue !== expectedValue) {
+          return c.json({ error: `Header ${key} mismatch` }, 400);
+        }
+      }
+    }
+
+    try {
+      // Create execution
+      const execution = await prisma.execution.create({
+        data: {
+          workflowId,
+          userId: workflow.userId,
+          inputPayload: {
+            method,
+            headers,
+            body,
+            query,
+            nodeId: webhookNode.id, // Add nodeId to know which webhook triggered
+          },
+          totalTasks: 0, // Will be updated by worker
+        },
+      });
+
+      // Start worker
+      await Worker.start(execution.id, workflow.userId);
+
+      return c.json({ executionId: execution.id }, 200);
+    } catch (error) {
+      return c.json(
+        {
+          error: error instanceof Error ? error.message : "Execution failed",
+        },
+        500,
+      );
+    }
+  } catch (error) {
+    console.error("Error executing webhook:", error);
+    return c.json({ error: "Failed to execute webhook" }, 500);
+  }
+};
