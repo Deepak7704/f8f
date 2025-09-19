@@ -18,6 +18,7 @@ interface TelegramNodeData {
 export function TelegramNode({ data, id }: NodeProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const nodeData = data as TelegramNodeData;
+  const { webhookParameters, nodeOutputs } = useWorkflowStore();
 
   const handleSave = (formData: TelegramNodeData) => {
     if (nodeData.onUpdate) {
@@ -60,7 +61,35 @@ export function TelegramNode({ data, id }: NodeProps) {
         onOpenChange={setIsDialogOpen}
         initialData={nodeData}
         onSave={handleSave}
-        availableParameters={nodeData.workflowParameters || {}}
+        availableParameters={{
+          // Full webhook params
+          ...webhookParameters.queryParameters,
+          ...webhookParameters.bodyParameters,
+          // Simple webhook params
+          ...Object.entries(webhookParameters.queryParameters).reduce(
+            (acc, [key, param]) => {
+              const simple = key.split(".").pop()!;
+              if (!acc[simple]) acc[simple] = param;
+              return acc;
+            },
+            {} as Record<string, any>
+          ),
+          ...Object.entries(webhookParameters.bodyParameters).reduce(
+            (acc, [key, param]) => {
+              const simple = key.split(".").pop()!;
+              if (!acc[simple]) acc[simple] = param;
+              return acc;
+            },
+            {} as Record<string, any>
+          ),
+          // Node outputs
+          ...Object.fromEntries(
+            Object.entries(nodeOutputs).map(([nodeId, outputs]) => [
+              nodeId,
+              Object.keys(outputs).join(", "),
+            ])
+          ),
+        }}
       />
     </>
   );

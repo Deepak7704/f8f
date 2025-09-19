@@ -1,4 +1,5 @@
 import { useState } from "react";
+import React from "react";
 import {
   Dialog,
   DialogContent,
@@ -9,6 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { X } from "lucide-react";
 
 interface EmailFormData {
@@ -156,69 +164,206 @@ export function EmailDialog({
         </DialogHeader>
 
         <div className="space-y-6">
-          {/* To and From */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="to">To *</Label>
-              <select
-                id="to"
-                value={formData.to}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, to: e.target.value }))
+          <div>
+            <Label htmlFor="to">To *</Label>
+            <div className="space-y-2">
+              <Select
+                value={formData.to.startsWith("{{") ? formData.to : ""}
+                onValueChange={(value) =>
+                  setFormData((prev) => ({ ...prev, to: value }))
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
               >
-                <option value="">Select parameter</option>
-                {Object.keys(availableParameters).map((key) => (
-                  <option key={key} value={availableParameters[key]}>
-                    {key}: {availableParameters[key]}
-                  </option>
-                ))}
-              </select>
-              {!validation.to && (
-                <p className="text-sm text-red-500 mt-1">
-                  Valid email address required
-                </p>
-              )}
-            </div>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select parameter from webhook or workflow" />
+                </SelectTrigger>
+                <SelectContent>
+                  {/* Simple Webhook Parameters */}
+                  {Object.keys(availableParameters).some(
+                    (key) =>
+                      !key.includes(".") &&
+                      typeof availableParameters[key] === "object" &&
+                      availableParameters[key]?.type,
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Simple Webhook Parameters
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key, value]) =>
+                        !key.includes(".") &&
+                        typeof value === "object" &&
+                        value?.type,
+                    )
+                    .map(([key, value]: [string, any]) => (
+                      <SelectItem key={key} value={`{{${key}}}`}>
+                        {key} ({value.type})
+                      </SelectItem>
+                    ))}
 
-            <div>
-              <Label htmlFor="from">From (Optional)</Label>
-              <Input
-                id="from"
-                type="email"
-                value={formData.from}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, from: e.target.value }))
-                }
-                placeholder="sender@example.com"
-              />
-              {!validation.from && (
-                <p className="text-sm text-red-500 mt-1">
-                  Invalid email format
-                </p>
-              )}
+                  {/* Full Webhook Parameters */}
+                  {Object.keys(availableParameters).some(
+                    (key) => key.includes(".query.") || key.includes(".body."),
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Full Webhook Parameters
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key]) =>
+                        key.includes(".query.") || key.includes(".body."),
+                    )
+                    .map(([key, value]: [string, any]) => {
+                      const parts = key.split(".");
+                      const paramName = parts.pop()!;
+                      const source = parts.slice(-2).join(".");
+                      return (
+                        <SelectItem key={key} value={`{{${key}}}`}>
+                          {paramName} ({source}, {value.type})
+                        </SelectItem>
+                      );
+                    })}
+
+                  {/* Node Outputs */}
+                  {Object.keys(availableParameters).some(
+                    (key) =>
+                      !key.includes(".") &&
+                      typeof availableParameters[key] === "string" &&
+                      availableParameters[key].includes(", "),
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Node Outputs
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key, value]) =>
+                        !key.includes(".") &&
+                        typeof value === "string" &&
+                        value.includes(", "),
+                    )
+                    .map(([nodeId, outputKeys]) =>
+                      (outputKeys as string)
+                        .split(", ")
+                        .map((outputKey: string) => (
+                          <SelectItem
+                            key={`${nodeId}.${outputKey}`}
+                            value={`{{${nodeId}.${outputKey}}}`}
+                          >
+                            {nodeId}.{outputKey}
+                          </SelectItem>
+                        )),
+                    )
+                    .flat()}
+                </SelectContent>
+              </Select>
             </div>
+            {!validation.to && (
+              <p className="text-sm text-red-500 mt-1">
+                Valid email address required
+              </p>
+            )}
           </div>
 
           {/* Subject */}
           <div>
             <Label htmlFor="subject">Subject *</Label>
-            <select
-              id="subject"
-              value={formData.subject}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, subject: e.target.value }))
-              }
-              className="w-full px-3 py-2 border border-gray-300 rounded-md"
-            >
-              <option value="">Select parameter</option>
-              {Object.keys(availableParameters).map((key) => (
-                <option key={key} value={availableParameters[key]}>
-                  {key}: {availableParameters[key]}
-                </option>
-              ))}
-            </select>
+            <div className="space-y-2">
+              <Select
+                value={
+                  formData.subject.startsWith("{{") ? formData.subject : ""
+                }
+                onValueChange={(value) =>
+                  setFormData((prev) => ({ ...prev, subject: value }))
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select parameter from webhook or workflow" />
+                </SelectTrigger>
+                <SelectContent>
+                  {/* Simple Webhook Parameters */}
+                  {Object.keys(availableParameters).some(
+                    (key) =>
+                      !key.includes(".") &&
+                      typeof availableParameters[key] === "object" &&
+                      availableParameters[key]?.type,
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Simple Webhook Parameters
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key, value]) =>
+                        !key.includes(".") &&
+                        typeof value === "object" &&
+                        value?.type,
+                    )
+                    .map(([key, value]: [string, any]) => (
+                      <SelectItem key={key} value={`{{${key}}}`}>
+                        {key} ({value.type})
+                      </SelectItem>
+                    ))}
+
+                  {/* Full Webhook Parameters */}
+                  {Object.keys(availableParameters).some(
+                    (key) => key.includes(".query.") || key.includes(".body."),
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Full Webhook Parameters
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key]) =>
+                        key.includes(".query.") || key.includes(".body."),
+                    )
+                    .map(([key, value]: [string, any]) => {
+                      const parts = key.split(".");
+                      const paramName = parts.pop()!;
+                      const source = parts.slice(-2).join(".");
+                      return (
+                        <SelectItem key={key} value={`{{${key}}}`}>
+                          {paramName} ({source}, {value.type})
+                        </SelectItem>
+                      );
+                    })}
+
+                  {/* Node Outputs */}
+                  {Object.keys(availableParameters).some(
+                    (key) =>
+                      !key.includes(".") &&
+                      typeof availableParameters[key] === "string" &&
+                      availableParameters[key].includes(", "),
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Node Outputs
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key, value]) =>
+                        !key.includes(".") &&
+                        typeof value === "string" &&
+                        value.includes(", "),
+                    )
+                    .map(([nodeId, outputKeys]) =>
+                      (outputKeys as string)
+                        .split(", ")
+                        .map((outputKey: string) => (
+                          <SelectItem
+                            key={`${nodeId}.${outputKey}`}
+                            value={`{{${nodeId}.${outputKey}}}`}
+                          >
+                            {nodeId}.{outputKey}
+                          </SelectItem>
+                        )),
+                    )
+                    .flat()}
+                </SelectContent>
+              </Select>
+            </div>
             {!validation.subject && (
               <p className="text-sm text-red-500 mt-1">Subject is required</p>
             )}
@@ -227,113 +372,102 @@ export function EmailDialog({
           {/* Body */}
           <div>
             <Label htmlFor="body">Body *</Label>
-            <select
-              id="body"
-              value={formData.body}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, body: e.target.value }))
-              }
-              className="w-full px-3 py-2 border border-gray-300 rounded-md"
-            >
-              <option value="">Select parameter</option>
-              {Object.keys(availableParameters).map((key) => (
-                <option key={key} value={availableParameters[key]}>
-                  {key}: {availableParameters[key]}
-                </option>
-              ))}
-            </select>
+            <div className="space-y-2">
+              <Select
+                value={formData.body.startsWith("{{") ? formData.body : ""}
+                onValueChange={(value) =>
+                  setFormData((prev) => ({ ...prev, body: value }))
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select parameter from webhook or workflow" />
+                </SelectTrigger>
+                <SelectContent>
+                  {/* Simple Webhook Parameters */}
+                  {Object.keys(availableParameters).some(
+                    (key) =>
+                      !key.includes(".") &&
+                      typeof availableParameters[key] === "object" &&
+                      availableParameters[key]?.type,
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Simple Webhook Parameters
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key, value]) =>
+                        !key.includes(".") &&
+                        typeof value === "object" &&
+                        value?.type,
+                    )
+                    .map(([key, value]: [string, any]) => (
+                      <SelectItem key={key} value={`{{${key}}}`}>
+                        {key} ({value.type})
+                      </SelectItem>
+                    ))}
+
+                  {/* Full Webhook Parameters */}
+                  {Object.keys(availableParameters).some(
+                    (key) => key.includes(".query.") || key.includes(".body."),
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Full Webhook Parameters
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key]) =>
+                        key.includes(".query.") || key.includes(".body."),
+                    )
+                    .map(([key, value]: [string, any]) => {
+                      const parts = key.split(".");
+                      const paramName = parts.pop()!;
+                      const source = parts.slice(-2).join(".");
+                      return (
+                        <SelectItem key={key} value={`{{${key}}}`}>
+                          {paramName} ({source}, {value.type})
+                        </SelectItem>
+                      );
+                    })}
+
+                  {/* Node Outputs */}
+                  {Object.keys(availableParameters).some(
+                    (key) =>
+                      !key.includes(".") &&
+                      typeof availableParameters[key] === "string" &&
+                      availableParameters[key].includes(", "),
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Node Outputs
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key, value]) =>
+                        !key.includes(".") &&
+                        typeof value === "string" &&
+                        value.includes(", "),
+                    )
+                    .map(([nodeId, outputKeys]) =>
+                      (outputKeys as string)
+                        .split(", ")
+                        .map((outputKey: string) => (
+                          <SelectItem
+                            key={`${nodeId}.${outputKey}`}
+                            value={`{{${nodeId}.${outputKey}}}`}
+                          >
+                            {nodeId}.{outputKey}
+                          </SelectItem>
+                        )),
+                    )
+                    .flat()}
+                </SelectContent>
+              </Select>
+            </div>
             {!validation.body && (
               <p className="text-sm text-red-500 mt-1">Body is required</p>
             )}
-          </div>
-
-          {/* CC */}
-          <div>
-            <Label>CC (Optional)</Label>
-            <div className="space-y-2">
-              {formData.cc!.map((email) => (
-                <span
-                  key={email}
-                  className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 rounded"
-                >
-                  {email}
-                  <X
-                    className="h-3 w-3 cursor-pointer"
-                    onClick={() => removeCc(email)}
-                  />
-                </span>
-              ))}
-              <div className="flex gap-2">
-                <Input
-                  type="email"
-                  placeholder="cc@example.com"
-                  value={newCc}
-                  onChange={(e) => setNewCc(e.target.value)}
-                />
-                <Button type="button" onClick={addCc} size="sm">
-                  Add CC
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          {/* BCC */}
-          <div>
-            <Label>BCC (Optional)</Label>
-            <div className="space-y-2">
-              {formData.bcc!.map((email) => (
-                <span
-                  key={email}
-                  className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 rounded"
-                >
-                  {email}
-                  <X
-                    className="h-3 w-3 cursor-pointer"
-                    onClick={() => removeBcc(email)}
-                  />
-                </span>
-              ))}
-              <div className="flex gap-2">
-                <Input
-                  type="email"
-                  placeholder="bcc@example.com"
-                  value={newBcc}
-                  onChange={(e) => setNewBcc(e.target.value)}
-                />
-                <Button type="button" onClick={addBcc} size="sm">
-                  Add BCC
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          {/* Attachments */}
-          <div>
-            <Label>Attachments (Optional)</Label>
-            <div className="space-y-2">
-              {formData.attachments!.map((attachment) => (
-                <span
-                  key={attachment}
-                  className="inline-flex items-center gap-1 px-2 py-1 bg-yellow-100 rounded"
-                >
-                  {attachment}
-                  <X
-                    className="h-3 w-3 cursor-pointer"
-                    onClick={() => removeAttachment(attachment)}
-                  />
-                </span>
-              ))}
-              <div className="flex gap-2">
-                <Input
-                  placeholder="attachment.pdf"
-                  value={newAttachment}
-                  onChange={(e) => setNewAttachment(e.target.value)}
-                />
-                <Button type="button" onClick={addAttachment} size="sm">
-                  Add Attachment
-                </Button>
-              </div>
-            </div>
           </div>
         </div>
 

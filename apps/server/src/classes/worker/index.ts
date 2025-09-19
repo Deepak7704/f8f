@@ -34,9 +34,16 @@ export class Worker {
       // Get sorted nodes
       const sortedNodes = await Workflow.getSortedNodes(workflowId);
 
-      // Execute nodes sequentially
+      // Execute nodes sequentially and pass data between them
+      const nodeOutputs: Record<string, any> = {};
+      const executionContext = {
+        inputPayload: execution.inputPayload as Record<string, any>,
+        nodeOutputs,
+      };
+
       for (const node of sortedNodes) {
-        const result = await NodeRunner.execute(node);
+        const result = await NodeRunner.execute(node, executionContext);
+
         if (!result.success) {
           // Stop execution on failure
           await prisma.execution.update({
@@ -48,7 +55,11 @@ export class Worker {
           });
           break;
         }
-        // Update progress (optional, increment taskDone)
+
+        // Store node output for use by subsequent nodes
+        nodeOutputs[node.id] = result.output;
+
+        // Update progress
         await prisma.execution.update({
           where: { id: executionId },
           data: {

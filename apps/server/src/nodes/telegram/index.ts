@@ -13,9 +13,15 @@ if (!chatId) {
 
 const bot = new Bot(token);
 
-export async function sendTelegramMessage(message: string) {
+export async function sendTelegramMessage(
+  message: string,
+  dynamicChatId?: string,
+) {
   try {
-    await bot.api.sendMessage(chatId, message, { parse_mode: "MarkdownV2" });
+    const targetChatId = dynamicChatId || chatId;
+    await bot.api.sendMessage(targetChatId, message, {
+      parse_mode: "MarkdownV2",
+    });
   } catch (error) {
     console.error("Error sending Telegram message:", error);
     return false;

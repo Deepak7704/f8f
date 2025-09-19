@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
 import { X } from "lucide-react";
 
 interface WorkflowFormData {
@@ -98,12 +99,12 @@ export function WorkflowDialog({
   };
 
   const addParameter = () => {
-    if (newParamKey.trim()) {
+    if (newParamKey.trim() && newParamValue.trim()) {
       setFormData((prev) => ({
         ...prev,
         parameters: {
           ...prev.parameters,
-          [newParamKey.trim()]: newParamValue || "",
+          [newParamKey.trim()]: newParamValue.trim(),
         },
       }));
       setNewParamKey("");
@@ -176,16 +177,15 @@ export function WorkflowDialog({
             <Label>Tags (Optional)</Label>
             <div className="space-y-2">
               {formData.tags!.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded"
-                >
-                  {tag}
-                  <X
-                    className="h-3 w-3 cursor-pointer"
-                    onClick={() => removeTag(tag)}
-                  />
-                </span>
+                <div key={tag} className="flex items-center gap-2">
+                  <Badge variant="outline" className="flex items-center gap-1">
+                    {tag}
+                    <X
+                      className="h-3 w-3 cursor-pointer"
+                      onClick={() => removeTag(tag)}
+                    />
+                  </Badge>
+                </div>
               ))}
               <div className="flex gap-2">
                 <Input
@@ -207,13 +207,13 @@ export function WorkflowDialog({
             <div className="space-y-2">
               {Object.entries(formData.parameters || {}).map(([key, value]) => (
                 <div key={key} className="flex items-center gap-2">
-                  <span className="px-2 py-1 bg-blue-100 rounded">
+                  <Badge variant="outline" className="flex items-center gap-1">
                     {key}: {String(value)}
                     <X
-                      className="h-3 w-3 cursor-pointer ml-1"
+                      className="h-3 w-3 cursor-pointer"
                       onClick={() => removeParameter(key)}
                     />
-                  </span>
+                  </Badge>
                 </div>
               ))}
               <div className="flex gap-2">

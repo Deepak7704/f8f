@@ -15,20 +15,37 @@ interface WorkflowState {
   nodes: Node[];
   edges: Edge[];
   workflowParameters: Record<string, any>;
+  webhookParameters: {
+    queryParameters: Record<string, { type: string; description?: string }>;
+    bodyParameters: Record<string, { type: string; description?: string }>;
+  };
+  nodeOutputs: Record<string, Record<string, any>>;
   setNodes: (nodes: Node[]) => void;
   setEdges: (edges: Edge[]) => void;
   addNode: (type: string) => void;
   updateNodeData: (nodeId: string, newData: Record<string, any>) => void;
   setWorkflowParameters: (params: Record<string, any>) => void;
+  setWebhookParameters: (params: {
+    queryParameters: Record<string, { type: string; description?: string }>;
+    bodyParameters: Record<string, { type: string; description?: string }>;
+  }) => void;
+  setNodeOutputs: (outputs: Record<string, Record<string, any>>) => void;
 }
 
 export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   nodes: [],
   edges: [],
   workflowParameters: {},
+  webhookParameters: {
+    queryParameters: {},
+    bodyParameters: {},
+  },
+  nodeOutputs: {},
   setNodes: (nodes) => set({ nodes }),
   setEdges: (edges) => set({ edges }),
   setWorkflowParameters: (params) => set({ workflowParameters: params }),
+  setWebhookParameters: (params) => set({ webhookParameters: params }),
+  setNodeOutputs: (outputs) => set({ nodeOutputs: outputs }),
   addNode: (type) => {
     const { nodes } = get();
     const newNode: Node = {

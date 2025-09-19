@@ -14,7 +14,7 @@ import {
   ReactFlow,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import {
   InputPixelNode,
   OutputPixelNode,
@@ -32,6 +32,16 @@ import { useWorkflowQuery } from "@/hooks/query/workflows";
 import { useUpdateWorkflowMutation } from "@/hooks/mutation/workflows";
 import { useCreateExecutionMutation } from "@/hooks/mutation/executions";
 import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Copy, Check } from "lucide-react";
+import { useState } from "react";
 
 interface EditorProps {
   workflowId?: string;
@@ -42,16 +52,31 @@ export function Editor({ workflowId }: EditorProps) {
     nodes,
     edges,
     workflowParameters,
+    webhookParameters,
+    nodeOutputs,
     setNodes,
     setEdges,
     updateNodeData,
     addNode,
     setWorkflowParameters,
+    setWebhookParameters,
+    setNodeOutputs,
   } = useWorkflowStore();
   const { resolvedTheme } = useTheme();
   const { data: workflow, isLoading } = useWorkflowQuery(workflowId ?? "");
   const updateWorkflowMutation = useUpdateWorkflowMutation();
   const createExecutionMutation = useCreateExecutionMutation();
+  const [showWebhookModal, setShowWebhookModal] = useState(false);
+  const [webhookUrls, setWebhookUrls] = useState<
+    Array<{
+      path: string;
+      method: string;
+      nodeId: string;
+      queryParameters: Record<string, { type: string; description?: string }>;
+      bodyParameters: Record<string, { type: string; description?: string }>;
+    }>
+  >([]);
+  const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (workflow && workflow.workflowNodes && workflow.workflowConnections) {
@@ -78,8 +103,76 @@ export function Editor({ workflowId }: EditorProps) {
       if (workflowNode && workflowNode.data.parameters) {
         setWorkflowParameters(workflowNode.data.parameters);
       }
+
+      // Collect webhook parameters from all webhook nodes
+      const webhookNodeParams: Record<
+        string,
+        { type: string; description?: string }
+      > = {};
+
+      workflow.workflowNodes.forEach((node) => {
+        if (node.type === "webhook") {
+          // Add query parameters under node ID
+          if (node.data.queryParameters) {
+            Object.entries(
+              node.data.queryParameters as Record<
+                string,
+                { type: string; description?: string }
+              >,
+            ).forEach(([key, param]) => {
+              webhookNodeParams[`${node.id}.query.${key}`] = param;
+            });
+          }
+          // Add body parameters under node ID
+          if (node.data.bodyParameters) {
+            Object.entries(
+              node.data.bodyParameters as Record<
+                string,
+                { type: string; description?: string }
+              >,
+            ).forEach(([key, param]) => {
+              webhookNodeParams[`${node.id}.body.${key}`] = param;
+            });
+          }
+        }
+      });
+
+      setWebhookParameters({
+        queryParameters: webhookNodeParams,
+        bodyParameters: {}, // Keep empty for now, we handle everything in queryParameters
+      });
+
+      // Collect expected node outputs for parameter selection
+      const outputs: Record<string, Record<string, any>> = {};
+
+      workflow.workflowNodes.forEach((node) => {
+        if (node.type === "webhook") {
+          outputs[node.id] = {
+            query: "Object containing query parameters",
+            body: "Object containing body parameters",
+            webhook: "Complete webhook data",
+          };
+        } else if (node.type === "email") {
+          outputs[node.id] = {
+            sent: "Boolean indicating if email was sent successfully",
+          };
+        } else if (node.type === "telegram") {
+          outputs[node.id] = {
+            sent: "Boolean indicating if message was sent successfully",
+          };
+        }
+      });
+
+      setNodeOutputs(outputs);
     }
-  }, [workflow, setNodes, setEdges, setWorkflowParameters]);
+  }, [
+    workflow,
+    setNodes,
+    setEdges,
+    setWorkflowParameters,
+    setWebhookParameters,
+    setNodeOutputs,
+  ]);
 
   const handleSave = () => {
     // Validation
@@ -155,6 +248,29 @@ export function Editor({ workflowId }: EditorProps) {
       {
         onSuccess: () => {
           toast.success("Workflow saved successfully");
+
+          // Collect webhook information
+          const webhookNodes = nodes.filter((node) => node.type === "webhook");
+
+          if (webhookNodes.length > 0) {
+            const webhookInfo = webhookNodes.map((node) => ({
+              path: node.data.path as string,
+              method: (node.data.method as string) || "POST",
+              nodeId: node.id,
+              queryParameters:
+                (node.data.queryParameters as Record<
+                  string,
+                  { type: string; description?: string }
+                >) || {},
+              bodyParameters:
+                (node.data.bodyParameters as Record<
+                  string,
+                  { type: string; description?: string }
+                >) || {},
+            }));
+            setWebhookUrls(webhookInfo);
+            setShowWebhookModal(true);
+          }
         },
         onError: () => {
           toast.error("Failed to save workflow");
@@ -200,39 +316,60 @@ export function Editor({ workflowId }: EditorProps) {
     [edges, setEdges],
   );
 
-  const nodeTypes = {
-    email: (props: any) => (
-      <EmailNode
-        {...props}
-        data={{ ...props.data, onUpdate: updateNodeData, workflowParameters }}
-      />
-    ),
-    telegram: (props: any) => (
-      <TelegramNode
-        {...props}
-        data={{ ...props.data, onUpdate: updateNodeData, workflowParameters }}
-      />
-    ),
-    webhook: (props: any) => (
-      <WebhookNode
-        {...props}
-        data={{ ...props.data, onUpdate: updateNodeData, availableFields: [] }}
-      />
-    ),
-    workflow: (props: any) => (
-      <WorkflowNode
-        {...props}
-        data={{ ...props.data, onUpdate: updateNodeData, availableFields: [] }}
-      />
-    ),
-    pixelNode: PixelNode,
-    inputPixelNode: InputPixelNode,
-    outputPixelNode: OutputPixelNode,
-    processPixelNode: ProcessPixelNode,
-  };
+  const nodeTypes = useMemo(
+    () => ({
+      email: (props: any) => (
+        <EmailNode
+          {...props}
+          data={{
+            ...props.data,
+            onUpdate: updateNodeData,
+            workflowParameters,
+            webhookParameters,
+          }}
+        />
+      ),
+      telegram: (props: any) => (
+        <TelegramNode
+          {...props}
+          data={{
+            ...props.data,
+            onUpdate: updateNodeData,
+            workflowParameters,
+            webhookParameters,
+          }}
+        />
+      ),
+      webhook: (props: any) => (
+        <WebhookNode
+          {...props}
+          data={{
+            ...props.data,
+            onUpdate: updateNodeData,
+            availableFields: [],
+          }}
+        />
+      ),
+      workflow: (props: any) => (
+        <WorkflowNode
+          {...props}
+          data={{
+            ...props.data,
+            onUpdate: updateNodeData,
+            availableFields: [],
+          }}
+        />
+      ),
+      pixelNode: PixelNode,
+      inputPixelNode: InputPixelNode,
+      outputPixelNode: OutputPixelNode,
+      processPixelNode: ProcessPixelNode,
+    }),
+    [updateNodeData, workflowParameters, webhookParameters],
+  );
 
   return (
-    <div className="h-full flex">
+    <div className="h-full flex gap-2">
       <Sidebar
         onAddNode={(type) => addNode(type)}
         handleSave={handleSave}
@@ -269,6 +406,115 @@ export function Editor({ workflowId }: EditorProps) {
           <MiniMap position="bottom-right" />
         </ReactFlow>
       </div>
+
+      {/* Webhook URL Modal */}
+      <Dialog open={showWebhookModal} onOpenChange={setShowWebhookModal}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Webhook URLs Generated</DialogTitle>
+            <DialogDescription>
+              Your workflow has been saved successfully. To trigger it with
+              webhooks, create webhook endpoints using the configuration below:
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            {webhookUrls.map((webhook, index) => {
+              const baseUrl =
+                process.env.REACT_APP_API_URL || "http://localhost:3000";
+              const webhookUrl = `${baseUrl}/api/webhook/execute/webhook-${webhook.nodeId}`;
+
+              return (
+                <div key={index} className="space-y-2">
+                  <div className="flex items-center gap-2 p-3 bg-muted rounded-md">
+                    <div className="flex-1">
+                      <div className="text-sm font-medium">
+                        {webhook.method} {webhook.path}
+                      </div>
+                      <code className="text-xs break-all text-muted-foreground">
+                        {webhookUrl}
+                      </code>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        navigator.clipboard.writeText(webhookUrl);
+                        setCopiedUrl(webhookUrl);
+                        setTimeout(() => setCopiedUrl(null), 2000);
+                      }}
+                    >
+                      {copiedUrl === webhookUrl ? (
+                        <Check className="h-4 w-4" />
+                      ) : (
+                        <Copy className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
+
+                  {(Object.keys(webhook.queryParameters).length > 0 ||
+                    Object.keys(webhook.bodyParameters).length > 0) && (
+                    <div className="text-xs text-muted-foreground ml-3 space-y-2">
+                      {Object.keys(webhook.queryParameters).length > 0 && (
+                        <div>
+                          <strong>Query parameters:</strong>
+                          <ul className="list-disc list-inside mt-1">
+                            {Object.entries(webhook.queryParameters).map(
+                              ([key, param]) => (
+                                <li key={key}>
+                                  {key} ({param.type})
+                                  {param.description &&
+                                    `: ${param.description}`}
+                                </li>
+                              ),
+                            )}
+                          </ul>
+                        </div>
+                      )}
+                      {Object.keys(webhook.bodyParameters).length > 0 && (
+                        <div>
+                          <strong>Body parameters:</strong>
+                          <ul className="list-disc list-inside mt-1">
+                            {Object.entries(webhook.bodyParameters).map(
+                              ([key, param]) => (
+                                <li key={key}>
+                                  {key} ({param.type})
+                                  {param.description &&
+                                    `: ${param.description}`}
+                                </li>
+                              ),
+                            )}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
+            <div className="text-sm text-muted-foreground">
+              <p>
+                <strong>Next Steps:</strong>
+              </p>
+              <ul className="list-disc list-inside mt-2 space-y-1">
+                <li>
+                  Go to the Webhooks section to create actual webhook endpoints
+                </li>
+                <li>Use the configuration above when creating your webhooks</li>
+                <li>
+                  Once created, you'll get the actual URLs to trigger your
+                  workflow
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <Button onClick={() => setShowWebhookModal(false)}>Got it</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

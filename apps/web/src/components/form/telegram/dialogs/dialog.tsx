@@ -5,16 +5,23 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { X } from "lucide-react";
 
 interface TelegramFormData {
   chatId: string;
   message: string;
-  parseMode?: "Markdown" | "HTML" | "MarkdownV2";
   disableNotification?: boolean;
   replyToMessageId?: string;
 }
@@ -35,8 +42,6 @@ interface TelegramDialogProps {
   availableParameters?: Record<string, any>;
 }
 
-const PARSE_MODES = ["Markdown", "HTML", "MarkdownV2"] as const;
-
 export function TelegramDialog({
   isOpen,
   onOpenChange,
@@ -47,7 +52,6 @@ export function TelegramDialog({
   const [formData, setFormData] = useState<TelegramFormData>({
     chatId: initialData?.chatId || "",
     message: initialData?.message || "",
-    parseMode: initialData?.parseMode,
     disableNotification: initialData?.disableNotification ?? false,
     replyToMessageId: initialData?.replyToMessageId || "",
   });
@@ -92,21 +96,99 @@ export function TelegramDialog({
           {/* Chat ID */}
           <div>
             <Label htmlFor="chatId">Chat ID *</Label>
-            <select
-              id="chatId"
-              value={formData.chatId}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, chatId: e.target.value }))
-              }
-              className="w-full px-3 py-2 border border-gray-300 rounded-md"
-            >
-              <option value="">Select parameter</option>
-              {Object.keys(availableParameters).map((key) => (
-                <option key={key} value={availableParameters[key]}>
-                  {key}: {availableParameters[key]}
-                </option>
-              ))}
-            </select>
+            <div className="space-y-2">
+              <Select
+                value={formData.chatId.startsWith("{{") ? formData.chatId : ""}
+                onValueChange={(value) =>
+                  setFormData((prev) => ({ ...prev, chatId: value }))
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select parameter from webhook or workflow" />
+                </SelectTrigger>
+                <SelectContent>
+                  {/* Simple Webhook Parameters */}
+                  {Object.keys(availableParameters).some(
+                    (key) =>
+                      !key.includes(".") &&
+                      typeof availableParameters[key] === "object" &&
+                      availableParameters[key]?.type,
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Simple Webhook Parameters
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key, value]) =>
+                        !key.includes(".") &&
+                        typeof value === "object" &&
+                        value?.type,
+                    )
+                    .map(([key, value]: [string, any]) => (
+                      <SelectItem key={key} value={`{{${key}}}`}>
+                        {key} ({value.type})
+                      </SelectItem>
+                    ))}
+
+                  {/* Full Webhook Parameters */}
+                  {Object.keys(availableParameters).some(
+                    (key) => key.includes(".query.") || key.includes(".body."),
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Full Webhook Parameters
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key]) =>
+                        key.includes(".query.") || key.includes(".body."),
+                    )
+                    .map(([key, value]: [string, any]) => {
+                      const parts = key.split(".");
+                      const paramName = parts.pop()!;
+                      const source = parts.slice(-2).join(".");
+                      return (
+                        <SelectItem key={key} value={`{{${key}}}`}>
+                          {paramName} ({source}, {value.type})
+                        </SelectItem>
+                      );
+                    })}
+
+                  {/* Node Outputs */}
+                  {Object.keys(availableParameters).some(
+                    (key) =>
+                      !key.includes(".") &&
+                      typeof availableParameters[key] === "string" &&
+                      availableParameters[key].includes(", "),
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Node Outputs
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key, value]) =>
+                        !key.includes(".") &&
+                        typeof value === "string" &&
+                        value.includes(", "),
+                    )
+                    .map(([nodeId, outputKeys]) =>
+                      (outputKeys as string)
+                        .split(", ")
+                        .map((outputKey: string) => (
+                          <SelectItem
+                            key={`${nodeId}.${outputKey}`}
+                            value={`{{${nodeId}.${outputKey}}}`}
+                          >
+                            {nodeId}.{outputKey}
+                          </SelectItem>
+                        )),
+                    )
+                    .flat()}
+                </SelectContent>
+              </Select>
+            </div>
             {!validation.chatId && (
               <p className="text-sm text-red-500 mt-1">Chat ID is required</p>
             )}
@@ -115,73 +197,104 @@ export function TelegramDialog({
           {/* Message */}
           <div>
             <Label htmlFor="message">Message *</Label>
-            <select
-              id="message"
-              value={formData.message}
-              onChange={(e) =>
-                setFormData((prev) => ({ ...prev, message: e.target.value }))
-              }
-              className="w-full px-3 py-2 border border-gray-300 rounded-md"
-            >
-              <option value="">Select parameter</option>
-              {Object.keys(availableParameters).map((key) => (
-                <option key={key} value={availableParameters[key]}>
-                  {key}: {availableParameters[key]}
-                </option>
-              ))}
-            </select>
+            <div className="space-y-2">
+              <Select
+                value={
+                  formData.message.startsWith("{{") ? formData.message : ""
+                }
+                onValueChange={(value) =>
+                  setFormData((prev) => ({ ...prev, message: value }))
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select parameter from webhook or workflow" />
+                </SelectTrigger>
+                <SelectContent>
+                  {/* Simple Webhook Parameters */}
+                  {Object.keys(availableParameters).some(
+                    (key) =>
+                      !key.includes(".") &&
+                      typeof availableParameters[key] === "object" &&
+                      availableParameters[key]?.type,
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Simple Webhook Parameters
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key, value]) =>
+                        !key.includes(".") &&
+                        typeof value === "object" &&
+                        value?.type,
+                    )
+                    .map(([key, value]: [string, any]) => (
+                      <SelectItem key={key} value={`{{${key}}}`}>
+                        {key} ({value.type})
+                      </SelectItem>
+                    ))}
+
+                  {/* Full Webhook Parameters */}
+                  {Object.keys(availableParameters).some(
+                    (key) => key.includes(".query.") || key.includes(".body."),
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Full Webhook Parameters
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key]) =>
+                        key.includes(".query.") || key.includes(".body."),
+                    )
+                    .map(([key, value]: [string, any]) => {
+                      const parts = key.split(".");
+                      const paramName = parts.pop()!;
+                      const source = parts.slice(-2).join(".");
+                      return (
+                        <SelectItem key={key} value={`{{${key}}}`}>
+                          {paramName} ({source}, {value.type})
+                        </SelectItem>
+                      );
+                    })}
+
+                  {/* Node Outputs */}
+                  {Object.keys(availableParameters).some(
+                    (key) =>
+                      !key.includes(".") &&
+                      typeof availableParameters[key] === "string" &&
+                      availableParameters[key].includes(", "),
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Node Outputs
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key, value]) =>
+                        !key.includes(".") &&
+                        typeof value === "string" &&
+                        value.includes(", "),
+                    )
+                    .map(([nodeId, outputKeys]) =>
+                      (outputKeys as string)
+                        .split(", ")
+                        .map((outputKey: string) => (
+                          <SelectItem
+                            key={`${nodeId}.${outputKey}`}
+                            value={`{{${nodeId}.${outputKey}}}`}
+                          >
+                            {nodeId}.{outputKey}
+                          </SelectItem>
+                        )),
+                    )
+                    .flat()}
+                </SelectContent>
+              </Select>
+            </div>
             {!validation.message && (
               <p className="text-sm text-red-500 mt-1">Message is required</p>
             )}
-          </div>
-
-          {/* Parse Mode and Options */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="parseMode">Parse Mode (Optional)</Label>
-              <select
-                id="parseMode"
-                value={formData.parseMode || ""}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    parseMode:
-                      (e.target.value as typeof formData.parseMode) ||
-                      undefined,
-                  }))
-                }
-                className="w-full px-3 py-2 border border-gray-300 rounded-md"
-              >
-                <option value="">None</option>
-                {PARSE_MODES.map((mode) => (
-                  <option key={mode} value={mode}>
-                    {mode}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <Label htmlFor="replyToMessageId">
-                Reply to Message ID (Optional)
-              </Label>
-              <Input
-                id="replyToMessageId"
-                value={formData.replyToMessageId}
-                onChange={(e) =>
-                  setFormData((prev) => ({
-                    ...prev,
-                    replyToMessageId: e.target.value,
-                  }))
-                }
-                placeholder="123456789"
-              />
-              {!validation.replyToMessageId && (
-                <p className="text-sm text-red-500 mt-1">
-                  Must be a valid message ID (numbers only)
-                </p>
-              )}
-            </div>
           </div>
 
           {/* Disable Notification */}

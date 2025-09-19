@@ -2,6 +2,7 @@ import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { useState } from "react";
 import { WebhookDialog } from "@/components/form/webhook/dialogs/dialog";
 import { Webhook } from "lucide-react";
+import { useWorkflowStore } from "@/store";
 
 interface WebhookNodeData {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -9,7 +10,8 @@ interface WebhookNodeData {
   headers?: Record<string, string>;
   secret?: string;
   selectedFields?: string[];
-  parameters?: Record<string, any>;
+  queryParameters?: Record<string, { type: string; description?: string }>;
+  bodyParameters?: Record<string, { type: string; description?: string }>;
   onUpdate?: (nodeId: string, newData: any) => void;
 }
 

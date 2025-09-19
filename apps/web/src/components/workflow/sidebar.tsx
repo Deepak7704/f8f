@@ -20,10 +20,10 @@ interface SidebarProps {
 }
 
 const nodeOptions = [
-  { type: "email", label: "Email" },
-  { type: "telegram", label: "Telegram" },
   { type: "webhook", label: "Webhook" },
   { type: "workflow", label: "Workflow" },
+  { type: "email", label: "Email" },
+  { type: "telegram", label: "Telegram" },
   // { type: "pixelNode", label: "Pixel Node" },
   // { type: "inputPixelNode", label: "Input Pixel Node" },
   // { type: "outputPixelNode", label: "Output Pixel Node" },
@@ -55,7 +55,7 @@ export function Sidebar({
   return (
     <div
       className={cn(
-        "w-64 bg-background border-r border-border dark:bg-background dark:border-border p-4 flex flex-col gap-2",
+        "w-64 bg-background border border-border dark:bg-background dark:border-border p-4 flex flex-col gap-2",
         className
       )}
     >

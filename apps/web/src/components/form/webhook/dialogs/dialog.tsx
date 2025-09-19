@@ -24,7 +24,9 @@ interface WebhookFormData {
   path: string;
   headers?: Record<string, string>;
   secret?: string;
-  parameters: Record<string, any>;
+  selectedFields: string[]; // Fields to extract from request body/query
+  queryParameters: Record<string, { type: string; description?: string }>; // Query parameter definitions
+  bodyParameters: Record<string, { type: string; description?: string }>; // Body parameter definitions
 }
 
 interface WebhookFormValidation {
@@ -55,7 +57,9 @@ export function WebhookDialog({
     path: initialData?.path || "",
     headers: initialData?.headers || {},
     secret: initialData?.secret || "",
-    parameters: initialData?.parameters || {},
+    selectedFields: initialData?.selectedFields || [],
+    queryParameters: initialData?.queryParameters || {},
+    bodyParameters: initialData?.bodyParameters || {},
   });
 
   const [validation, setValidation] = useState<WebhookFormValidation>({
@@ -68,8 +72,12 @@ export function WebhookDialog({
 
   const [newHeaderKey, setNewHeaderKey] = useState("");
   const [newHeaderValue, setNewHeaderValue] = useState("");
-  const [newParamKey, setNewParamKey] = useState("");
-  const [newParamValue, setNewParamValue] = useState("");
+  const [newQueryParamKey, setNewQueryParamKey] = useState("");
+  const [newQueryParamType, setNewQueryParamType] = useState("string");
+  const [newQueryParamDescription, setNewQueryParamDescription] = useState("");
+  const [newBodyParamKey, setNewBodyParamKey] = useState("");
+  const [newBodyParamType, setNewBodyParamType] = useState("string");
+  const [newBodyParamDescription, setNewBodyParamDescription] = useState("");
 
   const validateForm = (): boolean => {
     const newValidation: WebhookFormValidation = {
@@ -113,25 +121,55 @@ export function WebhookDialog({
     });
   };
 
-  const addParameter = () => {
-    if (newParamKey.trim()) {
+  const addQueryParameter = () => {
+    if (newQueryParamKey.trim()) {
       setFormData((prev) => ({
         ...prev,
-        parameters: {
-          ...prev.parameters,
-          [newParamKey.trim()]: newParamValue || null,
+        queryParameters: {
+          ...prev.queryParameters,
+          [newQueryParamKey.trim()]: {
+            type: newQueryParamType,
+            description: newQueryParamDescription || undefined,
+          },
         },
       }));
-      setNewParamKey("");
-      setNewParamValue("");
+      setNewQueryParamKey("");
+      setNewQueryParamType("string");
+      setNewQueryParamDescription("");
     }
   };
 
-  const removeParameter = (key: string) => {
+  const removeQueryParameter = (key: string) => {
     setFormData((prev) => {
-      const newParams = { ...prev.parameters };
+      const newParams = { ...prev.queryParameters };
       delete newParams[key];
-      return { ...prev, parameters: newParams };
+      return { ...prev, queryParameters: newParams };
+    });
+  };
+
+  const addBodyParameter = () => {
+    if (newBodyParamKey.trim()) {
+      setFormData((prev) => ({
+        ...prev,
+        bodyParameters: {
+          ...prev.bodyParameters,
+          [newBodyParamKey.trim()]: {
+            type: newBodyParamType,
+            description: newBodyParamDescription || undefined,
+          },
+        },
+      }));
+      setNewBodyParamKey("");
+      setNewBodyParamType("string");
+      setNewBodyParamDescription("");
+    }
+  };
+
+  const removeBodyParameter = (key: string) => {
+    setFormData((prev) => {
+      const newParams = { ...prev.bodyParameters };
+      delete newParams[key];
+      return { ...prev, bodyParameters: newParams };
     });
   };
 
@@ -237,36 +275,180 @@ export function WebhookDialog({
             </div>
           </div>
 
-          {/* Parameters */}
+          {/* Query Parameters */}
           <div>
-            <Label>Parameters (Optional)</Label>
+            <Label>Query Parameters (Optional)</Label>
+            <p className="text-sm text-muted-foreground mb-2">
+              Parameters that will be passed in the URL query string
+            </p>
             <div className="space-y-2">
-              {Object.entries(formData.parameters || {}).map(([key, value]) => (
-                <div key={key} className="flex items-center gap-2">
-                  <Badge variant="outline" className="flex items-center gap-1">
-                    {key}: {String(value)}
-                    <X
-                      className="h-3 w-3 cursor-pointer"
-                      onClick={() => removeParameter(key)}
-                    />
-                  </Badge>
-                </div>
-              ))}
-              <div className="flex gap-2">
+              {Object.entries(formData.queryParameters || {}).map(
+                ([key, param]) => (
+                  <div key={key} className="flex items-center gap-2">
+                    <Badge
+                      variant="outline"
+                      className="flex items-center gap-1"
+                    >
+                      {key} ({param.type})
+                      {param.description && `: ${param.description}`}
+                      <X
+                        className="h-3 w-3 cursor-pointer"
+                        onClick={() => removeQueryParameter(key)}
+                      />
+                    </Badge>
+                  </div>
+                )
+              )}
+              <div className="grid grid-cols-4 gap-2">
                 <Input
                   placeholder="Parameter name"
-                  value={newParamKey}
-                  onChange={(e) => setNewParamKey(e.target.value)}
+                  value={newQueryParamKey}
+                  onChange={(e) => setNewQueryParamKey(e.target.value)}
                 />
+                <Select
+                  value={newQueryParamType}
+                  onValueChange={setNewQueryParamType}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="string">String</SelectItem>
+                    <SelectItem value="number">Number</SelectItem>
+                    <SelectItem value="boolean">Boolean</SelectItem>
+                  </SelectContent>
+                </Select>
                 <Input
-                  placeholder="Parameter value"
-                  value={newParamValue}
-                  onChange={(e) => setNewParamValue(e.target.value)}
+                  placeholder="Description (optional)"
+                  value={newQueryParamDescription}
+                  onChange={(e) => setNewQueryParamDescription(e.target.value)}
                 />
-                <Button type="button" onClick={addParameter} size="sm">
+                <Button type="button" onClick={addQueryParameter} size="sm">
                   Add
                 </Button>
               </div>
+            </div>
+          </div>
+
+          {/* Body Parameters */}
+          <div>
+            <Label>Body Parameters (Optional)</Label>
+            <p className="text-sm text-muted-foreground mb-2">
+              Parameters that will be passed in the request body (for
+              POST/PUT/PATCH)
+            </p>
+            <div className="space-y-2">
+              {Object.entries(formData.bodyParameters || {}).map(
+                ([key, param]) => (
+                  <div key={key} className="flex items-center gap-2">
+                    <Badge
+                      variant="outline"
+                      className="flex items-center gap-1"
+                    >
+                      {key} ({param.type})
+                      {param.description && `: ${param.description}`}
+                      <X
+                        className="h-3 w-3 cursor-pointer"
+                        onClick={() => removeBodyParameter(key)}
+                      />
+                    </Badge>
+                  </div>
+                )
+              )}
+              <div className="grid grid-cols-4 gap-2">
+                <Input
+                  placeholder="Parameter name"
+                  value={newBodyParamKey}
+                  onChange={(e) => setNewBodyParamKey(e.target.value)}
+                />
+                <Select
+                  value={newBodyParamType}
+                  onValueChange={setNewBodyParamType}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="string">String</SelectItem>
+                    <SelectItem value="number">Number</SelectItem>
+                    <SelectItem value="boolean">Boolean</SelectItem>
+                    <SelectItem value="object">Object</SelectItem>
+                    <SelectItem value="array">Array</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Input
+                  placeholder="Description (optional)"
+                  value={newBodyParamDescription}
+                  onChange={(e) => setNewBodyParamDescription(e.target.value)}
+                />
+                <Button type="button" onClick={addBodyParameter} size="sm">
+                  Add
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <Label>Expected Request Structure</Label>
+            <div className="mt-2 p-4 bg-muted rounded-md">
+              <p className="text-sm text-muted-foreground mb-2">
+                Your webhook will receive requests with this structure:
+              </p>
+              <pre className="text-xs bg-background p-2 rounded border overflow-x-auto">
+                {JSON.stringify(
+                  {
+                    method: formData.method,
+                    url: `https://your-domain.com${formData.path}${
+                      Object.keys(formData.queryParameters).length > 0
+                        ? "?" +
+                          Object.keys(formData.queryParameters)
+                            .map((key) => `${key}=value`)
+                            .join("&")
+                        : ""
+                    }`,
+                    headers: {
+                      "content-type":
+                        formData.method !== "GET"
+                          ? "application/json"
+                          : undefined,
+                      ...(formData.secret && {
+                        "x-webhook-secret": "your-secret-here",
+                      }),
+                      ...formData.headers,
+                    },
+                    ...(formData.method !== "GET" && {
+                      body:
+                        Object.keys(formData.bodyParameters).length > 0
+                          ? formData.bodyParameters
+                          : "Any JSON data",
+                    }),
+                    ...(Object.keys(formData.queryParameters).length > 0 && {
+                      queryParameters: formData.queryParameters,
+                    }),
+                  },
+                  null,
+                  2
+                )}
+              </pre>
+              {Object.keys(formData.queryParameters).length > 0 && (
+                <div className="mt-2 text-xs text-muted-foreground">
+                  <strong>Query Parameters:</strong> Will be available in the
+                  URL as{" "}
+                  <code>
+                    ?
+                    {Object.keys(formData.queryParameters)
+                      .map((key) => `${key}=value`)
+                      .join("&")}
+                  </code>
+                </div>
+              )}
+              {Object.keys(formData.bodyParameters).length > 0 &&
+                formData.method !== "GET" && (
+                  <div className="mt-2 text-xs text-muted-foreground">
+                    <strong>Body Parameters:</strong> Will be available in the
+                    request body as JSON
+                  </div>
+                )}
             </div>
           </div>
         </div>

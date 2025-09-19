@@ -3,8 +3,9 @@ export interface WebhookFormData {
   path: string;
   headers?: Record<string, string>;
   secret?: string;
-  selectedFields: string[]; // Fields to extract from request body/query
-  parameters: Record<string, any>; // Additional parameters for the webhook
+  selectedFields: string[];
+  queryParameters: Record<string, { type: string; description?: string }>;
+  bodyParameters: Record<string, { type: string; description?: string }>;
 }
 
 export interface WebhookFormValidation {
@@ -12,6 +13,6 @@ export interface WebhookFormValidation {
   path: boolean;
   headers?: boolean;
   secret?: boolean;
-  selectedFields: boolean;
+  selectedFields?: boolean;
   parameters?: boolean;
 }
