@@ -85,7 +85,7 @@ api
   .get("/webhook/workflow/:workflowId", ...handleWebhookGetByWorkflow)
   .patch("/webhook/:id", ...handleWebhookUpdate)
   .delete("/webhook/:id", ...handleWebhookDelete)
-  .post("/webhook/execute/:webhookId", ...handleWebhookExecute);
+  .post("/webhook/execute/:webhookId/*", ...handleWebhookExecute);
 
 // Available endpoints
 api

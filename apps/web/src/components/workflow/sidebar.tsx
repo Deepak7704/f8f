@@ -68,9 +68,7 @@ export function Sidebar({
         variant="default"
         className="w-full justify-start"
       >
-        {createExecutionMutation().isPending
-          ? "Executing..."
-          : "Execute Workflow"}
+        {createExecutionMutation().isPending ? "Executing..." : "Execute Flow"}
       </Button>
       <Button
         onClick={handleSaveClick}
@@ -78,7 +76,7 @@ export function Sidebar({
         variant="default"
         className="w-full justify-start"
       >
-        {updateWorkflowMutation().isPending ? "Saving..." : "Save Workflow"}
+        {updateWorkflowMutation().isPending ? "Saving..." : "Save Flow"}
       </Button>
       <hr />
       {nodeOptions.map((option) => (
@@ -95,7 +93,7 @@ export function Sidebar({
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Save Workflow</DialogTitle>
+            <DialogTitle>Save Flow</DialogTitle>
             <DialogDescription>
               Enter a name for your workflow.
             </DialogDescription>

@@ -6,6 +6,8 @@ export const handleWebhookExecute = factory.createHandlers(
   async (c: Context) => {
     try {
       const webhookId = c.req.param("webhookId");
+      const pathParam = c.req.param("*");
+      const path = pathParam ? `/${pathParam}` : "/";
 
       if (!webhookId) {
         return c.json({ error: "Webhook ID is required" }, 400);
@@ -24,7 +26,7 @@ export const handleWebhookExecute = factory.createHandlers(
         body = {};
       }
 
-      const result = await Webhook.execute(webhookId, {
+      const result = await Webhook.execute(webhookId, path, {
         method,
         headers,
         body,

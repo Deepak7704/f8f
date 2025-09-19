@@ -33,6 +33,7 @@ import {
   useUpdateWorkflowMutation,
   useCreateWorkflowMutation,
 } from "@/hooks/mutation/workflows";
+import { useCreateWebhookMutation } from "@/hooks/mutation/webhooks";
 import { useCreateExecutionMutation } from "@/hooks/mutation/executions";
 import { toast } from "sonner";
 import {
@@ -69,6 +70,7 @@ export function Editor({ workflowId }: EditorProps) {
   const { data: workflow, isLoading } = useWorkflowQuery(workflowId ?? "");
   const updateWorkflowMutation = useUpdateWorkflowMutation();
   const createWorkflowMutation = useCreateWorkflowMutation();
+  const createWebhookMutation = useCreateWebhookMutation();
   const createExecutionMutation = useCreateExecutionMutation();
   const [showWebhookModal, setShowWebhookModal] = useState(false);
   const [webhookUrls, setWebhookUrls] = useState<
@@ -81,6 +83,67 @@ export function Editor({ workflowId }: EditorProps) {
     }>
   >([]);
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
+
+  // Update webhook parameters when nodes change
+  useEffect(() => {
+    const webhookNodeParams: Record<
+      string,
+      { type: string; description?: string }
+    > = {};
+
+    nodes.forEach((node) => {
+      if (node.type === "webhook") {
+        // Add query parameters under node ID
+        if (node.data.queryParameters) {
+          Object.entries(
+            node.data.queryParameters as Record<
+              string,
+              { type: string; description?: string }
+            >,
+          ).forEach(([key, param]) => {
+            webhookNodeParams[`${node.id}.query.${key}`] = param;
+          });
+        }
+        // Add body parameters under node ID
+        if (node.data.bodyParameters) {
+          Object.entries(
+            node.data.bodyParameters as Record<
+              string,
+              { type: string; description?: string }
+            >,
+          ).forEach(([key, param]) => {
+            webhookNodeParams[`${node.id}.body.${key}`] = param;
+          });
+        }
+      }
+    });
+
+    setWebhookParameters({
+      queryParameters: webhookNodeParams,
+      bodyParameters: {}, // Keep empty for now, we handle everything in queryParameters
+    });
+
+    // Update node outputs
+    const outputs: Record<string, Record<string, any>> = {};
+    nodes.forEach((node) => {
+      if (node.type === "webhook") {
+        outputs[node.id] = {
+          query: "Object containing query parameters",
+          body: "Object containing body parameters",
+          webhook: "Complete webhook data",
+        };
+      } else if (node.type === "email") {
+        outputs[node.id] = {
+          sent: "Boolean indicating if email was sent successfully",
+        };
+      } else if (node.type === "telegram") {
+        outputs[node.id] = {
+          sent: "Boolean indicating if message was sent successfully",
+        };
+      }
+    });
+    setNodeOutputs(outputs);
+  }, [nodes, setWebhookParameters, setNodeOutputs]);
 
   useEffect(() => {
     if (workflow && workflow.workflowNodes && workflow.workflowConnections) {
@@ -102,81 +165,13 @@ export function Editor({ workflowId }: EditorProps) {
 
       // Set workflow parameters from the workflow node
       const workflowNode = workflow.workflowNodes.find(
-        (node) => node.type === "workflow"
+        (node) => node.type === "workflow",
       );
       if (workflowNode && workflowNode.data.parameters) {
         setWorkflowParameters(workflowNode.data.parameters);
       }
-
-      // Collect webhook parameters from all webhook nodes
-      const webhookNodeParams: Record<
-        string,
-        { type: string; description?: string }
-      > = {};
-
-      workflow.workflowNodes.forEach((node) => {
-        if (node.type === "webhook") {
-          // Add query parameters under node ID
-          if (node.data.queryParameters) {
-            Object.entries(
-              node.data.queryParameters as Record<
-                string,
-                { type: string; description?: string }
-              >
-            ).forEach(([key, param]) => {
-              webhookNodeParams[`${node.id}.query.${key}`] = param;
-            });
-          }
-          // Add body parameters under node ID
-          if (node.data.bodyParameters) {
-            Object.entries(
-              node.data.bodyParameters as Record<
-                string,
-                { type: string; description?: string }
-              >
-            ).forEach(([key, param]) => {
-              webhookNodeParams[`${node.id}.body.${key}`] = param;
-            });
-          }
-        }
-      });
-
-      setWebhookParameters({
-        queryParameters: webhookNodeParams,
-        bodyParameters: {}, // Keep empty for now, we handle everything in queryParameters
-      });
-
-      // Collect expected node outputs for parameter selection
-      const outputs: Record<string, Record<string, any>> = {};
-
-      workflow.workflowNodes.forEach((node) => {
-        if (node.type === "webhook") {
-          outputs[node.id] = {
-            query: "Object containing query parameters",
-            body: "Object containing body parameters",
-            webhook: "Complete webhook data",
-          };
-        } else if (node.type === "email") {
-          outputs[node.id] = {
-            sent: "Boolean indicating if email was sent successfully",
-          };
-        } else if (node.type === "telegram") {
-          outputs[node.id] = {
-            sent: "Boolean indicating if message was sent successfully",
-          };
-        }
-      });
-
-      setNodeOutputs(outputs);
     }
-  }, [
-    workflow,
-    setNodes,
-    setEdges,
-    setWorkflowParameters,
-    setWebhookParameters,
-    setNodeOutputs,
-  ]);
+  }, [workflow, setNodes, setEdges, setWorkflowParameters]);
 
   const handleSave = () => {
     // Validation
@@ -187,19 +182,19 @@ export function Editor({ workflowId }: EditorProps) {
       if (node.type === "email") {
         if (!node.data.to || !node.data.subject || !node.data.body) {
           errors.push(
-            `Email node "${node.id}" is missing required fields (to, subject, body).`
+            `Email node "${node.id}" is missing required fields (to, subject, body).`,
           );
         }
       } else if (node.type === "telegram") {
         if (!node.data.chatId || !node.data.message) {
           errors.push(
-            `Telegram node "${node.id}" is missing required fields (chatId, message).`
+            `Telegram node "${node.id}" is missing required fields (chatId, message).`,
           );
         }
       } else if (node.type === "webhook") {
         if (!node.data.path) {
           errors.push(
-            `Webhook node "${node.id}" is missing required field (path).`
+            `Webhook node "${node.id}" is missing required field (path).`,
           );
         }
       }
@@ -226,7 +221,7 @@ export function Editor({ workflowId }: EditorProps) {
           position: node.position,
           data: node.data,
         },
-      ])
+      ]),
     );
     const connectionsObj = Object.fromEntries(
       edges.map((edge) => [
@@ -237,14 +232,12 @@ export function Editor({ workflowId }: EditorProps) {
           sourceHandle: edge.sourceHandle,
           targetHandle: edge.targetHandle,
         },
-      ])
+      ]),
     );
 
     const workflowNode = nodes.find((node) => node.type === "workflow");
-    const workflowTitle: string =
-      (workflowNode?.data?.title as string) ||
-      (workflow?.title as string) ||
-      "";
+    const workflowTitle =
+      workflowNode?.data?.title || workflow?.title || "Untitled Workflow";
 
     const saveData = {
       title: workflowTitle,
@@ -264,7 +257,7 @@ export function Editor({ workflowId }: EditorProps) {
 
             // Collect webhook information
             const webhookNodes = nodes.filter(
-              (node) => node.type === "webhook"
+              (node) => node.type === "webhook",
             );
 
             if (webhookNodes.length > 0) {
@@ -290,41 +283,69 @@ export function Editor({ workflowId }: EditorProps) {
           onError: () => {
             toast.error("Failed to save workflow");
           },
-        }
+        },
       );
     } else {
       createWorkflowMutation.mutate(saveData, {
-        onSuccess: (createdWorkflow) => {
+        onSuccess: async (createdWorkflow) => {
           toast.success("Workflow saved successfully");
 
           // Update the URL to include the new workflow ID
           window.history.replaceState(
             null,
             "",
-            `/workflows/${createdWorkflow.id}`
+            `/workflows/${createdWorkflow.id}`,
           );
 
-          // Collect webhook information
+          // Create webhooks for webhook nodes
           const webhookNodes = nodes.filter((node) => node.type === "webhook");
-
           if (webhookNodes.length > 0) {
-            const webhookInfo = webhookNodes.map((node) => ({
-              path: node.data.path as string,
-              method: (node.data.method as string) || "POST",
-              nodeId: node.id,
-              queryParameters:
-                (node.data.queryParameters as Record<
-                  string,
-                  { type: string; description?: string }
-                >) || {},
-              bodyParameters:
-                (node.data.bodyParameters as Record<
-                  string,
-                  { type: string; description?: string }
-                >) || {},
-            }));
-            setWebhookUrls(webhookInfo);
-            setShowWebhookModal(true);
+            try {
+              const webhookPromises = webhookNodes.map((node) => {
+                return new Promise((resolve, reject) => {
+                  createWebhookMutation.mutate(
+                    {
+                      title: `${createdWorkflow.title} - ${node.data.path}`,
+                      workflowId: createdWorkflow.id,
+                      method: node.data.method || "POST",
+                      path: node.data.path,
+                      header: node.data.headers || {},
+                      secret: node.data.secret || "",
+                    },
+                    {
+                      onSuccess: (webhook) => resolve(webhook),
+                      onError: (error) => reject(error),
+                    },
+                  );
+                });
+              });
+
+              const webhookResults = await Promise.all(webhookPromises);
+              console.log("Created webhooks:", webhookResults);
+
+              // Show webhook URLs
+              const webhookInfo = webhookNodes.map((node, index) => ({
+                path: node.data.path as string,
+                method: (node.data.method as string) || "POST",
+                nodeId: node.id,
+                queryParameters:
+                  (node.data.queryParameters as Record<
+                    string,
+                    { type: string; description?: string }
+                  >) || {},
+                bodyParameters:
+                  (node.data.bodyParameters as Record<
+                    string,
+                    { type: string; description?: string }
+                  >) || {},
+                url: (webhookResults[index] as any)?.url,
+              }));
+              setWebhookUrls(webhookInfo);
+              setShowWebhookModal(true);
+            } catch (error) {
+              console.error("Failed to create webhooks:", error);
+              toast.error("Workflow saved but failed to create webhooks");
+            }
           }
         },
         onError: () => {
@@ -354,21 +375,21 @@ export function Editor({ workflowId }: EditorProps) {
         onError: () => {
           toast.error("Failed to start workflow execution");
         },
-      }
+      },
     );
   };
 
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => setNodes(applyNodeChanges(changes, nodes)),
-    [nodes, setNodes]
+    [nodes, setNodes],
   );
   const onEdgesChange = useCallback(
     (changes: EdgeChange[]) => setEdges(applyEdgeChanges(changes, edges)),
-    [edges, setEdges]
+    [edges, setEdges],
   );
   const onConnect = useCallback(
     (params: Connection) => setEdges(addEdge(params, edges)),
-    [edges, setEdges]
+    [edges, setEdges],
   );
 
   const nodeTypes = useMemo(
@@ -420,7 +441,7 @@ export function Editor({ workflowId }: EditorProps) {
       outputPixelNode: OutputPixelNode,
       processPixelNode: ProcessPixelNode,
     }),
-    [updateNodeData, workflowParameters, webhookParameters]
+    [updateNodeData, workflowParameters, webhookParameters],
   );
 
   return (
@@ -523,7 +544,7 @@ export function Editor({ workflowId }: EditorProps) {
                                   {param.description &&
                                     `: ${param.description}`}
                                 </li>
-                              )
+                              ),
                             )}
                           </ul>
                         </div>
@@ -539,7 +560,7 @@ export function Editor({ workflowId }: EditorProps) {
                                   {param.description &&
                                     `: ${param.description}`}
                                 </li>
-                              )
+                              ),
                             )}
                           </ul>
                         </div>

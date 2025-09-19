@@ -48,11 +48,12 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   setNodeOutputs: (outputs) => set({ nodeOutputs: outputs }),
   addNode: (type) => {
     const { nodes } = get();
+    const defaultData = type === "workflow" ? { title: "My Workflow" } : {};
     const newNode: Node = {
       id: `${type}-${Date.now()}`,
       type,
       position: { x: Math.random() * 400 + 100, y: Math.random() * 300 + 100 },
-      data: {},
+      data: defaultData,
       draggable: true,
       selectable: true,
     };
