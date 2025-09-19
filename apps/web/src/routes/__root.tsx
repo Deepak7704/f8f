@@ -11,9 +11,6 @@ import {
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import "../index.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Sidebar } from "@/components/sidebar";
-import { useWorkflowStore } from "@/store";
-import { authClient } from "@/lib/auth-client";
 
 export interface RouterAppContext {}
 
@@ -44,8 +41,6 @@ function RootComponent() {
   const isFetching = useRouterState({
     select: (s) => s.isLoading,
   });
-  const { data: session } = authClient.useSession();
-  const { addNode } = useWorkflowStore();
 
   return (
     <>
@@ -57,19 +52,11 @@ function RootComponent() {
           disableTransitionOnChange
           storageKey="vite-ui-theme"
         >
-          <div className="flex h-screen">
-            {session && (
-              <Sidebar
-                className="sticky top-12 h-screen overflow-y-auto"
-                onAddNode={addNode}
-              />
-            )}
-            <div className="flex flex-col flex-1">
-              <Header className="sticky top-0 z-10" />
-              <main className="flex-1 overflow-hidden">
-                {isFetching ? <Loader /> : <Outlet />}
-              </main>
-            </div>
+          <div className="grid grid-rows-[auto_1fr] h-svh">
+            <Header />
+            {/* <main className="overflow-hidden"> */}
+            {isFetching ? <Loader /> : <Outlet />}
+            {/* </main> */}
           </div>
           <Toaster richColors />
         </ThemeProvider>

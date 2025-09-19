@@ -1,5 +1,6 @@
 import factory from "@/lib/factory";
 import { prisma, TaskStatus } from "@repo/database";
+import { Worker } from "../../classes/worker";
 import type { Context } from "hono";
 
 export const handleExecutionCreate = factory.createHandlers(
@@ -31,6 +32,19 @@ export const handleExecutionCreate = factory.createHandlers(
           outputPayload: {},
           userId: user.id,
         },
+      });
+
+      // Check if user is busy
+      if (Worker.isUserBusy(user.id)) {
+        return c.json(
+          { error: "User already has an active workflow execution" },
+          409,
+        );
+      }
+
+      // Start worker asynchronously
+      Worker.start(result.id, user.id).catch((error) => {
+        console.error("Worker error:", error);
       });
 
       return c.json(result, 201);

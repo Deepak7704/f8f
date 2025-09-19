@@ -24,6 +24,10 @@ export const handleWorkflowGet = factory.createHandlers(async (c: Context) => {
 
     const workflow = await prisma.workflow.findUnique({
       where: { id, userId: user.id },
+      include: {
+        workflowNodes: true,
+        workflowConnections: true,
+      },
     });
 
     if (!workflow) {

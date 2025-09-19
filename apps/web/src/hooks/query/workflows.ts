@@ -1,15 +1,34 @@
 import { useQuery } from "@tanstack/react-query";
 import axiosInstance from "@/lib/api";
 
+export type WorkflowNode = {
+  id: string;
+  workflowId: string;
+  type: string;
+  position: { x: number; y: number };
+  data: Record<string, any>;
+  createdAt: string;
+};
+
+export type WorkflowConnection = {
+  id: string;
+  workflowId: string;
+  sourceId: string;
+  targetId: string;
+  sourceHandle?: string;
+  targetHandle?: string;
+  createdAt: string;
+};
+
 export type Workflow = {
   id: string;
   title: string;
   enabled: boolean;
-  nodes: Record<string, any>;
-  connections: Record<string, any>;
   userId: string;
   createdAt: string;
   updatedAt: string;
+  workflowNodes: WorkflowNode[];
+  workflowConnections: WorkflowConnection[];
 };
 
 export const useWorkflowsQuery = () => {

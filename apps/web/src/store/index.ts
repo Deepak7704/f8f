@@ -17,6 +17,7 @@ interface WorkflowState {
   setNodes: (nodes: Node[]) => void;
   setEdges: (edges: Edge[]) => void;
   addNode: (type: string) => void;
+  updateNodeData: (nodeId: string, newData: any) => void;
 }
 
 export const useWorkflowStore = create<WorkflowState>((set, get) => ({
@@ -26,21 +27,23 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   setEdges: (edges) => set({ edges }),
   addNode: (type) => {
     const { nodes } = get();
-    const nodeTypes = {
-      pixelNode: "pixelNode",
-      inputPixelNode: "inputPixelNode",
-      outputPixelNode: "outputPixelNode",
-      processPixelNode: "processPixelNode",
-    };
-
     const newNode: Node = {
       id: `${type}-${Date.now()}`,
-      type: nodeTypes[type as keyof typeof nodeTypes] || "pixelNode",
+      type,
       position: { x: Math.random() * 400 + 100, y: Math.random() * 300 + 100 },
-      data: { label: `${type.toUpperCase()}` },
+      data: {},
       draggable: true,
       selectable: true,
     };
     set({ nodes: [...nodes, newNode] });
+  },
+  updateNodeData: (nodeId, newData) => {
+    const { nodes } = get();
+    const updatedNodes = nodes.map((node) =>
+      node.id === nodeId
+        ? { ...node, data: { ...node.data, ...newData } }
+        : node,
+    );
+    set({ nodes: updatedNodes });
   },
 }));

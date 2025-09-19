@@ -1,5 +1,5 @@
-import { useState, type SetStateAction } from "react";
-import { Button } from "./ui/button";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import {
@@ -12,23 +12,38 @@ import {
 
 interface SidebarProps {
   onAddNode: (type: string) => void;
+  handleSave: () => void;
+  updateWorkflowMutation: () => { isPending: boolean };
   className?: string;
 }
 
 const nodeOptions = [
+  { type: "email", label: "Email" },
+  { type: "telegram", label: "Telegram" },
+  { type: "webhook", label: "Webhook" },
+  { type: "workflow", label: "Workflow" },
   { type: "pixelNode", label: "Pixel Node" },
   { type: "inputPixelNode", label: "Input Pixel Node" },
   { type: "outputPixelNode", label: "Output Pixel Node" },
   { type: "processPixelNode", label: "Process Pixel Node" },
 ];
 
-export function Sidebar({ onAddNode, className }: SidebarProps) {
+export function Sidebar({
+  onAddNode,
+  handleSave,
+  updateWorkflowMutation,
+  className,
+}: SidebarProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [workflowName, setWorkflowName] = useState("");
 
-  const handleSave = () => {
-    // Placeholder for sending request
+  const handleSaveClick = () => {
+    setIsDialogOpen(true);
+  };
+
+  const handleDialogSave = () => {
     console.log("Saving workflow:", workflowName);
+    handleSave();
     setIsDialogOpen(false);
     setWorkflowName("");
   };
@@ -44,12 +59,13 @@ export function Sidebar({ onAddNode, className }: SidebarProps) {
         Add Nodes
       </h2>
       <Button
-        variant="default"
-        className="mb-4 w-full"
-        onClick={() => setIsDialogOpen(true)}
+        onClick={handleSaveClick}
+        disabled={updateWorkflowMutation().isPending}
+        className="w-full justify-start"
       >
-        Save Workflow
+        {updateWorkflowMutation().isPending ? "Saving..." : "Save Workflow"}
       </Button>
+      <hr />
       {nodeOptions.map((option) => (
         <Button
           key={option.type}
@@ -73,12 +89,10 @@ export function Sidebar({ onAddNode, className }: SidebarProps) {
             <Input
               placeholder="Workflow name"
               value={workflowName}
-              onChange={(e: { target: { value: SetStateAction<string> } }) =>
-                setWorkflowName(e.target.value)
-              }
+              onChange={(e) => setWorkflowName(e.target.value)}
             />
           </div>
-          <Button onClick={handleSave} className="w-full">
+          <Button onClick={handleDialogSave} className="w-full">
             Save
           </Button>
         </DialogContent>
