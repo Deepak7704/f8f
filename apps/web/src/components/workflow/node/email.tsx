@@ -13,7 +13,7 @@ interface EmailNodeData {
   attachments?: string[];
   selectedFields?: string[];
   onUpdate?: (nodeId: string, newData: any) => void;
-  availableFields?: string[];
+  workflowParameters?: Record<string, any>;
 }
 
 export function EmailNode({ data, id }: NodeProps) {
@@ -60,7 +60,7 @@ export function EmailNode({ data, id }: NodeProps) {
         onOpenChange={setIsDialogOpen}
         initialData={nodeData}
         onSave={handleSave}
-        availableFields={nodeData.availableFields || []}
+        availableParameters={nodeData.workflowParameters || {}}
       />
     </>
   );

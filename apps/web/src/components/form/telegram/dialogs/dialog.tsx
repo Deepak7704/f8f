@@ -17,7 +17,6 @@ interface TelegramFormData {
   parseMode?: "Markdown" | "HTML" | "MarkdownV2";
   disableNotification?: boolean;
   replyToMessageId?: string;
-  selectedFields: string[];
 }
 
 interface TelegramFormValidation {
@@ -26,7 +25,6 @@ interface TelegramFormValidation {
   parseMode?: boolean;
   disableNotification?: boolean;
   replyToMessageId?: boolean;
-  selectedFields: boolean;
 }
 
 interface TelegramDialogProps {
@@ -34,7 +32,7 @@ interface TelegramDialogProps {
   onOpenChange: (open: boolean) => void;
   initialData?: Partial<TelegramFormData>;
   onSave: (data: TelegramFormData) => void;
-  availableFields?: string[];
+  availableParameters?: Record<string, any>;
 }
 
 const PARSE_MODES = ["Markdown", "HTML", "MarkdownV2"] as const;
@@ -44,7 +42,7 @@ export function TelegramDialog({
   onOpenChange,
   initialData,
   onSave,
-  availableFields = [],
+  availableParameters = {},
 }: TelegramDialogProps) {
   const [formData, setFormData] = useState<TelegramFormData>({
     chatId: initialData?.chatId || "",
@@ -52,7 +50,6 @@ export function TelegramDialog({
     parseMode: initialData?.parseMode,
     disableNotification: initialData?.disableNotification ?? false,
     replyToMessageId: initialData?.replyToMessageId || "",
-    selectedFields: initialData?.selectedFields || [],
   });
 
   const [validation, setValidation] = useState<TelegramFormValidation>({
@@ -61,7 +58,6 @@ export function TelegramDialog({
     parseMode: true,
     disableNotification: true,
     replyToMessageId: true,
-    selectedFields: true,
   });
 
   const validateForm = (): boolean => {
@@ -72,7 +68,6 @@ export function TelegramDialog({
       disableNotification: true,
       replyToMessageId:
         !formData.replyToMessageId || /^\d+$/.test(formData.replyToMessageId),
-      selectedFields: formData.selectedFields.length > 0,
     };
 
     setValidation(newValidation);
@@ -86,15 +81,6 @@ export function TelegramDialog({
     }
   };
 
-  const toggleField = (field: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      selectedFields: prev.selectedFields.includes(field)
-        ? prev.selectedFields.filter((f) => f !== field)
-        : [...prev.selectedFields, field],
-    }));
-  };
-
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
@@ -106,14 +92,21 @@ export function TelegramDialog({
           {/* Chat ID */}
           <div>
             <Label htmlFor="chatId">Chat ID *</Label>
-            <Input
+            <select
               id="chatId"
               value={formData.chatId}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, chatId: e.target.value }))
               }
-              placeholder="@username or chat ID"
-            />
+              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+            >
+              <option value="">Select parameter</option>
+              {Object.keys(availableParameters).map((key) => (
+                <option key={key} value={availableParameters[key]}>
+                  {key}: {availableParameters[key]}
+                </option>
+              ))}
+            </select>
             {!validation.chatId && (
               <p className="text-sm text-red-500 mt-1">Chat ID is required</p>
             )}
@@ -122,15 +115,21 @@ export function TelegramDialog({
           {/* Message */}
           <div>
             <Label htmlFor="message">Message *</Label>
-            <textarea
+            <select
               id="message"
               value={formData.message}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, message: e.target.value }))
               }
-              placeholder="Message to send"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md min-h-[100px]"
-            />
+              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+            >
+              <option value="">Select parameter</option>
+              {Object.keys(availableParameters).map((key) => (
+                <option key={key} value={availableParameters[key]}>
+                  {key}: {availableParameters[key]}
+                </option>
+              ))}
+            </select>
             {!validation.message && (
               <p className="text-sm text-red-500 mt-1">Message is required</p>
             )}
@@ -198,33 +197,6 @@ export function TelegramDialog({
               }
             />
             <Label htmlFor="disableNotification">Disable Notification</Label>
-          </div>
-
-          {/* Selected Fields */}
-          <div>
-            <Label>Fields to Use from Previous Nodes</Label>
-            <div className="space-y-2">
-              {availableFields.map((field) => (
-                <div key={field} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={field}
-                    checked={formData.selectedFields.includes(field)}
-                    onCheckedChange={() => toggleField(field)}
-                  />
-                  <Label htmlFor={field}>{field}</Label>
-                </div>
-              ))}
-              {availableFields.length === 0 && (
-                <p className="text-sm text-gray-500">
-                  No fields available from previous nodes
-                </p>
-              )}
-            </div>
-            {!validation.selectedFields && (
-              <p className="text-sm text-red-500 mt-1">
-                At least one field must be selected
-              </p>
-            )}
           </div>
         </div>
 

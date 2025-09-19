@@ -11,7 +11,6 @@ interface WebhookNodeData {
   selectedFields?: string[];
   parameters?: Record<string, any>;
   onUpdate?: (nodeId: string, newData: any) => void;
-  availableFields?: string[];
 }
 
 export function WebhookNode({ data, id }: NodeProps) {
@@ -52,7 +51,6 @@ export function WebhookNode({ data, id }: NodeProps) {
         onOpenChange={setIsDialogOpen}
         initialData={nodeData}
         onSave={handleSave}
-        availableFields={nodeData.availableFields || []}
       />
     </>
   );

@@ -1,5 +1,6 @@
 import factory from "@/lib/factory";
 import { prisma } from "@repo/database";
+import { Webhook } from "../../classes/webhook";
 import type { Context } from "hono";
 
 export const handleWebhookUpdate = factory.createHandlers(
@@ -58,7 +59,27 @@ export const handleWebhookUpdate = factory.createHandlers(
         },
       });
 
-      return c.json(updatedWebhook, 200);
+      // Manage webhook state
+      try {
+        if (isActive === true && !existingWebhook.isActive) {
+          // Activating webhook
+          await Webhook.start(id);
+        } else if (isActive === false && existingWebhook.isActive) {
+          // Deactivating webhook
+          await Webhook.stop(id);
+        }
+      } catch (error) {
+        console.error("Failed to manage webhook state:", error);
+        // Don't fail the update
+      }
+
+      return c.json(
+        {
+          ...updatedWebhook,
+          url: Webhook.generateUrl(updatedWebhook.id, updatedWebhook.path),
+        },
+        200,
+      );
     } catch (error) {
       console.error("Error updating webhook:", error);
       return c.json({ error: "Failed to update webhook" }, 500);

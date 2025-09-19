@@ -14,17 +14,21 @@ export const useAppStore = create<AppState>((set) => ({
 interface WorkflowState {
   nodes: Node[];
   edges: Edge[];
+  workflowParameters: Record<string, any>;
   setNodes: (nodes: Node[]) => void;
   setEdges: (edges: Edge[]) => void;
   addNode: (type: string) => void;
   updateNodeData: (nodeId: string, newData: Record<string, any>) => void;
+  setWorkflowParameters: (params: Record<string, any>) => void;
 }
 
 export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   nodes: [],
   edges: [],
+  workflowParameters: {},
   setNodes: (nodes) => set({ nodes }),
   setEdges: (edges) => set({ edges }),
+  setWorkflowParameters: (params) => set({ workflowParameters: params }),
   addNode: (type) => {
     const { nodes } = get();
     const newNode: Node = {

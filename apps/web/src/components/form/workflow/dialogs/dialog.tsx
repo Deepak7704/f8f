@@ -16,6 +16,7 @@ interface WorkflowFormData {
   enabled: boolean;
   description?: string;
   tags?: string[];
+  parameters?: Record<string, any>;
 }
 
 interface WorkflowFormValidation {
@@ -23,6 +24,7 @@ interface WorkflowFormValidation {
   enabled: boolean;
   description?: boolean;
   tags?: boolean;
+  parameters?: boolean;
 }
 
 interface WorkflowDialogProps {
@@ -43,6 +45,7 @@ export function WorkflowDialog({
     enabled: initialData?.enabled ?? true,
     description: initialData?.description || "",
     tags: initialData?.tags || [],
+    parameters: initialData?.parameters || {},
   });
 
   const [validation, setValidation] = useState<WorkflowFormValidation>({
@@ -50,9 +53,12 @@ export function WorkflowDialog({
     enabled: true,
     description: true,
     tags: true,
+    parameters: true,
   });
 
   const [newTag, setNewTag] = useState("");
+  const [newParamKey, setNewParamKey] = useState("");
+  const [newParamValue, setNewParamValue] = useState("");
 
   const validateForm = (): boolean => {
     const newValidation: WorkflowFormValidation = {
@@ -60,6 +66,7 @@ export function WorkflowDialog({
       enabled: true, // Always valid
       description: true, // Optional
       tags: true, // Optional
+      parameters: Object.keys(formData.parameters || {}).length > 0,
     };
 
     setValidation(newValidation);
@@ -88,6 +95,28 @@ export function WorkflowDialog({
       ...prev,
       tags: prev.tags!.filter((t) => t !== tag),
     }));
+  };
+
+  const addParameter = () => {
+    if (newParamKey.trim()) {
+      setFormData((prev) => ({
+        ...prev,
+        parameters: {
+          ...prev.parameters,
+          [newParamKey.trim()]: newParamValue || "",
+        },
+      }));
+      setNewParamKey("");
+      setNewParamValue("");
+    }
+  };
+
+  const removeParameter = (key: string) => {
+    setFormData((prev) => {
+      const newParams = { ...prev.parameters };
+      delete newParams[key];
+      return { ...prev, parameters: newParams };
+    });
   };
 
   return (
@@ -169,6 +198,44 @@ export function WorkflowDialog({
                   Add
                 </Button>
               </div>
+            </div>
+          </div>
+
+          {/* Parameters */}
+          <div>
+            <Label>Parameters</Label>
+            <div className="space-y-2">
+              {Object.entries(formData.parameters || {}).map(([key, value]) => (
+                <div key={key} className="flex items-center gap-2">
+                  <span className="px-2 py-1 bg-blue-100 rounded">
+                    {key}: {String(value)}
+                    <X
+                      className="h-3 w-3 cursor-pointer ml-1"
+                      onClick={() => removeParameter(key)}
+                    />
+                  </span>
+                </div>
+              ))}
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Parameter key"
+                  value={newParamKey}
+                  onChange={(e) => setNewParamKey(e.target.value)}
+                />
+                <Input
+                  placeholder="Parameter value"
+                  value={newParamValue}
+                  onChange={(e) => setNewParamValue(e.target.value)}
+                />
+                <Button type="button" onClick={addParameter} size="sm">
+                  Add
+                </Button>
+              </div>
+              {!validation.parameters && (
+                <p className="text-sm text-red-500 mt-1">
+                  At least one parameter is required
+                </p>
+              )}
             </div>
           </div>
         </div>

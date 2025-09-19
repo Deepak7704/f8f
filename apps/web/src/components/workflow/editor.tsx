@@ -30,6 +30,7 @@ import { useWorkflowStore } from "@/store";
 import { useTheme } from "@/components/theme-provider";
 import { useWorkflowQuery } from "@/hooks/query/workflows";
 import { useUpdateWorkflowMutation } from "@/hooks/mutation/workflows";
+import { useCreateExecutionMutation } from "@/hooks/mutation/executions";
 import { toast } from "sonner";
 
 interface EditorProps {
@@ -37,11 +38,20 @@ interface EditorProps {
 }
 
 export function Editor({ workflowId }: EditorProps) {
-  const { nodes, edges, setNodes, setEdges, updateNodeData, addNode } =
-    useWorkflowStore();
+  const {
+    nodes,
+    edges,
+    workflowParameters,
+    setNodes,
+    setEdges,
+    updateNodeData,
+    addNode,
+    setWorkflowParameters,
+  } = useWorkflowStore();
   const { resolvedTheme } = useTheme();
   const { data: workflow, isLoading } = useWorkflowQuery(workflowId ?? "");
   const updateWorkflowMutation = useUpdateWorkflowMutation();
+  const createExecutionMutation = useCreateExecutionMutation();
 
   useEffect(() => {
     if (workflow && workflow.workflowNodes && workflow.workflowConnections) {
@@ -60,8 +70,16 @@ export function Editor({ workflowId }: EditorProps) {
       }));
       setNodes(nodesArray);
       setEdges(edgesArray);
+
+      // Set workflow parameters from the workflow node
+      const workflowNode = workflow.workflowNodes.find(
+        (node) => node.type === "workflow",
+      );
+      if (workflowNode && workflowNode.data.parameters) {
+        setWorkflowParameters(workflowNode.data.parameters);
+      }
     }
-  }, [workflow, setNodes, setEdges]);
+  }, [workflow, setNodes, setEdges, setWorkflowParameters]);
 
   const handleSave = () => {
     // Validation
@@ -72,19 +90,19 @@ export function Editor({ workflowId }: EditorProps) {
       if (node.type === "email") {
         if (!node.data.to || !node.data.subject || !node.data.body) {
           errors.push(
-            `Email node "${node.id}" is missing required fields (to, subject, body).`
+            `Email node "${node.id}" is missing required fields (to, subject, body).`,
           );
         }
       } else if (node.type === "telegram") {
         if (!node.data.chatId || !node.data.message) {
           errors.push(
-            `Telegram node "${node.id}" is missing required fields (chatId, message).`
+            `Telegram node "${node.id}" is missing required fields (chatId, message).`,
           );
         }
       } else if (node.type === "webhook") {
         if (!node.data.path) {
           errors.push(
-            `Webhook node "${node.id}" is missing required field (path).`
+            `Webhook node "${node.id}" is missing required field (path).`,
           );
         }
       }
@@ -111,7 +129,7 @@ export function Editor({ workflowId }: EditorProps) {
           position: node.position,
           data: node.data,
         },
-      ])
+      ]),
     );
     const connectionsObj = Object.fromEntries(
       edges.map((edge) => [
@@ -122,7 +140,7 @@ export function Editor({ workflowId }: EditorProps) {
           sourceHandle: edge.sourceHandle,
           targetHandle: edge.targetHandle,
         },
-      ])
+      ]),
     );
 
     updateWorkflowMutation.mutate(
@@ -141,34 +159,58 @@ export function Editor({ workflowId }: EditorProps) {
         onError: () => {
           toast.error("Failed to save workflow");
         },
-      }
+      },
+    );
+  };
+
+  const handleExecute = () => {
+    if (!workflowId) {
+      toast.error("Workflow must be saved first");
+      return;
+    }
+
+    createExecutionMutation.mutate(
+      {
+        workflowId,
+        inputPayload: {}, // Empty for manual execution
+      },
+      {
+        onSuccess: (execution) => {
+          toast.success("Workflow execution started", {
+            description: `Execution ID: ${execution.id}`,
+          });
+        },
+        onError: () => {
+          toast.error("Failed to start workflow execution");
+        },
+      },
     );
   };
 
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => setNodes(applyNodeChanges(changes, nodes)),
-    [nodes, setNodes]
+    [nodes, setNodes],
   );
   const onEdgesChange = useCallback(
     (changes: EdgeChange[]) => setEdges(applyEdgeChanges(changes, edges)),
-    [edges, setEdges]
+    [edges, setEdges],
   );
   const onConnect = useCallback(
     (params: Connection) => setEdges(addEdge(params, edges)),
-    [edges, setEdges]
+    [edges, setEdges],
   );
 
   const nodeTypes = {
     email: (props: any) => (
       <EmailNode
         {...props}
-        data={{ ...props.data, onUpdate: updateNodeData, availableFields: [] }}
+        data={{ ...props.data, onUpdate: updateNodeData, workflowParameters }}
       />
     ),
     telegram: (props: any) => (
       <TelegramNode
         {...props}
-        data={{ ...props.data, onUpdate: updateNodeData, availableFields: [] }}
+        data={{ ...props.data, onUpdate: updateNodeData, workflowParameters }}
       />
     ),
     webhook: (props: any) => (
@@ -194,8 +236,12 @@ export function Editor({ workflowId }: EditorProps) {
       <Sidebar
         onAddNode={(type) => addNode(type)}
         handleSave={handleSave}
+        handleExecute={handleExecute}
         updateWorkflowMutation={() => ({
           isPending: updateWorkflowMutation.isPending,
+        })}
+        createExecutionMutation={() => ({
+          isPending: createExecutionMutation.isPending,
         })}
       />
       <div className="flex-1 flex flex-col">

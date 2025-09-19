@@ -1,5 +1,6 @@
 import factory from "@/lib/factory";
 import { prisma } from "@repo/database";
+import { Webhook } from "../../classes/webhook";
 import type { Context } from "hono";
 
 export const handleWebhookDelete = factory.createHandlers(
@@ -18,6 +19,14 @@ export const handleWebhookDelete = factory.createHandlers(
 
       if (!existingWebhook) {
         return c.json({ error: "Webhook not found" }, 404);
+      }
+
+      // Stop the webhook
+      try {
+        await Webhook.stop(id);
+      } catch (error) {
+        console.error("Failed to stop webhook:", error);
+        // Continue with deletion
       }
 
       await prisma.webhook.delete({

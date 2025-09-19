@@ -13,7 +13,9 @@ import {
 interface SidebarProps {
   onAddNode: (type: string) => void;
   handleSave: () => void;
+  handleExecute: () => void;
   updateWorkflowMutation: () => { isPending: boolean };
+  createExecutionMutation: () => { isPending: boolean };
   className?: string;
 }
 
@@ -31,7 +33,9 @@ const nodeOptions = [
 export function Sidebar({
   onAddNode,
   handleSave,
+  handleExecute,
   updateWorkflowMutation,
+  createExecutionMutation,
   className,
 }: SidebarProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -56,11 +60,22 @@ export function Sidebar({
       )}
     >
       <h2 className="text-lg font-semibold mb-4 text-foreground dark:text-foreground">
-        Add Nodes
+        Workflow Actions
       </h2>
+      <Button
+        onClick={handleExecute}
+        disabled={createExecutionMutation().isPending}
+        variant="default"
+        className="w-full justify-start"
+      >
+        {createExecutionMutation().isPending
+          ? "Executing..."
+          : "Execute Workflow"}
+      </Button>
       <Button
         onClick={handleSaveClick}
         disabled={updateWorkflowMutation().isPending}
+        variant="default"
         className="w-full justify-start"
       >
         {updateWorkflowMutation().isPending ? "Saving..." : "Save Workflow"}

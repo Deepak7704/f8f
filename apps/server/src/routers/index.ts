@@ -34,6 +34,7 @@ import {
 } from "@/route/webhook/get";
 import { handleWebhookUpdate } from "@/route/webhook/update";
 import { handleWebhookDelete } from "@/route/webhook/delete";
+import { handleWebhookExecute } from "@/route/webhook/execute";
 
 // Available routes
 import {
@@ -83,7 +84,8 @@ api
   .get("/webhook/:id", ...handleWebhookGet)
   .get("/webhook/workflow/:workflowId", ...handleWebhookGetByWorkflow)
   .patch("/webhook/:id", ...handleWebhookUpdate)
-  .delete("/webhook/:id", ...handleWebhookDelete);
+  .delete("/webhook/:id", ...handleWebhookDelete)
+  .post("/webhook/execute/:webhookId", ...handleWebhookExecute);
 
 // Available endpoints
 api

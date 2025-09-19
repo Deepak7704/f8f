@@ -2,6 +2,7 @@ import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { useState } from "react";
 import { TelegramDialog } from "@/components/form/telegram/dialogs/dialog";
 import { Send } from "lucide-react";
+import { useWorkflowStore } from "@/store";
 
 interface TelegramNodeData {
   chatId?: string;
@@ -11,7 +12,7 @@ interface TelegramNodeData {
   replyToMessageId?: string;
   selectedFields?: string[];
   onUpdate?: (nodeId: string, newData: any) => void;
-  availableFields?: string[];
+  workflowParameters?: Record<string, any>;
 }
 
 export function TelegramNode({ data, id }: NodeProps) {
@@ -59,7 +60,7 @@ export function TelegramNode({ data, id }: NodeProps) {
         onOpenChange={setIsDialogOpen}
         initialData={nodeData}
         onSave={handleSave}
-        availableFields={nodeData.availableFields || []}
+        availableParameters={nodeData.workflowParameters || {}}
       />
     </>
   );

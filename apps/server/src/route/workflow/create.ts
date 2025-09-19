@@ -15,8 +15,6 @@ export const handleWorkflowCreate = factory.createHandlers(
         data: {
           title: title.trim(),
           enabled: true,
-          nodes: {},
-          connections: {},
           userId: user.id,
         },
       });

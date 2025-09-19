@@ -19,7 +19,6 @@ interface EmailFormData {
   cc?: string[];
   bcc?: string[];
   attachments?: string[];
-  selectedFields: string[];
 }
 
 interface EmailFormValidation {
@@ -30,7 +29,6 @@ interface EmailFormValidation {
   cc?: boolean;
   bcc?: boolean;
   attachments?: boolean;
-  selectedFields: boolean;
 }
 
 interface EmailDialogProps {
@@ -38,7 +36,7 @@ interface EmailDialogProps {
   onOpenChange: (open: boolean) => void;
   initialData?: Partial<EmailFormData>;
   onSave: (data: EmailFormData) => void;
-  availableFields?: string[];
+  availableParameters?: Record<string, any>;
 }
 
 export function EmailDialog({
@@ -46,7 +44,7 @@ export function EmailDialog({
   onOpenChange,
   initialData,
   onSave,
-  availableFields = [],
+  availableParameters = {},
 }: EmailDialogProps) {
   const [formData, setFormData] = useState<EmailFormData>({
     to: initialData?.to || "",
@@ -56,7 +54,6 @@ export function EmailDialog({
     cc: initialData?.cc || [],
     bcc: initialData?.bcc || [],
     attachments: initialData?.attachments || [],
-    selectedFields: initialData?.selectedFields || [],
   });
 
   const [validation, setValidation] = useState<EmailFormValidation>({
@@ -67,7 +64,6 @@ export function EmailDialog({
     cc: true,
     bcc: true,
     attachments: true,
-    selectedFields: true,
   });
 
   const [newCc, setNewCc] = useState("");
@@ -85,7 +81,6 @@ export function EmailDialog({
       cc: true,
       bcc: true,
       attachments: true,
-      selectedFields: formData.selectedFields.length > 0,
     };
 
     setValidation(newValidation);
@@ -153,15 +148,6 @@ export function EmailDialog({
     }));
   };
 
-  const toggleField = (field: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      selectedFields: prev.selectedFields.includes(field)
-        ? prev.selectedFields.filter((f) => f !== field)
-        : [...prev.selectedFields, field],
-    }));
-  };
-
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
@@ -174,15 +160,21 @@ export function EmailDialog({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label htmlFor="to">To *</Label>
-              <Input
+              <select
                 id="to"
-                type="email"
                 value={formData.to}
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, to: e.target.value }))
                 }
-                placeholder="recipient@example.com"
-              />
+                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+              >
+                <option value="">Select parameter</option>
+                {Object.keys(availableParameters).map((key) => (
+                  <option key={key} value={availableParameters[key]}>
+                    {key}: {availableParameters[key]}
+                  </option>
+                ))}
+              </select>
               {!validation.to && (
                 <p className="text-sm text-red-500 mt-1">
                   Valid email address required
@@ -212,14 +204,21 @@ export function EmailDialog({
           {/* Subject */}
           <div>
             <Label htmlFor="subject">Subject *</Label>
-            <Input
+            <select
               id="subject"
               value={formData.subject}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, subject: e.target.value }))
               }
-              placeholder="Email subject"
-            />
+              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+            >
+              <option value="">Select parameter</option>
+              {Object.keys(availableParameters).map((key) => (
+                <option key={key} value={availableParameters[key]}>
+                  {key}: {availableParameters[key]}
+                </option>
+              ))}
+            </select>
             {!validation.subject && (
               <p className="text-sm text-red-500 mt-1">Subject is required</p>
             )}
@@ -228,15 +227,21 @@ export function EmailDialog({
           {/* Body */}
           <div>
             <Label htmlFor="body">Body *</Label>
-            <textarea
+            <select
               id="body"
               value={formData.body}
               onChange={(e) =>
                 setFormData((prev) => ({ ...prev, body: e.target.value }))
               }
-              placeholder="Email body content"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md min-h-[100px]"
-            />
+              className="w-full px-3 py-2 border border-gray-300 rounded-md"
+            >
+              <option value="">Select parameter</option>
+              {Object.keys(availableParameters).map((key) => (
+                <option key={key} value={availableParameters[key]}>
+                  {key}: {availableParameters[key]}
+                </option>
+              ))}
+            </select>
             {!validation.body && (
               <p className="text-sm text-red-500 mt-1">Body is required</p>
             )}
@@ -329,33 +334,6 @@ export function EmailDialog({
                 </Button>
               </div>
             </div>
-          </div>
-
-          {/* Selected Fields */}
-          <div>
-            <Label>Fields to Use from Previous Nodes</Label>
-            <div className="space-y-2">
-              {availableFields.map((field) => (
-                <div key={field} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={field}
-                    checked={formData.selectedFields.includes(field)}
-                    onCheckedChange={() => toggleField(field)}
-                  />
-                  <Label htmlFor={field}>{field}</Label>
-                </div>
-              ))}
-              {availableFields.length === 0 && (
-                <p className="text-sm text-gray-500">
-                  No fields available from previous nodes
-                </p>
-              )}
-            </div>
-            {!validation.selectedFields && (
-              <p className="text-sm text-red-500 mt-1">
-                At least one field must be selected
-              </p>
-            )}
           </div>
         </div>
 

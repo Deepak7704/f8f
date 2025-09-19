@@ -2,12 +2,14 @@ import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { useState } from "react";
 import { WorkflowDialog } from "@/components/form/workflow/dialogs/dialog";
 import { Workflow } from "lucide-react";
+import { useWorkflowStore } from "@/store";
 
 interface WorkflowNodeData {
   title?: string;
   enabled?: boolean;
   description?: string;
   tags?: string[];
+  parameters?: Record<string, any>;
   onUpdate?: (nodeId: string, newData: any) => void;
   availableFields?: string[];
 }
@@ -15,10 +17,14 @@ interface WorkflowNodeData {
 export function WorkflowNode({ data, id }: NodeProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const nodeData = data as WorkflowNodeData;
+  const { setWorkflowParameters } = useWorkflowStore();
 
   const handleSave = (formData: WorkflowNodeData) => {
     if (nodeData.onUpdate) {
       nodeData.onUpdate(id, { ...nodeData, ...formData });
+    }
+    if (formData.parameters) {
+      setWorkflowParameters(formData.parameters);
     }
   };
 

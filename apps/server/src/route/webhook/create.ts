@@ -1,5 +1,6 @@
 import factory from "@/lib/factory";
 import { prisma } from "@repo/database";
+import { Webhook } from "../../classes/webhook";
 import type { Context } from "hono";
 
 export const handleWebhookCreate = factory.createHandlers(
@@ -43,7 +44,21 @@ export const handleWebhookCreate = factory.createHandlers(
         },
       });
 
-      return c.json(result, 201);
+      // Start the webhook
+      try {
+        await Webhook.start(result.id);
+      } catch (error) {
+        console.error("Failed to start webhook:", error);
+        // Don't fail the creation, just log the error
+      }
+
+      return c.json(
+        {
+          ...result,
+          url: Webhook.generateUrl(result.id, result.path),
+        },
+        201,
+      );
     } catch (error) {
       console.error("Error creating webhook:", error);
       return c.json({ error: "Failed to create webhook" }, 500);

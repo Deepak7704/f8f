@@ -24,7 +24,6 @@ interface WebhookFormData {
   path: string;
   headers?: Record<string, string>;
   secret?: string;
-  selectedFields: string[];
   parameters: Record<string, any>;
 }
 
@@ -33,7 +32,6 @@ interface WebhookFormValidation {
   path: boolean;
   headers?: boolean;
   secret?: boolean;
-  selectedFields: boolean;
   parameters?: boolean;
 }
 
@@ -42,7 +40,6 @@ interface WebhookDialogProps {
   onOpenChange: (open: boolean) => void;
   initialData?: Partial<WebhookFormData>;
   onSave: (data: WebhookFormData) => void;
-  availableFields?: string[]; // Fields available from previous nodes
 }
 
 const HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
@@ -52,14 +49,12 @@ export function WebhookDialog({
   onOpenChange,
   initialData,
   onSave,
-  availableFields = [],
 }: WebhookDialogProps) {
   const [formData, setFormData] = useState<WebhookFormData>({
     method: initialData?.method || "POST",
     path: initialData?.path || "",
     headers: initialData?.headers || {},
     secret: initialData?.secret || "",
-    selectedFields: initialData?.selectedFields || [],
     parameters: initialData?.parameters || {},
   });
 
@@ -68,7 +63,6 @@ export function WebhookDialog({
     path: true,
     headers: true,
     secret: true,
-    selectedFields: true,
     parameters: true,
   });
 
@@ -83,7 +77,6 @@ export function WebhookDialog({
       path: !!formData.path.trim() && formData.path.startsWith("/"),
       headers: true, // Optional
       secret: true, // Optional
-      selectedFields: formData.selectedFields.length > 0,
       parameters: true, // Optional
     };
 
@@ -140,15 +133,6 @@ export function WebhookDialog({
       delete newParams[key];
       return { ...prev, parameters: newParams };
     });
-  };
-
-  const toggleField = (field: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      selectedFields: prev.selectedFields.includes(field)
-        ? prev.selectedFields.filter((f) => f !== field)
-        : [...prev.selectedFields, field],
-    }));
   };
 
   return (
@@ -251,33 +235,6 @@ export function WebhookDialog({
                 </Button>
               </div>
             </div>
-          </div>
-
-          {/* Selected Fields */}
-          <div>
-            <Label>Fields to Extract from Request</Label>
-            <div className="space-y-2">
-              {availableFields.map((field) => (
-                <div key={field} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={field}
-                    checked={formData.selectedFields.includes(field)}
-                    onCheckedChange={() => toggleField(field)}
-                  />
-                  <Label htmlFor={field}>{field}</Label>
-                </div>
-              ))}
-              {availableFields.length === 0 && (
-                <p className="text-sm text-gray-500">
-                  No fields available from previous nodes
-                </p>
-              )}
-            </div>
-            {!validation.selectedFields && (
-              <p className="text-sm text-red-500 mt-1">
-                At least one field must be selected
-              </p>
-            )}
           </div>
 
           {/* Parameters */}
