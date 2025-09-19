@@ -23,6 +23,9 @@ export type {
   ExecutionResponse as ExecutionsResponse,
 } from "./executions";
 
+// Node types
+export * from "./node";
+
 // Form types
 export * from "./forms/webhook";
 export * from "./forms/workflow";

@@ -3,27 +3,41 @@ import { useState } from "react";
 import { TelegramDialog } from "@/components/form/telegram/dialogs/dialog";
 import { Send } from "lucide-react";
 
+interface TelegramNodeData {
+  chatId?: string;
+  message?: string;
+  parseMode?: "Markdown" | "HTML" | "MarkdownV2";
+  disableNotification?: boolean;
+  replyToMessageId?: string;
+  selectedFields?: string[];
+  onUpdate?: (nodeId: string, newData: any) => void;
+  availableFields?: string[];
+}
+
 export function TelegramNode({ data, id }: NodeProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const nodeData = data as TelegramNodeData;
 
-  const handleSave = (formData: any) => {
-    if ((data as any).onUpdate) {
-      (data as any).onUpdate(id, { ...data, ...formData });
+  const handleSave = (formData: TelegramNodeData) => {
+    if (nodeData.onUpdate) {
+      nodeData.onUpdate(id, { ...nodeData, ...formData });
     }
   };
 
   return (
     <>
       <div
-        className="px-4 py-2 shadow-md rounded-md bg-white border-2 border-stone-400 cursor-pointer hover:border-stone-600"
+        className="px-4 py-2 shadow-md rounded-md bg-background border-2 border-border cursor-pointer hover:border-accent"
         onClick={() => setIsDialogOpen(true)}
       >
         <div className="flex items-center">
           <Send className="w-4 h-4 mr-2" />
           <div className="ml-2">
-            <div className="text-lg font-bold">Telegram</div>
-            <div className="text-gray-500 text-sm">
-              {data.chatId ? `To: ${data.chatId}` : "Configure Telegram"}
+            <div className="text-lg font-bold text-foreground">Telegram</div>
+            <div className="text-muted-foreground text-sm">
+              {nodeData.chatId
+                ? `To: ${nodeData.chatId}`
+                : "Configure Telegram"}
             </div>
           </div>
         </div>
@@ -43,9 +57,9 @@ export function TelegramNode({ data, id }: NodeProps) {
       <TelegramDialog
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
-        initialData={data}
+        initialData={nodeData}
         onSave={handleSave}
-        availableFields={(data as any).availableFields || []}
+        availableFields={nodeData.availableFields || []}
       />
     </>
   );

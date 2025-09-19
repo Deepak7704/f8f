@@ -2,9 +2,11 @@ import { sendEmail } from "../../nodes/email";
 import { sendTelegramMessage } from "../../nodes/telegram";
 
 export class NodeRunner {
-  static async execute(
-    node: any,
-  ): Promise<{ success: boolean; output?: any; error?: string }> {
+  static async execute(node: {
+    id: string;
+    type: string;
+    data: Record<string, any>;
+  }): Promise<{ success: boolean; output?: any; error?: string }> {
     try {
       switch (node.type) {
         case "email":

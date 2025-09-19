@@ -1,7 +1,9 @@
 import { prisma } from "@repo/database";
 
 export class GraphRunner {
-  static async getSortedNodes(workflowId: string): Promise<any[]> {
+  static async getSortedNodes(
+    workflowId: string,
+  ): Promise<{ id: string; type: string; data: Record<string, any> }[]> {
     // Fetch nodes and connections for the workflow
     const [nodes, connections] = await Promise.all([
       prisma.workflowNode.findMany({

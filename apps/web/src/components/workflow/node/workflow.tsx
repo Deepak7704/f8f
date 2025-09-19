@@ -3,27 +3,39 @@ import { useState } from "react";
 import { WorkflowDialog } from "@/components/form/workflow/dialogs/dialog";
 import { Workflow } from "lucide-react";
 
+interface WorkflowNodeData {
+  title?: string;
+  enabled?: boolean;
+  description?: string;
+  tags?: string[];
+  onUpdate?: (nodeId: string, newData: any) => void;
+  availableFields?: string[];
+}
+
 export function WorkflowNode({ data, id }: NodeProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const nodeData = data as WorkflowNodeData;
 
-  const handleSave = (formData: any) => {
-    if ((data as any).onUpdate) {
-      (data as any).onUpdate(id, { ...data, ...formData });
+  const handleSave = (formData: WorkflowNodeData) => {
+    if (nodeData.onUpdate) {
+      nodeData.onUpdate(id, { ...nodeData, ...formData });
     }
   };
 
   return (
     <>
       <div
-        className="px-4 py-2 shadow-md rounded-md bg-white border-2 border-stone-400 cursor-pointer hover:border-stone-600"
+        className="px-4 py-2 shadow-md rounded-md bg-background border-2 border-border cursor-pointer hover:border-accent"
         onClick={() => setIsDialogOpen(true)}
       >
         <div className="flex items-center">
           <Workflow className="w-4 h-4 mr-2" />
           <div className="ml-2">
-            <div className="text-lg font-bold">Workflow</div>
-            <div className="text-gray-500 text-sm">
-              {data.title ? `Title: ${data.title}` : "Configure workflow"}
+            <div className="text-lg font-bold text-foreground">Workflow</div>
+            <div className="text-muted-foreground text-sm">
+              {nodeData.title
+                ? `Title: ${nodeData.title}`
+                : "Configure workflow"}
             </div>
           </div>
         </div>
@@ -38,7 +50,7 @@ export function WorkflowNode({ data, id }: NodeProps) {
       <WorkflowDialog
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
-        initialData={data}
+        initialData={nodeData}
         onSave={handleSave}
       />
     </>

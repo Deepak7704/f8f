@@ -22,10 +22,10 @@ const nodeOptions = [
   { type: "telegram", label: "Telegram" },
   { type: "webhook", label: "Webhook" },
   { type: "workflow", label: "Workflow" },
-  { type: "pixelNode", label: "Pixel Node" },
-  { type: "inputPixelNode", label: "Input Pixel Node" },
-  { type: "outputPixelNode", label: "Output Pixel Node" },
-  { type: "processPixelNode", label: "Process Pixel Node" },
+  // { type: "pixelNode", label: "Pixel Node" },
+  // { type: "inputPixelNode", label: "Input Pixel Node" },
+  // { type: "outputPixelNode", label: "Output Pixel Node" },
+  // { type: "processPixelNode", label: "Process Pixel Node" },
 ];
 
 export function Sidebar({

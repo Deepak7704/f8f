@@ -17,7 +17,7 @@ interface WorkflowState {
   setNodes: (nodes: Node[]) => void;
   setEdges: (edges: Edge[]) => void;
   addNode: (type: string) => void;
-  updateNodeData: (nodeId: string, newData: any) => void;
+  updateNodeData: (nodeId: string, newData: Record<string, any>) => void;
 }
 
 export const useWorkflowStore = create<WorkflowState>((set, get) => ({

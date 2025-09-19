@@ -3,28 +3,42 @@ import { useState } from "react";
 import { EmailDialog } from "@/components/form/email/dialogs/dialog";
 import { Mail } from "lucide-react";
 
+interface EmailNodeData {
+  to?: string;
+  subject?: string;
+  body?: string;
+  from?: string;
+  cc?: string[];
+  bcc?: string[];
+  attachments?: string[];
+  selectedFields?: string[];
+  onUpdate?: (nodeId: string, newData: any) => void;
+  availableFields?: string[];
+}
+
 export function EmailNode({ data, id }: NodeProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const nodeData = data as EmailNodeData;
 
-  const handleSave = (formData: any) => {
+  const handleSave = (formData: EmailNodeData) => {
     // Update node data via callback
-    if ((data as any).onUpdate) {
-      (data as any).onUpdate(id, { ...data, ...formData });
+    if (nodeData.onUpdate) {
+      nodeData.onUpdate(id, { ...nodeData, ...formData });
     }
   };
 
   return (
     <>
       <div
-        className="px-4 py-2 shadow-md rounded-md bg-white border-2 border-stone-400 cursor-pointer hover:border-stone-600"
+        className="px-4 py-2 shadow-md rounded-md bg-background border-2 border-border cursor-pointer hover:border-accent"
         onClick={() => setIsDialogOpen(true)}
       >
         <div className="flex items-center">
           <Mail className="w-4 h-4 mr-2" />
           <div className="ml-2">
-            <div className="text-lg font-bold">Email</div>
-            <div className="text-gray-500 text-sm">
-              {data.to ? `To: ${data.to}` : "Configure email"}
+            <div className="text-lg font-bold text-foreground">Email</div>
+            <div className="text-muted-foreground text-sm">
+              {nodeData.to ? `To: ${nodeData.to}` : "Configure email"}
             </div>
           </div>
         </div>
@@ -44,9 +58,9 @@ export function EmailNode({ data, id }: NodeProps) {
       <EmailDialog
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
-        initialData={data}
+        initialData={nodeData}
         onSave={handleSave}
-        availableFields={(data as any).availableFields || []}
+        availableFields={nodeData.availableFields || []}
       />
     </>
   );
