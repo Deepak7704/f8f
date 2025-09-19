@@ -5,6 +5,7 @@ import type { Context } from "hono";
 export const handleWebhookExecute = async (c: Context) => {
   try {
     const workflowId = c.req.param("workflowId");
+    const method = c.req.method;
 
     // Extract path from URL manually
     const url = new URL(c.req.url);
@@ -29,7 +30,6 @@ export const handleWebhookExecute = async (c: Context) => {
       return c.json({ error: "Workflow ID is required" }, 400);
     }
 
-    const method = c.req.method;
     console.log("Method:", method);
     const headers = Object.fromEntries(c.req.raw.headers.entries());
     const query = Object.fromEntries(new URL(c.req.url).searchParams.entries());
