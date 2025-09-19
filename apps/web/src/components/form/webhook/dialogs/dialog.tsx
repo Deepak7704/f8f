@@ -24,7 +24,6 @@ interface WebhookFormData {
   path: string;
   headers?: Record<string, string>;
   secret?: string;
-  selectedFields: string[]; // Fields to extract from request body/query
   queryParameters: Record<string, { type: string; description?: string }>; // Query parameter definitions
   bodyParameters: Record<string, { type: string; description?: string }>; // Body parameter definitions
 }
@@ -57,7 +56,6 @@ export function WebhookDialog({
     path: initialData?.path || "",
     headers: initialData?.headers || {},
     secret: initialData?.secret || "",
-    selectedFields: initialData?.selectedFields || [],
     queryParameters: initialData?.queryParameters || {},
     bodyParameters: initialData?.bodyParameters || {},
   });
@@ -297,7 +295,7 @@ export function WebhookDialog({
                       />
                     </Badge>
                   </div>
-                )
+                ),
               )}
               <div className="grid grid-cols-4 gap-2">
                 <Input
@@ -353,7 +351,7 @@ export function WebhookDialog({
                       />
                     </Badge>
                   </div>
-                )
+                ),
               )}
               <div className="grid grid-cols-4 gap-2">
                 <Input
@@ -427,7 +425,7 @@ export function WebhookDialog({
                     }),
                   },
                   null,
-                  2
+                  2,
                 )}
               </pre>
               {Object.keys(formData.queryParameters).length > 0 && (

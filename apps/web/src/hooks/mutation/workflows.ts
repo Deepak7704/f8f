@@ -5,6 +5,8 @@ import { queryClient } from "@/routes/__root";
 
 type CreateWorkflowData = {
   title: string;
+  nodes?: Record<string, any>;
+  connections?: Record<string, any>;
 };
 
 type UpdateWorkflowData = {
@@ -20,8 +22,9 @@ export const useCreateWorkflowMutation = () => {
       const response = await axiosInstance.post("/api/v1/workflow", data);
       return response.data;
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["workflows"] });
+      queryClient.invalidateQueries({ queryKey: ["workflow", data.id] });
     },
   });
 };

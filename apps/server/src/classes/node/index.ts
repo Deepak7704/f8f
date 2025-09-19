@@ -105,6 +105,18 @@ export class NodeRunner {
       }
 
       switch (node.type) {
+        case "workflow":
+          // Workflow node outputs the workflow parameters
+          const workflowParams = node.data?.parameters || {};
+
+          // Output the workflow parameters so subsequent nodes can access them
+          const workflowOutput: Record<string, any> = {
+            parameters: workflowParams,
+            ...workflowParams, // Flatten parameters for easier access
+          };
+
+          return { success: true, output: workflowOutput };
+
         case "webhook":
           // Webhook node outputs the incoming webhook data as-is
           const webhookData = executionData?.inputPayload || {};

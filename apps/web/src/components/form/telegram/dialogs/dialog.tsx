@@ -107,12 +107,37 @@ export function TelegramDialog({
                   <SelectValue placeholder="Select parameter from webhook or workflow" />
                 </SelectTrigger>
                 <SelectContent>
+                  {/* Workflow Parameters */}
+                  {Object.keys(availableParameters).some(
+                    (key) =>
+                      !key.includes(".") &&
+                      typeof availableParameters[key] === "object" &&
+                      availableParameters[key]?.value !== undefined,
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Workflow Parameters
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key, value]) =>
+                        !key.includes(".") &&
+                        typeof value === "object" &&
+                        value?.value !== undefined,
+                    )
+                    .map(([key, value]: [string, any]) => (
+                      <SelectItem key={key} value={`{{${key}}}`}>
+                        {key} ({value.type}: {String(value.value)})
+                      </SelectItem>
+                    ))}
+
                   {/* Simple Webhook Parameters */}
                   {Object.keys(availableParameters).some(
                     (key) =>
                       !key.includes(".") &&
                       typeof availableParameters[key] === "object" &&
-                      availableParameters[key]?.type,
+                      availableParameters[key]?.type &&
+                      availableParameters[key]?.value === undefined,
                   ) && (
                     <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
                       Simple Webhook Parameters
@@ -123,7 +148,8 @@ export function TelegramDialog({
                       ([key, value]) =>
                         !key.includes(".") &&
                         typeof value === "object" &&
-                        value?.type,
+                        value?.type &&
+                        value?.value === undefined,
                     )
                     .map(([key, value]: [string, any]) => (
                       <SelectItem key={key} value={`{{${key}}}`}>
@@ -210,12 +236,37 @@ export function TelegramDialog({
                   <SelectValue placeholder="Select parameter from webhook or workflow" />
                 </SelectTrigger>
                 <SelectContent>
+                  {/* Workflow Parameters */}
+                  {Object.keys(availableParameters).some(
+                    (key) =>
+                      !key.includes(".") &&
+                      typeof availableParameters[key] === "object" &&
+                      availableParameters[key]?.value !== undefined,
+                  ) && (
+                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                      Workflow Parameters
+                    </div>
+                  )}
+                  {Object.entries(availableParameters)
+                    .filter(
+                      ([key, value]) =>
+                        !key.includes(".") &&
+                        typeof value === "object" &&
+                        value?.value !== undefined,
+                    )
+                    .map(([key, value]: [string, any]) => (
+                      <SelectItem key={key} value={`{{${key}}}`}>
+                        {key} ({value.type}: {String(value.value)})
+                      </SelectItem>
+                    ))}
+
                   {/* Simple Webhook Parameters */}
                   {Object.keys(availableParameters).some(
                     (key) =>
                       !key.includes(".") &&
                       typeof availableParameters[key] === "object" &&
-                      availableParameters[key]?.type,
+                      availableParameters[key]?.type &&
+                      availableParameters[key]?.value === undefined,
                   ) && (
                     <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
                       Simple Webhook Parameters
@@ -226,7 +277,8 @@ export function TelegramDialog({
                       ([key, value]) =>
                         !key.includes(".") &&
                         typeof value === "object" &&
-                        value?.type,
+                        value?.type &&
+                        value?.value === undefined,
                     )
                     .map(([key, value]: [string, any]) => (
                       <SelectItem key={key} value={`{{${key}}}`}>

@@ -34,10 +34,23 @@ export class Worker {
       // Get sorted nodes
       const sortedNodes = await Workflow.getSortedNodes(workflowId);
 
+      // Get workflow parameters from the workflow node
+      const workflowNode = sortedNodes.find((node) => node.type === "workflow");
+      const workflowParams = workflowNode?.data?.parameters || {};
+
+      // Merge workflow parameters into inputPayload
+      const inputPayload = {
+        ...(execution.inputPayload as Record<string, any>),
+        body: {
+          ...((execution.inputPayload as Record<string, any>)?.body || {}),
+          ...workflowParams, // Workflow parameters take precedence
+        },
+      };
+
       // Execute nodes sequentially and pass data between them
       const nodeOutputs: Record<string, any> = {};
       const executionContext = {
-        inputPayload: execution.inputPayload as Record<string, any>,
+        inputPayload,
         nodeOutputs,
       };
 

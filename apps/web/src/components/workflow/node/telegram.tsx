@@ -62,6 +62,14 @@ export function TelegramNode({ data, id }: NodeProps) {
         initialData={nodeData}
         onSave={handleSave}
         availableParameters={{
+          // Workflow parameters
+          ...Object.entries(nodeData.workflowParameters || {}).reduce(
+            (acc, [key, value]) => {
+              acc[key] = { type: typeof value, value };
+              return acc;
+            },
+            {} as Record<string, any>,
+          ),
           // Full webhook params
           ...webhookParameters.queryParameters,
           ...webhookParameters.bodyParameters,
@@ -72,7 +80,7 @@ export function TelegramNode({ data, id }: NodeProps) {
               if (!acc[simple]) acc[simple] = param;
               return acc;
             },
-            {} as Record<string, any>
+            {} as Record<string, any>,
           ),
           ...Object.entries(webhookParameters.bodyParameters).reduce(
             (acc, [key, param]) => {
@@ -80,14 +88,14 @@ export function TelegramNode({ data, id }: NodeProps) {
               if (!acc[simple]) acc[simple] = param;
               return acc;
             },
-            {} as Record<string, any>
+            {} as Record<string, any>,
           ),
           // Node outputs
           ...Object.fromEntries(
             Object.entries(nodeOutputs).map(([nodeId, outputs]) => [
               nodeId,
               Object.keys(outputs).join(", "),
-            ])
+            ]),
           ),
         }}
       />
