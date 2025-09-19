@@ -1,4 +1,3 @@
-import factory from "@/lib/factory";
 import { prisma } from "@repo/database";
 import { Worker } from "../../classes/worker";
 import type { Context } from "hono";
@@ -6,14 +5,32 @@ import type { Context } from "hono";
 export const handleWebhookExecute = async (c: Context) => {
   try {
     const workflowId = c.req.param("workflowId");
-    const pathParam = c.req.param("*");
+
+    // Extract path from URL manually
+    const url = new URL(c.req.url);
+    const pathParts = url.pathname.split("/");
+    const executeIndex = pathParts.findIndex((part) => part === "execute");
+    const pathParam =
+      executeIndex !== -1 && pathParts.length > executeIndex + 2
+        ? pathParts.slice(executeIndex + 2).join("/")
+        : "";
     const path = pathParam ? `/${pathParam}` : "/";
+
+    console.log(
+      "Webhook execute request - Workflow:",
+      workflowId,
+      "Path:",
+      path,
+      "Method:",
+      method,
+    );
 
     if (!workflowId) {
       return c.json({ error: "Workflow ID is required" }, 400);
     }
 
     const method = c.req.method;
+    console.log("Method:", method);
     const headers = Object.fromEntries(c.req.raw.headers.entries());
     const query = Object.fromEntries(new URL(c.req.url).searchParams.entries());
 

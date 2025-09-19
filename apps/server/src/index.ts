@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
 import { appRouter } from "./routers";
+import { handleWebhookExecute } from "./route/workflow/webhook-execute";
 
 interface User {
   id: string;
@@ -27,10 +28,12 @@ app.use(
   cors({
     origin: process.env.CORS_ORIGIN || "*",
     allowMethods: ["GET", "POST", "OPTIONS", "PUT", "DELETE", "PATCH"],
-    allowHeaders: ["Content-Type", "Authorization"],
+    allowHeaders: ["Content-Type", "Authorization", "x-webhook-secret"],
     credentials: true,
   }),
 );
+
+app.all("/api/webhook/execute/:workflowId/*", handleWebhookExecute);
 
 app.use("/api/v1/*", async (c, next) => {
   try {

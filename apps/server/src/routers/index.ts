@@ -5,7 +5,6 @@ import { handleWorkflowCreate } from "@/route/workflow/create";
 import { handleWorkflowGet, handleWorkflowGetAll } from "@/route/workflow/get";
 import { handleWorkflowUpdate } from "@/route/workflow/update";
 import { handleWorkflowDelete } from "@/route/workflow/delete";
-import { handleWebhookExecute } from "@/route/workflow/webhook-execute";
 
 // Credential routes
 import { handleCredentialCreate } from "@/route/credential/create";
@@ -48,8 +47,7 @@ api
   .get("/workflow", ...handleWorkflowGetAll)
   .get("/workflow/:id", ...handleWorkflowGet)
   .patch("/workflow/:id", ...handleWorkflowUpdate)
-  .delete("/workflow/:id", ...handleWorkflowDelete)
-  .all("/webhook/execute/:workflowId/*", handleWebhookExecute);
+  .delete("/workflow/:id", ...handleWorkflowDelete);
 
 // Credential endpoints
 api

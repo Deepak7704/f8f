@@ -400,7 +400,7 @@ export function WebhookDialog({
                     method: formData.method,
                     url:
                       webhookUrl ||
-                      `${import.meta.env.VITE_SERVER_URL}/api/v1/webhook/execute/{workflowId}${formData.path}${
+                      `${import.meta.env.VITE_SERVER_URL}/api/webhook/execute/{workflowId}${formData.path}${
                         Object.keys(formData.queryParameters).length > 0
                           ? "?" +
                             Object.keys(formData.queryParameters)

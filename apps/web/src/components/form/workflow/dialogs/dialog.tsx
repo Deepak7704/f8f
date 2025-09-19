@@ -42,7 +42,7 @@ export function WorkflowDialog({
   onSave,
 }: WorkflowDialogProps) {
   const [formData, setFormData] = useState<WorkflowFormData>({
-    title: initialData?.title || "My Workflow",
+    title: initialData?.title || "",
     enabled: initialData?.enabled ?? true,
     description: initialData?.description || "",
     tags: initialData?.tags || [],

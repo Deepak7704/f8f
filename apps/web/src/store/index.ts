@@ -48,6 +48,12 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   setNodeOutputs: (outputs) => set({ nodeOutputs: outputs }),
   addNode: (type) => {
     const { nodes } = get();
+
+    // Prevent adding multiple workflow nodes
+    if (type === "workflow" && nodes.some((node) => node.type === "workflow")) {
+      return; // Don't add if workflow node already exists
+    }
+
     const defaultData = type === "workflow" ? { title: "My Workflow" } : {};
     const newNode: Node = {
       id: `${type}-${Date.now()}`,

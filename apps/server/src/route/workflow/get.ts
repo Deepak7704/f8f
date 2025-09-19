@@ -42,7 +42,7 @@ export const handleWorkflowGet = factory.createHandlers(async (c: Context) => {
           const baseUrl =
             process.env.BETTER_AUTH_URL || "http://localhost:3000";
           const path = (node.data as any)?.path || "/";
-          const url = `${baseUrl}/api/v1/webhook/execute/${workflow.id}${path}`;
+          const url = `${baseUrl}/api/webhook/execute/${workflow.id}${path}`;
           return {
             ...node,
             data: {
