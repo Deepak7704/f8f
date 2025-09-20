@@ -6,6 +6,7 @@
 - [ ] pub/sub implementation for execution (not really required)
 - [ ] rename the workflow to manual trigger form bruh
 - [ ] show or list the webhook URL bruh
+- [ ] on break of node it should respond on failur
 
 # f8f
 

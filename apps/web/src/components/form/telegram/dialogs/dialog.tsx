@@ -112,7 +112,7 @@ export function TelegramDialog({
                     (key) =>
                       !key.includes(".") &&
                       typeof availableParameters[key] === "object" &&
-                      availableParameters[key]?.value !== undefined,
+                      availableParameters[key]?.value !== undefined
                   ) && (
                     <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
                       Workflow Parameters
@@ -123,7 +123,7 @@ export function TelegramDialog({
                       ([key, value]) =>
                         !key.includes(".") &&
                         typeof value === "object" &&
-                        value?.value !== undefined,
+                        value?.value !== undefined
                     )
                     .map(([key, value]: [string, any]) => (
                       <SelectItem key={key} value={`{{${key}}}`}>
@@ -137,7 +137,7 @@ export function TelegramDialog({
                       !key.includes(".") &&
                       typeof availableParameters[key] === "object" &&
                       availableParameters[key]?.type &&
-                      availableParameters[key]?.value === undefined,
+                      availableParameters[key]?.value === undefined
                   ) && (
                     <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
                       Simple Webhook Parameters
@@ -149,7 +149,7 @@ export function TelegramDialog({
                         !key.includes(".") &&
                         typeof value === "object" &&
                         value?.type &&
-                        value?.value === undefined,
+                        value?.value === undefined
                     )
                     .map(([key, value]: [string, any]) => (
                       <SelectItem key={key} value={`{{${key}}}`}>
@@ -159,7 +159,7 @@ export function TelegramDialog({
 
                   {/* Full Webhook Parameters */}
                   {Object.keys(availableParameters).some(
-                    (key) => key.includes(".query.") || key.includes(".body."),
+                    (key) => key.includes(".query.") || key.includes(".body.")
                   ) && (
                     <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
                       Full Webhook Parameters
@@ -168,7 +168,7 @@ export function TelegramDialog({
                   {Object.entries(availableParameters)
                     .filter(
                       ([key]) =>
-                        key.includes(".query.") || key.includes(".body."),
+                        key.includes(".query.") || key.includes(".body.")
                     )
                     .map(([key, value]: [string, any]) => {
                       const parts = key.split(".");
@@ -186,7 +186,7 @@ export function TelegramDialog({
                     (key) =>
                       !key.includes(".") &&
                       typeof availableParameters[key] === "string" &&
-                      availableParameters[key].includes(", "),
+                      availableParameters[key].includes(", ")
                   ) && (
                     <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
                       Node Outputs
@@ -197,7 +197,7 @@ export function TelegramDialog({
                       ([key, value]) =>
                         !key.includes(".") &&
                         typeof value === "string" &&
-                        value.includes(", "),
+                        value.includes(", ")
                     )
                     .map(([nodeId, outputKeys]) =>
                       (outputKeys as string)
@@ -209,7 +209,7 @@ export function TelegramDialog({
                           >
                             {nodeId}.{outputKey}
                           </SelectItem>
-                        )),
+                        ))
                     )
                     .flat()}
                 </SelectContent>
@@ -241,7 +241,7 @@ export function TelegramDialog({
                     (key) =>
                       !key.includes(".") &&
                       typeof availableParameters[key] === "object" &&
-                      availableParameters[key]?.value !== undefined,
+                      availableParameters[key]?.value !== undefined
                   ) && (
                     <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
                       Workflow Parameters
@@ -252,7 +252,7 @@ export function TelegramDialog({
                       ([key, value]) =>
                         !key.includes(".") &&
                         typeof value === "object" &&
-                        value?.value !== undefined,
+                        value?.value !== undefined
                     )
                     .map(([key, value]: [string, any]) => (
                       <SelectItem key={key} value={`{{${key}}}`}>
@@ -266,7 +266,7 @@ export function TelegramDialog({
                       !key.includes(".") &&
                       typeof availableParameters[key] === "object" &&
                       availableParameters[key]?.type &&
-                      availableParameters[key]?.value === undefined,
+                      availableParameters[key]?.value === undefined
                   ) && (
                     <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
                       Simple Webhook Parameters
@@ -278,7 +278,7 @@ export function TelegramDialog({
                         !key.includes(".") &&
                         typeof value === "object" &&
                         value?.type &&
-                        value?.value === undefined,
+                        value?.value === undefined
                     )
                     .map(([key, value]: [string, any]) => (
                       <SelectItem key={key} value={`{{${key}}}`}>
@@ -288,7 +288,7 @@ export function TelegramDialog({
 
                   {/* Full Webhook Parameters */}
                   {Object.keys(availableParameters).some(
-                    (key) => key.includes(".query.") || key.includes(".body."),
+                    (key) => key.includes(".query.") || key.includes(".body.")
                   ) && (
                     <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
                       Full Webhook Parameters
@@ -297,7 +297,7 @@ export function TelegramDialog({
                   {Object.entries(availableParameters)
                     .filter(
                       ([key]) =>
-                        key.includes(".query.") || key.includes(".body."),
+                        key.includes(".query.") || key.includes(".body.")
                     )
                     .map(([key, value]: [string, any]) => {
                       const parts = key.split(".");
@@ -315,7 +315,7 @@ export function TelegramDialog({
                     (key) =>
                       !key.includes(".") &&
                       typeof availableParameters[key] === "string" &&
-                      availableParameters[key].includes(", "),
+                      availableParameters[key].includes(", ")
                   ) && (
                     <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
                       Node Outputs
@@ -326,7 +326,7 @@ export function TelegramDialog({
                       ([key, value]) =>
                         !key.includes(".") &&
                         typeof value === "string" &&
-                        value.includes(", "),
+                        value.includes(", ")
                     )
                     .map(([nodeId, outputKeys]) =>
                       (outputKeys as string)
@@ -338,7 +338,7 @@ export function TelegramDialog({
                           >
                             {nodeId}.{outputKey}
                           </SelectItem>
-                        )),
+                        ))
                     )
                     .flat()}
                 </SelectContent>
@@ -347,21 +347,6 @@ export function TelegramDialog({
             {!validation.message && (
               <p className="text-sm text-red-500 mt-1">Message is required</p>
             )}
-          </div>
-
-          {/* Disable Notification */}
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="disableNotification"
-              checked={formData.disableNotification}
-              onCheckedChange={(checked) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  disableNotification: !!checked,
-                }))
-              }
-            />
-            <Label htmlFor="disableNotification">Disable Notification</Label>
           </div>
         </div>
 

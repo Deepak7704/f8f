@@ -139,9 +139,17 @@ export class NodeRunner {
           return { success: emailSuccess, output: { sent: emailSuccess } };
 
         case "telegram":
+          const telegramMessage =
+            processedData.message ||
+            processedData.body ||
+            processedData.text ||
+            "Hello from workflow!";
+          const telegramChatId =
+            processedData.chatId || processedData.to || processedData.chat_id;
+
           const telegramSuccess = await sendTelegramMessage(
-            processedData.message,
-            processedData.chatId,
+            telegramMessage,
+            telegramChatId,
           );
           return {
             success: telegramSuccess,
