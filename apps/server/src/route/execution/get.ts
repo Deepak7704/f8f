@@ -5,7 +5,9 @@ import type { Context } from "hono";
 export const handleExecutionGetAll = factory.createHandlers(
   async (c: Context) => {
     try {
+      const user = c.get("user");
       const executions = await prisma.execution.findMany({
+        where: { userId: user.id },
         include: {
           workflow: true,
         },

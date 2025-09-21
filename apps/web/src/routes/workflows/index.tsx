@@ -1,5 +1,6 @@
 import { authClient } from "@/lib/auth-client";
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { WorkflowsTable } from "@/components/tables/workflows-table";
 
 export const Route = createFileRoute("/workflows/")({
   component: RouteComponent,
@@ -12,5 +13,10 @@ export const Route = createFileRoute("/workflows/")({
 });
 
 function RouteComponent() {
-  return <div>Hello "/workflows/"!</div>;
+  return (
+    <div className="container mx-auto py-8">
+      <h1 className="text-2xl font-bold mb-6">Workflows</h1>
+      <WorkflowsTable />
+    </div>
+  );
 }

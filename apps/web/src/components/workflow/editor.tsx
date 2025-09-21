@@ -58,6 +58,7 @@ export function Editor({ workflowId }: EditorProps) {
     workflowParameters,
     webhookParameters,
     nodeOutputs,
+    workflowName,
     setNodes,
     setEdges,
     updateNodeData,
@@ -65,6 +66,7 @@ export function Editor({ workflowId }: EditorProps) {
     setWorkflowParameters,
     setWebhookParameters,
     setNodeOutputs,
+    setWorkflowName,
   } = useWorkflowStore();
   const { resolvedTheme } = useTheme();
   const { data: workflow, isLoading } = useWorkflowQuery(workflowId ?? "");
@@ -100,7 +102,7 @@ export function Editor({ workflowId }: EditorProps) {
             node.data.queryParameters as Record<
               string,
               { type: string; description?: string }
-            >
+            >,
           ).forEach(([key, param]) => {
             webhookNodeParams[`${node.id}.query.${key}`] = param;
           });
@@ -111,7 +113,7 @@ export function Editor({ workflowId }: EditorProps) {
             node.data.bodyParameters as Record<
               string,
               { type: string; description?: string }
-            >
+            >,
           ).forEach(([key, param]) => {
             webhookNodeParams[`${node.id}.body.${key}`] = param;
           });
@@ -159,7 +161,7 @@ export function Editor({ workflowId }: EditorProps) {
 
       // Handle workflow nodes - only add one if it exists in the saved workflow
       const workflowNodes = workflow.workflowNodes.filter(
-        (node) => node.type === "workflow"
+        (node) => node.type === "workflow",
       );
 
       if (workflowNodes.length > 0) {
@@ -229,19 +231,19 @@ export function Editor({ workflowId }: EditorProps) {
       if (node.type === "email") {
         if (!node.data.to || !node.data.subject || !node.data.body) {
           errors.push(
-            `Email node "${node.id}" is missing required fields (to, subject, body).`
+            `Email node "${node.id}" is missing required fields (to, subject, body).`,
           );
         }
       } else if (node.type === "telegram") {
         if (!node.data.chatId || !node.data.message) {
           errors.push(
-            `Telegram node "${node.id}" is missing required fields (chatId, message).`
+            `Telegram node "${node.id}" is missing required fields (chatId, message).`,
           );
         }
       } else if (node.type === "webhook") {
         if (!node.data.path) {
           errors.push(
-            `Webhook node "${node.id}" is missing required field (path).`
+            `Webhook node "${node.id}" is missing required field (path).`,
           );
         }
       }
@@ -249,7 +251,7 @@ export function Editor({ workflowId }: EditorProps) {
 
     // Check for workflow node - workflow node is optional for webhook-only workflows
     const workflowNodes = nodesToValidate.filter(
-      (node) => node.type === "workflow"
+      (node) => node.type === "workflow",
     );
     const hasWebhook = nodesToValidate.some((node) => node.type === "webhook");
 
@@ -266,7 +268,7 @@ export function Editor({ workflowId }: EditorProps) {
     // Check for connections only if there are multiple nodes
     if (nodesToValidate.length > 1 && edges.length === 0) {
       errors.push(
-        "Workflow with multiple nodes must have at least one connection between nodes."
+        "Workflow with multiple nodes must have at least one connection between nodes.",
       );
     }
 
@@ -288,7 +290,7 @@ export function Editor({ workflowId }: EditorProps) {
           position: node.position,
           data: node.data,
         },
-      ])
+      ]),
     );
     const connectionsObj = Object.fromEntries(
       edges.map((edge) => [
@@ -299,11 +301,12 @@ export function Editor({ workflowId }: EditorProps) {
           sourceHandle: edge.sourceHandle,
           targetHandle: edge.targetHandle,
         },
-      ])
+      ]),
     );
 
     const workflowNode = nodesToSave.find((node) => node.type === "workflow");
     const workflowTitle =
+      workflowName ||
       (workflowNode?.data?.title as string) ||
       (hasWebhook ? "Webhook Workflow" : "Untitled Workflow");
 
@@ -325,10 +328,11 @@ export function Editor({ workflowId }: EditorProps) {
 
             // Update the nodes state to reflect any changes made during save
             setNodes(nodesToSave);
+            setWorkflowName("");
 
             // Collect webhook information
             const webhookNodes = nodesToSave.filter(
-              (node) => node.type === "webhook"
+              (node) => node.type === "webhook",
             );
 
             if (webhookNodes.length > 0) {
@@ -355,7 +359,7 @@ export function Editor({ workflowId }: EditorProps) {
           onError: () => {
             toast.error("Failed to save workflow");
           },
-        }
+        },
       );
     } else {
       createWorkflowMutation.mutate(saveData, {
@@ -364,17 +368,18 @@ export function Editor({ workflowId }: EditorProps) {
 
           // Update the nodes state to reflect any changes made during save
           setNodes(nodesToSave);
+          setWorkflowName("");
 
           // Update the URL to include the new workflow ID
           window.history.replaceState(
             null,
             "",
-            `/workflows/${createdWorkflow.id}`
+            `/workflows/${createdWorkflow.id}`,
           );
 
           // Show webhook URLs for webhook nodes
           const webhookNodes = nodesToSave.filter(
-            (node) => node.type === "webhook"
+            (node) => node.type === "webhook",
           );
           if (webhookNodes.length > 0) {
             const webhookInfo = webhookNodes.map((node) => ({
@@ -426,31 +431,33 @@ export function Editor({ workflowId }: EditorProps) {
         onError: () => {
           toast.error("Failed to start workflow execution");
         },
-      }
+      },
     );
   };
 
   const onNodesChange = useCallback(
     (changes: NodeChange[]) => setNodes(applyNodeChanges(changes, nodes)),
-    [nodes, setNodes]
+    [nodes, setNodes],
   );
   const onEdgesChange = useCallback(
     (changes: EdgeChange[]) => setEdges(applyEdgeChanges(changes, edges)),
-    [edges, setEdges]
+    [edges, setEdges],
   );
   const onConnect = useCallback(
     (params: Connection) => setEdges(addEdge(params, edges)),
-    [edges, setEdges]
+    [edges, setEdges],
   );
 
   const handleDeleteNode = useCallback(
     (nodeId: string) => {
       setNodes(nodes.filter((node) => node.id !== nodeId));
       setEdges(
-        edges.filter((edge) => edge.source !== nodeId && edge.target !== nodeId)
+        edges.filter(
+          (edge) => edge.source !== nodeId && edge.target !== nodeId,
+        ),
       );
     },
-    [nodes, edges, setNodes, setEdges]
+    [nodes, edges, setNodes, setEdges],
   );
 
   const nodeTypes = useMemo(
@@ -506,7 +513,7 @@ export function Editor({ workflowId }: EditorProps) {
       outputPixelNode: OutputPixelNode,
       processPixelNode: ProcessPixelNode,
     }),
-    [updateNodeData, workflowParameters, webhookParameters]
+    [updateNodeData, workflowParameters, webhookParameters],
   );
 
   return (
@@ -607,7 +614,7 @@ export function Editor({ workflowId }: EditorProps) {
                                   {param.description &&
                                     `: ${param.description}`}
                                 </li>
-                              )
+                              ),
                             )}
                           </ul>
                         </div>
@@ -623,7 +630,7 @@ export function Editor({ workflowId }: EditorProps) {
                                   {param.description &&
                                     `: ${param.description}`}
                                 </li>
-                              )
+                              ),
                             )}
                           </ul>
                         </div>

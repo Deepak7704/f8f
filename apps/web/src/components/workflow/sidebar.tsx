@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useWorkflowStore } from "@/store";
 
 interface SidebarProps {
   onAddNode: (type: string) => void;
@@ -39,7 +40,8 @@ export function Sidebar({
   className,
 }: SidebarProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [workflowName, setWorkflowName] = useState("");
+  const { workflowName, setWorkflowName, nodes, updateNodeData } =
+    useWorkflowStore();
 
   const handleSaveClick = () => {
     setIsDialogOpen(true);
@@ -47,6 +49,10 @@ export function Sidebar({
 
   const handleDialogSave = () => {
     console.log("Saving workflow:", workflowName);
+    // Set the workflow name in the global store
+    if (workflowName.trim()) {
+      setWorkflowName(workflowName.trim());
+    }
     handleSave();
     setIsDialogOpen(false);
     setWorkflowName("");
@@ -56,7 +62,7 @@ export function Sidebar({
     <div
       className={cn(
         "w-64 bg-background border border-border dark:bg-background dark:border-border p-4 flex flex-col gap-2",
-        className
+        className,
       )}
     >
       <h2 className="text-lg font-semibold mb-4 text-foreground dark:text-foreground">

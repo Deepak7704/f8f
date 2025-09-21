@@ -5,7 +5,9 @@ import type { Context } from "hono";
 export const handleCredentialGetAll = factory.createHandlers(
   async (c: Context) => {
     try {
+      const user = c.get("user");
       const credentials = await prisma.credential.findMany({
+        where: { userId: user.id },
         orderBy: { createdAt: "desc" },
       });
       return c.json(credentials, 200);

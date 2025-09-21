@@ -20,6 +20,7 @@ interface WorkflowState {
     bodyParameters: Record<string, { type: string; description?: string }>;
   };
   nodeOutputs: Record<string, Record<string, any>>;
+  workflowName: string;
   setNodes: (nodes: Node[]) => void;
   setEdges: (edges: Edge[]) => void;
   addNode: (type: string) => void;
@@ -30,6 +31,7 @@ interface WorkflowState {
     bodyParameters: Record<string, { type: string; description?: string }>;
   }) => void;
   setNodeOutputs: (outputs: Record<string, Record<string, any>>) => void;
+  setWorkflowName: (name: string) => void;
 }
 
 export const useWorkflowStore = create<WorkflowState>((set, get) => ({
@@ -41,11 +43,13 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
     bodyParameters: {},
   },
   nodeOutputs: {},
+  workflowName: "",
   setNodes: (nodes) => set({ nodes }),
   setEdges: (edges) => set({ edges }),
   setWorkflowParameters: (params) => set({ workflowParameters: params }),
   setWebhookParameters: (params) => set({ webhookParameters: params }),
   setNodeOutputs: (outputs) => set({ nodeOutputs: outputs }),
+  setWorkflowName: (name) => set({ workflowName: name }),
   addNode: (type) => {
     const { nodes } = get();
 

@@ -6,7 +6,15 @@ import type { Context } from "hono";
 export const handleWorkflowGetAll = factory.createHandlers(
   async (c: Context) => {
     try {
-      const workflows = await prisma.workflow.findMany();
+      const user = c.get("user");
+      const workflows = await prisma.workflow.findMany({
+        where: { userId: user.id },
+        include: {
+          workflowNodes: true,
+          workflowConnections: true,
+        },
+        orderBy: { createdAt: "desc" },
+      });
       return c.json(workflows, 200);
     } catch (error) {
       console.error("Error fetching workflows:", error);

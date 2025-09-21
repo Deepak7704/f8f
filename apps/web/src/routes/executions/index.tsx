@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { authClient } from "@/lib/auth-client";
+import { ExecutionsTable } from "@/components/tables/executions-table";
 
 export const Route = createFileRoute("/executions/")({
   component: RouteComponent,
@@ -12,5 +13,10 @@ export const Route = createFileRoute("/executions/")({
 });
 
 function RouteComponent() {
-  return <div>Hello "/executions/"!</div>;
+  return (
+    <div className="container mx-auto py-8">
+      <h1 className="text-2xl font-bold mb-6">Executions</h1>
+      <ExecutionsTable />
+    </div>
+  );
 }
