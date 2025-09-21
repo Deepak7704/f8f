@@ -1,12 +1,18 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { authClient } from "@/lib/auth-client";
+import { useAuthStore } from "@/store/auth";
 import { Editor } from "@/components/workflow/editor";
 
 export const Route = createFileRoute("/workflows/$workflowId")({
   component: RouteComponent,
-  beforeLoad: async () => {
-    const { data: session } = await authClient.getSession();
-    if (!session) {
+  beforeLoad: () => {
+    const { isAuthenticated, isLoading } = useAuthStore.getState();
+
+    // If still loading, don't redirect yet
+    if (isLoading) {
+      return;
+    }
+
+    if (!isAuthenticated) {
       throw redirect({ to: "/login" });
     }
   },

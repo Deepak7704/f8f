@@ -1,13 +1,19 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { authClient } from "@/lib/auth-client";
+import { useAuthStore } from "@/store/auth";
 import { CredentialsTable } from "@/components/tables/credentials-table";
 import { CredentialDialog } from "@/components/credentials/form/dialog";
 
 export const Route = createFileRoute("/credentials/")({
   component: RouteComponent,
-  beforeLoad: async () => {
-    const { data: session } = await authClient.getSession();
-    if (!session) {
+  beforeLoad: () => {
+    const { isAuthenticated, isLoading } = useAuthStore.getState();
+
+    // If still loading, don't redirect yet
+    if (isLoading) {
+      return;
+    }
+
+    if (!isAuthenticated) {
       throw redirect({ to: "/login" });
     }
   },
