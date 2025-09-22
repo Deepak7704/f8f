@@ -25,10 +25,14 @@ This project was created with [Better-T-Stack](https://github.com/AmanVarshney01
 - **Hono** - Lightweight, performant server framework
 - **Bun** - Runtime environment
 - **Mongoose** - TypeScript-first ORM
+- **Prisma** - Type-safe ORM for MongoDB
 - **MongoDB** - Database engine
 - **Authentication** - Better-Auth
 - **Biome** - Linting and formatting
 - **Turborepo** - Optimized monorepo build system
+- **React Flow** - Visual workflow editor
+- **Email Automation** - Gmail integration with AI responses
+- **Node-Based Workflows** - Drag-and-drop automation builder
 
 ## Getting Started
 
@@ -40,7 +44,7 @@ bun install
 
 ## Database Setup
 
-This project uses MongoDB with Mongoose.
+This project uses MongoDB with Prisma and Mongoose.
 
 1. Make sure you have MongoDB set up.
 2. Update your `apps/server/.env` file with your MongoDB connection URI.
@@ -67,6 +71,10 @@ f8f/
 ├── apps/
 │   ├── web/         # Frontend application (React + TanStack Router)
 │   └── server/      # Backend API (Hono)
+├── packages/
+│   ├── database/    # Prisma schema and models
+│   ├── types/       # Shared TypeScript interfaces
+│   └── constants/   # App constants
 ```
 
 ## Available Scripts

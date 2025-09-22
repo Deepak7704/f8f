@@ -1,0 +1,159 @@
+import { useForm } from "@tanstack/react-form";
+import { useCredentialsQuery } from "@/hooks/query/credentials";
+import type { Credential } from "@/hooks/mutation/credentials";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+interface AgentNodeData {
+  prompt?: string;
+  credentialId?: string;
+}
+
+interface AgentDialogProps {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  initialData: AgentNodeData;
+  onSave: (data: AgentNodeData) => void;
+}
+
+const defaultPrompt = `Generate a professional response to this email:
+
+Subject: {subject}
+From: {from}
+Body: {body}
+
+Please provide a helpful and concise reply.`;
+
+export function AgentDialog({
+  isOpen,
+  onOpenChange,
+  initialData,
+  onSave,
+}: AgentDialogProps) {
+  const { data: credentials } = useCredentialsQuery();
+
+  const openaiCredentials =
+    credentials?.filter((c: Credential) => c.platform === "openai") || [];
+
+  const form = useForm({
+    defaultValues: {
+      prompt: initialData.prompt || defaultPrompt,
+      credentialId: initialData.credentialId || "",
+    },
+    onSubmit: async ({ value }) => {
+      onSave(value);
+      onOpenChange(false);
+    },
+  });
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle>Configure AI Agent</DialogTitle>
+          <DialogDescription>
+            Set up the prompt and AI credentials for automated response
+            generation.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            form.handleSubmit();
+          }}
+          className="space-y-4"
+        >
+          <form.Field
+            name="credentialId"
+            validators={{
+              onChange: ({ value }) =>
+                !value ? "OpenAI credential is required" : undefined,
+            }}
+            children={(field) => (
+              <div className="space-y-2">
+                <Label htmlFor={field.name}>OpenAI Credentials</Label>
+                <Select
+                  value={field.state.value}
+                  onValueChange={(value) => field.handleChange(value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select OpenAI credentials" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {openaiCredentials.map((cred: Credential) => (
+                      <SelectItem key={cred.id} value={cred.id}>
+                        {cred.title}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {field.state.meta.errors.length > 0 && (
+                  <p className="text-sm text-red-500">
+                    {field.state.meta.errors[0]}
+                  </p>
+                )}
+              </div>
+            )}
+          />
+
+          <form.Field
+            name="prompt"
+            validators={{
+              onChange: ({ value }) =>
+                !value ? "Prompt is required" : undefined,
+            }}
+            children={(field) => (
+              <div className="space-y-2">
+                <Label htmlFor={field.name}>AI Prompt</Label>
+                <textarea
+                  id={field.name}
+                  name={field.name}
+                  placeholder="Enter the prompt for AI response generation..."
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                    field.handleChange(e.target.value)
+                  }
+                  rows={8}
+                  className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                />
+                <p className="text-sm text-muted-foreground">
+                  Use placeholders: {"{subject}"}, {"{body}"}, {"{from}"},{" "}
+                  {"{to}"}
+                </p>
+                {field.state.meta.errors.length > 0 && (
+                  <p className="text-sm text-red-500">
+                    {field.state.meta.errors[0]}
+                  </p>
+                )}
+              </div>
+            )}
+          />
+
+          <DialogFooter>
+            <Button type="submit" disabled={form.state.isSubmitting}>
+              {form.state.isSubmitting ? "Saving..." : "Save Configuration"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

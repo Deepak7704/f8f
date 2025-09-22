@@ -1,5 +1,5 @@
 import { google } from "googleapis";
-import { prisma } from "@repo/database";
+import { prisma, type TaskStatus } from "@repo/database";
 
 export interface GmailReceivingConfig {
   watchedEmail: string;
@@ -28,7 +28,7 @@ export async function receiveGmailEmails(config: GmailReceivingConfig) {
       client_id,
       client_secret,
       process.env.GOOGLE_REDIRECT_URI ||
-      "http://localhost:3001/auth/google/callback",
+        "http://localhost:3001/auth/google/callback",
     );
 
     oauth2Client.setCredentials({
@@ -112,6 +112,12 @@ export async function receiveGmailEmails(config: GmailReceivingConfig) {
         },
       });
     }
+
+    // Update execution status
+    await prisma.execution.update({
+      where: { id: config.executionId },
+      data: { status: "in_progress" as TaskStatus },
+    });
 
     return {
       success: true,

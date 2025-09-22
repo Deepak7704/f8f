@@ -1,5 +1,8 @@
 import { sendEmail } from "../../nodes/email";
 import { sendTelegramMessage } from "../../nodes/telegram";
+import { receiveGmailEmails } from "../../nodes/mail-watch/index";
+import { generateAIResponse } from "../../nodes/agent/index";
+import { sendAutomatedResponse } from "../../nodes/send-response/index";
 
 export class NodeRunner {
   static replaceParameters(
@@ -157,6 +160,90 @@ export class NodeRunner {
           return {
             success: telegramSuccess,
             output: { sent: telegramSuccess },
+          };
+        }
+
+        case "gmail-receiving": {
+          const gmailResult = await receiveGmailEmails({
+            watchedEmail: processedData.watchedEmail,
+            credentialId: processedData.credentialId,
+            workflowId: executionData?.inputPayload?.workflowId || "",
+            executionId: executionData?.inputPayload?.executionId || "",
+            userId: executionData?.inputPayload?.userId || "",
+          });
+
+          if (!gmailResult.success) {
+            return { success: false, error: gmailResult.error };
+          }
+
+          return {
+            success: true,
+            output: {
+              receivedMessages: gmailResult.receivedMessages,
+              count: gmailResult.count,
+            },
+          };
+        }
+
+        case "agent": {
+          const agentResult = await generateAIResponse(
+            executionData?.nodeOutputs?.[
+              Object.keys(executionData.nodeOutputs)[0]
+            ]?.receivedMessages?.[0] || {}, // Get from previous node
+            {
+              prompt: processedData.prompt,
+              credentialId: processedData.credentialId,
+              workflowId: executionData?.inputPayload?.workflowId || "",
+              executionId: executionData?.inputPayload?.executionId || "",
+              userId: executionData?.inputPayload?.userId || "",
+            },
+          );
+
+          if (!agentResult.success) {
+            return { success: false, error: agentResult.error };
+          }
+
+          return {
+            success: true,
+            output: { response: agentResult.response },
+          };
+        }
+
+        case "send-response": {
+          const previousOutputs = executionData?.nodeOutputs || {};
+          const gmailOutput = Object.values(previousOutputs).find(
+            (out: any) => out.receivedMessages,
+          )?.receivedMessages?.[0];
+          const agentOutput = Object.values(previousOutputs).find(
+            (out: any) => out.response,
+          )?.response;
+
+          if (!gmailOutput || !agentOutput) {
+            return {
+              success: false,
+              error: "Missing required data from previous nodes",
+            };
+          }
+
+          const sendResult = await sendAutomatedResponse(
+            agentOutput,
+            gmailOutput,
+            {
+              subject: processedData.subject,
+              credentialId: processedData.credentialId,
+              workflowId: executionData?.inputPayload?.workflowId || "",
+              executionId: executionData?.inputPayload?.executionId || "",
+              userId: executionData?.inputPayload?.userId || "",
+            },
+          );
+
+          if (!sendResult.success) {
+            return { success: false, error: sendResult.error };
+          }
+
+          return {
+            success: true,
+            output: { sent: true, messageId: sendResult.messageId },
           };
         }
 

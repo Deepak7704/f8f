@@ -41,6 +41,9 @@ export class Worker {
       // Merge workflow parameters into inputPayload
       const inputPayload = {
         ...(execution.inputPayload as Record<string, any>),
+        workflowId: execution.workflowId,
+        executionId: execution.id,
+        userId: execution.userId,
         body: {
           ...((execution.inputPayload as Record<string, any>)?.body || {}),
           ...workflowParams, // Workflow parameters take precedence

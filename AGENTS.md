@@ -7,6 +7,7 @@
 - **Type check**: `bun check-types`
 - **Single app dev**: `bun dev:web` or `bun dev:server`
 - **Database**: `bun db:push` (schema), `bun db:studio` (UI)
+- **Email automation**: Requires Gmail OAuth and OpenAI API keys
 
 No test framework configured yet.
 
@@ -42,6 +43,7 @@ No test framework configured yet.
 - Try/catch for error handling
 - Middleware for auth/validation
 - JSON responses with proper status codes
+- Node execution: Return `{ success: boolean, output?: any, error?: string }`
 
 ### Error Handling
 - Try/catch blocks around async operations
@@ -54,9 +56,12 @@ No test framework configured yet.
 - Internal imports with path aliases
 - Type-only imports when possible
 - Group related imports together
+- Node imports: Use relative paths from classes/node/index.ts
 
 ### Security
 - Never log or commit secrets/keys
 - Validate all user inputs with Zod
 - Use environment variables for config
 - HTTPS in production
+- User isolation: All DB queries filter by userId
+- Credential encryption: API keys stored securely
