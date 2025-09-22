@@ -7,6 +7,10 @@
 - [ ] rename the workflow to manual trigger form bruh
 - [ ] show or list the webhook URL bruh
 - [ ] on break of node it should respond on failur
+- [ ] gmail receving node and sending it at database list
+- [ ] impl response DB_Schema for AGENT_NODE
+- [ ] agent_node with open-router promt processing
+- [ ] gmail i-map setup for receving main as input in the 2nd node (background worker)
 
 # f8f
 

@@ -8,6 +8,29 @@ export const handleAvailableActionsGetAll = factory.createHandlers(
       const actions = await prisma.availableActions.findMany({
         orderBy: { name: "asc" },
       });
+
+      // Add Gmail Receiving action if not exists
+      const gmailReceivingExists = actions.some(
+        (a) => a.name === "gmail-receiving",
+      );
+      if (!gmailReceivingExists) {
+        await prisma.availableActions.create({
+          data: {
+            name: "gmail-receiving",
+            description: "Receive and parse emails from Gmail",
+            parameters: {
+              watchedEmail: { type: "string", required: true },
+              credentialId: { type: "string", required: true },
+            },
+          },
+        });
+        // Refetch
+        const updatedActions = await prisma.availableActions.findMany({
+          orderBy: { name: "asc" },
+        });
+        return c.json(updatedActions, 200);
+      }
+
       return c.json(actions, 200);
     } catch (error) {
       console.error("Error fetching available actions:", error);

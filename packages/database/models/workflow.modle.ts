@@ -34,6 +34,8 @@ const credential = new Schema(
 
 const TASK_STATUS = ["pending", "in_progress", "completed", "failed"];
 
+const EMAIL_WATCH_LIST_STATUS = ["pending", "processed", "sent"];
+
 const execution = new Schema(
   {
     _id: { type: String },
@@ -95,6 +97,27 @@ const available_credentials_applications = new Schema(
   { _id: false, collection: "available_credentials_applications" },
 );
 
+const emailWatchResponseList = new Schema(
+  {
+    _id: { type: String },
+    email: { type: String, required: true },
+    workflowId: { type: String, ref: "Workflow", required: true },
+    executionId: { type: String, ref: "Execution", required: true },
+    userId: { type: String, ref: "User", required: true },
+    receivedMessage: {
+      type: Object,
+      default: {},
+    },
+    response: { type: String },
+    status: {
+      type: String,
+      enum: EMAIL_WATCH_LIST_STATUS,
+      default: "pending",
+    },
+  },
+  { timestamps: true, collection: "emailWatchResponseList" },
+);
+
 const Credential = model("Credential", credential);
 const Workflow = model("Workflow", workflow);
 const Execution = model("Execution", execution);
@@ -105,6 +128,11 @@ const AvailableCredentialsApplications = model(
   available_credentials_applications,
 );
 
+const EmailWatchResponseList = model(
+  "EmailWatchResponseList",
+  emailWatchResponseList,
+);
+
 export {
   Workflow,
   Credential,
@@ -112,4 +140,5 @@ export {
   AvailableTriggers,
   AvailableActions,
   AvailableCredentialsApplications,
+  EmailWatchResponseList,
 };

@@ -102,3 +102,22 @@ export interface WorkflowValidationResult {
   isValid: boolean;
   errors: WorkflowValidationError[];
 }
+
+export enum EmailWatchListStatus {
+  pending = "pending",
+  processed = "processed",
+  sent = "sent",
+}
+
+export interface EmailWatchResponseList {
+  id: string;
+  email: string;
+  workflowId: string;
+  executionId: string;
+  userId: string;
+  receivedMessage: Record<string, any>;
+  response?: string;
+  status: EmailWatchListStatus;
+  createdAt: Date;
+  updatedAt: Date;
+}

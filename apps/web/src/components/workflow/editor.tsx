@@ -40,6 +40,7 @@ import {
   ProcessPixelNode,
 } from "./node/custom";
 import { EmailNode } from "./node/email";
+import { GmailReceivingNode } from "./node/mail-watch";
 import { TelegramNode } from "./node/telegram";
 import { WebhookNode } from "./node/webhook";
 import { WorkflowNode } from "./node/workflow";

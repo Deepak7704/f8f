@@ -21,17 +21,24 @@ enum TaskStatus {
   failed
 }
 
+enum EmailWatchListStatus {
+  pending
+  processed
+  sent
+}
+
 model Workflow {
-   id          String   @id @default(auto()) @map("_id") @db.ObjectId
-   title       String
-   enabled     Boolean  @default(false)
-   userId      String   @db.ObjectId
-   user        User     @relation(fields: [userId], references: [id])
-   createdAt   DateTime @default(now())
-   updatedAt   DateTime @updatedAt
-   executions  Execution[]
-   workflowNodes     WorkflowNode[]
-   workflowConnections WorkflowConnection[]
+    id          String   @id @default(auto()) @map("_id") @db.ObjectId
+    title       String
+    enabled     Boolean  @default(false)
+    userId      String   @db.ObjectId
+    user        User     @relation(fields: [userId], references: [id])
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+    executions  Execution[]
+    workflowNodes     WorkflowNode[]
+    workflowConnections WorkflowConnection[]
+    emailWatchResponseLists EmailWatchResponseList[]
 }
 
 
@@ -61,6 +68,7 @@ model Execution {
   user          User       @relation(fields: [userId], references: [id])
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
+  emailWatchResponseLists EmailWatchResponseList[]
 }
 
 model AvailableTriggers {
@@ -115,20 +123,37 @@ model WorkflowConnection {
   createdAt  DateTime @default(now())
 }
 
+model EmailWatchResponseList {
+  id              String               @id @default(auto()) @map("_id") @db.ObjectId
+  email           String
+  workflowId      String               @db.ObjectId
+  workflow        Workflow             @relation(fields: [workflowId], references: [id])
+  executionId     String               @db.ObjectId
+  execution       Execution            @relation(fields: [executionId], references: [id])
+  userId          String               @db.ObjectId
+  user            User                 @relation(fields: [userId], references: [id])
+  receivedMessage Json                 @default("{}")
+  response        String?
+  status          EmailWatchListStatus @default(pending)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+}
+
 // Better Auth models
 model User {
-   id            String    @id @default(auto()) @map("_id") @db.ObjectId
-   name          String?
-   email         String    @unique
-   emailVerified Boolean   @default(false)
-   image         String?
-   createdAt     DateTime  @default(now())
-   updatedAt     DateTime  @updatedAt
-   accounts      Account[]
-   sessions      Session[]
-   workflows     Workflow[]
-   credentials   Credential[]
-   executions    Execution[]
+    id            String    @id @default(auto()) @map("_id") @db.ObjectId
+    name          String?
+    email         String    @unique
+    emailVerified Boolean   @default(false)
+    image         String?
+    createdAt     DateTime  @default(now())
+    updatedAt     DateTime  @updatedAt
+    accounts      Account[]
+    sessions      Session[]
+    workflows     Workflow[]
+    credentials   Credential[]
+    executions    Execution[]
+    emailWatchResponseLists EmailWatchResponseList[]
 }
 
 model Account {
