@@ -46,6 +46,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Copy, Check } from "lucide-react";
 import { useState } from "react";
+import { WebhookUrlDisplay } from "./webhook-url-display";
 
 interface EditorProps {
   workflowId?: string;
@@ -532,6 +533,7 @@ export function Editor({ workflowId }: EditorProps) {
         })}
       />
       <div className="flex-1 flex flex-col">
+        <WebhookUrlDisplay workflow={workflow} />
         <ReactFlow
           nodes={nodes}
           edges={edges}
