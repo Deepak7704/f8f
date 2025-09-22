@@ -1,8 +1,8 @@
 ## TODOs
 
 - [ ] get actuall credntials from APIs
-- [ ] fix giving the production URL to end USER
-- [ ] real time toasts on execition failur
+- [x] fix giving the production URL to end USER
+- [x] real time toasts on execition failur
 - [ ] pub/sub implementation for execution (not really required)
 - [ ] rename the workflow to manual trigger form bruh
 - [ ] show or list the webhook URL bruh
