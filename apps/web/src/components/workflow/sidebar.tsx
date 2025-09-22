@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -9,6 +7,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import { useWorkflowStore } from "@/store";
 
 interface SidebarProps {
@@ -61,11 +61,11 @@ export function Sidebar({
   return (
     <div
       className={cn(
-        "w-64 bg-background border border-border dark:bg-background dark:border-border p-4 flex flex-col gap-2",
+        "flex w-64 flex-col gap-2 border border-border bg-background p-4 dark:border-border dark:bg-background",
         className,
       )}
     >
-      <h2 className="text-lg font-semibold mb-4 text-foreground dark:text-foreground">
+      <h2 className="mb-4 font-semibold text-foreground text-lg dark:text-foreground">
         Workflow Actions
       </h2>
       <Button

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { cn } from "@/lib/utils";
 import { ModeToggle } from "./mode-toggle";
 import UserMenu from "./user-menu";
-import { cn } from "@/lib/utils";
 
 interface HeaderProps {
   className?: string;

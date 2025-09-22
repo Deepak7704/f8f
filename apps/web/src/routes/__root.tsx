@@ -1,19 +1,19 @@
-import Header from "@/components/header";
-import Loader from "@/components/loader";
-import { ThemeProvider } from "@/components/theme-provider";
-import { AuthProvider } from "@/components/auth-provider";
-import { Toaster } from "@/components/ui/sonner";
 import {
+  createRootRouteWithContext,
   HeadContent,
   Outlet,
-  createRootRouteWithContext,
   useRouterState,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
+import { AuthProvider } from "@/components/auth-provider";
+import Header from "@/components/header";
+import Loader from "@/components/loader";
+import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 import "../index.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-export interface RouterAppContext {}
+export type RouterAppContext = {};
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   component: RootComponent,
@@ -54,7 +54,7 @@ function RootComponent() {
           storageKey="vite-ui-theme"
         >
           <AuthProvider>
-            <div className="grid grid-rows-[auto_1fr] h-svh">
+            <div className="grid h-svh grid-rows-[auto_1fr]">
               <Header />
               {/* <main className="overflow-hidden"> */}
               {isFetching ? <Loader /> : <Outlet />}

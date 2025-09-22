@@ -11,12 +11,12 @@ export function PixelNode({ data }: { data: { label: string } }) {
       <Handle
         type="target"
         position={Position.Left}
-        className="w-2 h-2 bg-gray-400 border absolute -left-1 top-1/2 -translate-y-1/2"
+        className="-left-1 -translate-y-1/2 absolute top-1/2 h-2 w-2 border bg-gray-400"
       />
       <Handle
         type="source"
         position={Position.Right}
-        className="w-2 h-2 bg-gray-400 border absolute -right-1 top-1/2 -translate-y-1/2"
+        className="-right-1 -translate-y-1/2 absolute top-1/2 h-2 w-2 border bg-gray-400"
       />
     </div>
   );
@@ -29,7 +29,7 @@ export function InputPixelNode({ data }: { data: { label: string } }) {
       <Handle
         type="source"
         position={Position.Right}
-        className="w-2 h-2 bg-blue-500 border border-white absolute -right-1 top-1/2 -translate-y-1/2"
+        className="-right-1 -translate-y-1/2 absolute top-1/2 h-2 w-2 border border-white bg-blue-500"
       />
     </div>
   );
@@ -42,7 +42,7 @@ export function OutputPixelNode({ data }: { data: { label: string } }) {
       <Handle
         type="target"
         position={Position.Left}
-        className="w-2 h-2 bg-red-500 border border-white absolute -left-1 top-1/2 -translate-y-1/2"
+        className="-left-1 -translate-y-1/2 absolute top-1/2 h-2 w-2 border border-white bg-red-500"
       />
     </div>
   );
@@ -55,12 +55,12 @@ export function ProcessPixelNode({ data }: { data: { label: string } }) {
       <Handle
         type="target"
         position={Position.Left}
-        className="w-2 h-2 bg-purple-500 border border-white absolute -left-1 top-1/2 -translate-y-1/2"
+        className="-left-1 -translate-y-1/2 absolute top-1/2 h-2 w-2 border border-white bg-purple-500"
       />
       <Handle
         type="source"
         position={Position.Right}
-        className="w-2 h-2 bg-purple-500 border border-white absolute -right-1 top-1/2 -translate-y-1/2"
+        className="-right-1 -translate-y-1/2 absolute top-1/2 h-2 w-2 border border-white bg-purple-500"
       />
     </div>
   );

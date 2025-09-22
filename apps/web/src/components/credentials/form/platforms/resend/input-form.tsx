@@ -17,7 +17,7 @@ export function ResendCredentialForm() {
           onChange={(e) => updateFormField("apiKey", e.target.value)}
           required
         />
-        <p className="text-sm text-muted-foreground mt-1">
+        <p className="mt-1 text-muted-foreground text-sm">
           Get your API key from the Resend dashboard at{" "}
           <a
             href="https://resend.com/api-keys"

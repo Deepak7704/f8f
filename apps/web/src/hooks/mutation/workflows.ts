@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import axiosInstance from "@/lib/api";
-import type { Workflow } from "../query/workflows";
 import { queryClient } from "@/routes/__root";
+import type { Workflow } from "../query/workflows";
 
 type CreateWorkflowData = {
   title: string;

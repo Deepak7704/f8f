@@ -1,16 +1,16 @@
-import { prisma, TaskStatus } from "@repo/database";
-import { Workflow } from "../workflow";
+import { prisma, type TaskStatus } from "@repo/database";
 import { NodeRunner } from "../node";
+import { Workflow } from "../workflow";
 
 export class Worker {
   private static activeWorkflows: Map<string, string> = new Map(); // userId -> workflowId
 
   static isUserBusy(userId: string): boolean {
-    return this.activeWorkflows.has(userId);
+    return Worker.activeWorkflows.has(userId);
   }
 
   static async start(executionId: string, userId: string): Promise<void> {
-    if (this.isUserBusy(userId)) {
+    if (Worker.isUserBusy(userId)) {
       throw new Error("User already has an active workflow");
     }
 
@@ -22,7 +22,7 @@ export class Worker {
     }
 
     const workflowId = execution.workflowId;
-    this.activeWorkflows.set(userId, workflowId);
+    Worker.activeWorkflows.set(userId, workflowId);
 
     try {
       // Update execution to in_progress
@@ -100,7 +100,7 @@ export class Worker {
       });
     } finally {
       // Clear active workflow
-      this.activeWorkflows.delete(userId);
+      Worker.activeWorkflows.delete(userId);
     }
   }
 }

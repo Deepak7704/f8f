@@ -1,5 +1,5 @@
+import type { Edge, Node } from "@xyflow/react";
 import { create } from "zustand";
-import type { Node, Edge } from "@xyflow/react";
 
 interface AppState {
   isLoading: boolean;

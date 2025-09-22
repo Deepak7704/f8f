@@ -101,11 +101,11 @@ export class NodeRunner {
       // Replace parameters in node data
       const processedData = { ...node.data };
       for (const [key, value] of Object.entries(processedData)) {
-        processedData[key] = this.replaceParameters(value, executionData);
+        processedData[key] = NodeRunner.replaceParameters(value, executionData);
       }
 
       switch (node.type) {
-        case "workflow":
+        case "workflow": {
           // Workflow node outputs the workflow parameters
           const workflowParams = node.data?.parameters || {};
 
@@ -116,8 +116,9 @@ export class NodeRunner {
           };
 
           return { success: true, output: workflowOutput };
+        }
 
-        case "webhook":
+        case "webhook": {
           // Webhook node outputs the incoming webhook data as-is
           const webhookData = executionData?.inputPayload || {};
 
@@ -129,16 +130,18 @@ export class NodeRunner {
           };
 
           return { success: true, output };
+        }
 
-        case "email":
+        case "email": {
           const emailSuccess = await sendEmail(
             processedData.to,
             processedData.subject,
             processedData.body || processedData.html,
           );
           return { success: emailSuccess, output: { sent: emailSuccess } };
+        }
 
-        case "telegram":
+        case "telegram": {
           const telegramMessage =
             processedData.message ||
             processedData.body ||
@@ -155,6 +158,7 @@ export class NodeRunner {
             success: telegramSuccess,
             output: { sent: telegramSuccess },
           };
+        }
 
         default:
           return { success: false, error: `Unknown node type: ${node.type}` };

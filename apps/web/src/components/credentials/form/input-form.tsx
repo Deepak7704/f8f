@@ -1,3 +1,5 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,11 +11,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useCreateCredentialMutation } from "@/hooks/mutation/credentials";
-import { useQueryClient } from "@tanstack/react-query";
 import { useCredentialFormStore } from "@/store/credentials";
-import { TelegramCredentialForm } from "./platforms/telegram/input-form";
 import { ResendCredentialForm } from "./platforms/resend/input-form";
-import { toast } from "sonner";
+import { TelegramCredentialForm } from "./platforms/telegram/input-form";
 
 const supportedPlatforms = [
   {

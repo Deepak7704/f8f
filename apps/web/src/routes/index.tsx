@@ -1,7 +1,7 @@
-import { authClient } from "@/lib/auth-client";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Editor } from "@/components/workflow/editor";
+import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/")({
   component: HomeComponent,
@@ -26,10 +26,10 @@ function HomeComponent() {
   if (!session) {
     return (
       <div className="container mx-auto max-w-3xl px-4 py-4 text-center">
-        <pre className="overflow-x-auto font-mono text-sm mb-8">
+        <pre className="mb-8 overflow-x-auto font-mono text-sm">
           {TITLE_TEXT}
         </pre>
-        <p className="text-xl text-gray-600 mb-12 max-w-2xl mx-auto">
+        <p className="mx-auto mb-12 max-w-2xl text-gray-600 text-xl">
           Create and manage your workflows with our intuitive visual editor.
           Build complex processes with ease using drag-and-drop functionality.
         </p>

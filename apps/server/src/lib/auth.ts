@@ -1,6 +1,6 @@
+import { client } from "@repo/database";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import { client } from "@repo/database";
 import { openAPI } from "better-auth/plugins";
 
 export const auth = betterAuth({
@@ -11,7 +11,7 @@ export const auth = betterAuth({
   trustedOrigins: [
     process.env.CORS_ORIGIN || "http://localhost:3001",
     "http://localhost:3001",
-    "http://127.0.0.1:3001"
+    "http://127.0.0.1:3001",
   ],
   emailAndPassword: {
     enabled: true,
@@ -28,7 +28,5 @@ export const auth = betterAuth({
       httpOnly: true,
     },
   },
-  plugins: [
-    openAPI(),
-  ]
+  plugins: [openAPI()],
 });

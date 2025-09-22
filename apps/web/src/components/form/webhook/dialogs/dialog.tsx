@@ -1,15 +1,16 @@
+import { X } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -17,7 +18,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { X } from "lucide-react";
 
 interface WebhookFormData {
   method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -175,7 +175,7 @@ export function WebhookDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="max-h-[80vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Configure Webhook Trigger</DialogTitle>
         </DialogHeader>
@@ -203,7 +203,7 @@ export function WebhookDialog({
                 </SelectContent>
               </Select>
               {!validation.method && (
-                <p className="text-sm text-red-500 mt-1">Method is required</p>
+                <p className="mt-1 text-red-500 text-sm">Method is required</p>
               )}
             </div>
 
@@ -218,7 +218,7 @@ export function WebhookDialog({
                 placeholder="/webhook"
               />
               {!validation.path && (
-                <p className="text-sm text-red-500 mt-1">
+                <p className="mt-1 text-red-500 text-sm">
                   Path must start with /
                 </p>
               )}
@@ -278,7 +278,7 @@ export function WebhookDialog({
           {/* Query Parameters */}
           <div>
             <Label>Query Parameters (Optional)</Label>
-            <p className="text-sm text-muted-foreground mb-2">
+            <p className="mb-2 text-muted-foreground text-sm">
               Parameters that will be passed in the URL query string
             </p>
             <div className="space-y-2">
@@ -297,7 +297,7 @@ export function WebhookDialog({
                       />
                     </Badge>
                   </div>
-                )
+                ),
               )}
               <div className="grid grid-cols-4 gap-2">
                 <Input
@@ -333,7 +333,7 @@ export function WebhookDialog({
           {/* Body Parameters */}
           <div>
             <Label>Body Parameters (Optional)</Label>
-            <p className="text-sm text-muted-foreground mb-2">
+            <p className="mb-2 text-muted-foreground text-sm">
               Parameters that will be passed in the request body (for
               POST/PUT/PATCH)
             </p>
@@ -353,7 +353,7 @@ export function WebhookDialog({
                       />
                     </Badge>
                   </div>
-                )
+                ),
               )}
               <div className="grid grid-cols-4 gap-2">
                 <Input
@@ -390,11 +390,11 @@ export function WebhookDialog({
 
           <div>
             <Label>Expected Request Structure</Label>
-            <div className="mt-2 p-4 bg-muted rounded-md">
-              <p className="text-sm text-muted-foreground mb-2">
+            <div className="mt-2 rounded-md bg-muted p-4">
+              <p className="mb-2 text-muted-foreground text-sm">
                 Your webhook will receive requests with this structure:
               </p>
-              <pre className="text-xs bg-background p-2 rounded border overflow-x-auto">
+              <pre className="overflow-x-auto rounded border bg-background p-2 text-xs">
                 {JSON.stringify(
                   {
                     method: formData.method,
@@ -429,11 +429,11 @@ export function WebhookDialog({
                     }),
                   },
                   null,
-                  2
+                  2,
                 )}
               </pre>
               {Object.keys(formData.queryParameters).length > 0 && (
-                <div className="mt-2 text-xs text-muted-foreground">
+                <div className="mt-2 text-muted-foreground text-xs">
                   <strong>Query Parameters:</strong> Will be available in the
                   URL as{" "}
                   <code>
@@ -446,7 +446,7 @@ export function WebhookDialog({
               )}
               {Object.keys(formData.bodyParameters).length > 0 &&
                 formData.method !== "GET" && (
-                  <div className="mt-2 text-xs text-muted-foreground">
+                  <div className="mt-2 text-muted-foreground text-xs">
                     <strong>Body Parameters:</strong> Will be available in the
                     request body as JSON
                   </div>

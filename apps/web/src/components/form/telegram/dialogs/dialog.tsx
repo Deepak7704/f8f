@@ -1,15 +1,15 @@
-import { useState } from "react";
+import { X } from "lucide-react";
+import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import React from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { X } from "lucide-react";
 
 interface TelegramFormData {
   chatId: string;
@@ -87,7 +86,7 @@ export function TelegramDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Configure Telegram Action</DialogTitle>
         </DialogHeader>
@@ -112,9 +111,9 @@ export function TelegramDialog({
                     (key) =>
                       !key.includes(".") &&
                       typeof availableParameters[key] === "object" &&
-                      availableParameters[key]?.value !== undefined
+                      availableParameters[key]?.value !== undefined,
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Workflow Parameters
                     </div>
                   )}
@@ -123,7 +122,7 @@ export function TelegramDialog({
                       ([key, value]) =>
                         !key.includes(".") &&
                         typeof value === "object" &&
-                        value?.value !== undefined
+                        value?.value !== undefined,
                     )
                     .map(([key, value]: [string, any]) => (
                       <SelectItem key={key} value={`{{${key}}}`}>
@@ -137,9 +136,9 @@ export function TelegramDialog({
                       !key.includes(".") &&
                       typeof availableParameters[key] === "object" &&
                       availableParameters[key]?.type &&
-                      availableParameters[key]?.value === undefined
+                      availableParameters[key]?.value === undefined,
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Simple Webhook Parameters
                     </div>
                   )}
@@ -149,7 +148,7 @@ export function TelegramDialog({
                         !key.includes(".") &&
                         typeof value === "object" &&
                         value?.type &&
-                        value?.value === undefined
+                        value?.value === undefined,
                     )
                     .map(([key, value]: [string, any]) => (
                       <SelectItem key={key} value={`{{${key}}}`}>
@@ -159,16 +158,16 @@ export function TelegramDialog({
 
                   {/* Full Webhook Parameters */}
                   {Object.keys(availableParameters).some(
-                    (key) => key.includes(".query.") || key.includes(".body.")
+                    (key) => key.includes(".query.") || key.includes(".body."),
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Full Webhook Parameters
                     </div>
                   )}
                   {Object.entries(availableParameters)
                     .filter(
                       ([key]) =>
-                        key.includes(".query.") || key.includes(".body.")
+                        key.includes(".query.") || key.includes(".body."),
                     )
                     .map(([key, value]: [string, any]) => {
                       const parts = key.split(".");
@@ -186,9 +185,9 @@ export function TelegramDialog({
                     (key) =>
                       !key.includes(".") &&
                       typeof availableParameters[key] === "string" &&
-                      availableParameters[key].includes(", ")
+                      availableParameters[key].includes(", "),
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Node Outputs
                     </div>
                   )}
@@ -197,9 +196,9 @@ export function TelegramDialog({
                       ([key, value]) =>
                         !key.includes(".") &&
                         typeof value === "string" &&
-                        value.includes(", ")
+                        value.includes(", "),
                     )
-                    .map(([nodeId, outputKeys]) =>
+                    .flatMap(([nodeId, outputKeys]) =>
                       (outputKeys as string)
                         .split(", ")
                         .map((outputKey: string) => (
@@ -209,14 +208,13 @@ export function TelegramDialog({
                           >
                             {nodeId}.{outputKey}
                           </SelectItem>
-                        ))
-                    )
-                    .flat()}
+                        )),
+                    )}
                 </SelectContent>
               </Select>
             </div>
             {!validation.chatId && (
-              <p className="text-sm text-red-500 mt-1">Chat ID is required</p>
+              <p className="mt-1 text-red-500 text-sm">Chat ID is required</p>
             )}
           </div>
 
@@ -241,9 +239,9 @@ export function TelegramDialog({
                     (key) =>
                       !key.includes(".") &&
                       typeof availableParameters[key] === "object" &&
-                      availableParameters[key]?.value !== undefined
+                      availableParameters[key]?.value !== undefined,
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Workflow Parameters
                     </div>
                   )}
@@ -252,7 +250,7 @@ export function TelegramDialog({
                       ([key, value]) =>
                         !key.includes(".") &&
                         typeof value === "object" &&
-                        value?.value !== undefined
+                        value?.value !== undefined,
                     )
                     .map(([key, value]: [string, any]) => (
                       <SelectItem key={key} value={`{{${key}}}`}>
@@ -266,9 +264,9 @@ export function TelegramDialog({
                       !key.includes(".") &&
                       typeof availableParameters[key] === "object" &&
                       availableParameters[key]?.type &&
-                      availableParameters[key]?.value === undefined
+                      availableParameters[key]?.value === undefined,
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Simple Webhook Parameters
                     </div>
                   )}
@@ -278,7 +276,7 @@ export function TelegramDialog({
                         !key.includes(".") &&
                         typeof value === "object" &&
                         value?.type &&
-                        value?.value === undefined
+                        value?.value === undefined,
                     )
                     .map(([key, value]: [string, any]) => (
                       <SelectItem key={key} value={`{{${key}}}`}>
@@ -288,16 +286,16 @@ export function TelegramDialog({
 
                   {/* Full Webhook Parameters */}
                   {Object.keys(availableParameters).some(
-                    (key) => key.includes(".query.") || key.includes(".body.")
+                    (key) => key.includes(".query.") || key.includes(".body."),
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Full Webhook Parameters
                     </div>
                   )}
                   {Object.entries(availableParameters)
                     .filter(
                       ([key]) =>
-                        key.includes(".query.") || key.includes(".body.")
+                        key.includes(".query.") || key.includes(".body."),
                     )
                     .map(([key, value]: [string, any]) => {
                       const parts = key.split(".");
@@ -315,9 +313,9 @@ export function TelegramDialog({
                     (key) =>
                       !key.includes(".") &&
                       typeof availableParameters[key] === "string" &&
-                      availableParameters[key].includes(", ")
+                      availableParameters[key].includes(", "),
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Node Outputs
                     </div>
                   )}
@@ -326,9 +324,9 @@ export function TelegramDialog({
                       ([key, value]) =>
                         !key.includes(".") &&
                         typeof value === "string" &&
-                        value.includes(", ")
+                        value.includes(", "),
                     )
-                    .map(([nodeId, outputKeys]) =>
+                    .flatMap(([nodeId, outputKeys]) =>
                       (outputKeys as string)
                         .split(", ")
                         .map((outputKey: string) => (
@@ -338,14 +336,13 @@ export function TelegramDialog({
                           >
                             {nodeId}.{outputKey}
                           </SelectItem>
-                        ))
-                    )
-                    .flat()}
+                        )),
+                    )}
                 </SelectContent>
               </Select>
             </div>
             {!validation.message && (
-              <p className="text-sm text-red-500 mt-1">Message is required</p>
+              <p className="mt-1 text-red-500 text-sm">Message is required</p>
             )}
           </div>
         </div>

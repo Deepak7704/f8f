@@ -1,43 +1,39 @@
 import { Hono } from "hono";
-
-// Workflow routes
-import { handleWorkflowCreate } from "@/route/workflow/create";
-import { handleWorkflowGet, handleWorkflowGetAll } from "@/route/workflow/get";
-import { handleWorkflowUpdate } from "@/route/workflow/update";
-import { handleWorkflowDelete } from "@/route/workflow/delete";
-
+import {
+  handleAvailableActionsGet,
+  handleAvailableActionsGetAll,
+} from "@/route/available/actions";
+import {
+  handleAvailableCredentialsGet,
+  handleAvailableCredentialsGetAll,
+} from "@/route/available/credentials";
+// Available routes
+import {
+  handleAvailableTriggersGet,
+  handleAvailableTriggersGetAll,
+} from "@/route/available/triggers";
 // Credential routes
 import { handleCredentialCreate } from "@/route/credential/create";
+import { handleCredentialDelete } from "@/route/credential/delete";
 import {
   handleCredentialGet,
   handleCredentialGetAll,
 } from "@/route/credential/get";
 import { handleCredentialUpdate } from "@/route/credential/update";
-import { handleCredentialDelete } from "@/route/credential/delete";
-
 // Execution routes
 import { handleExecutionCreate } from "@/route/execution/create";
+import { handleExecutionDelete } from "@/route/execution/delete";
 import {
   handleExecutionGet,
   handleExecutionGetAll,
   handleExecutionGetByWorkflow,
 } from "@/route/execution/get";
 import { handleExecutionUpdate } from "@/route/execution/update";
-import { handleExecutionDelete } from "@/route/execution/delete";
-
-// Available routes
-import {
-  handleAvailableTriggersGetAll,
-  handleAvailableTriggersGet,
-} from "@/route/available/triggers";
-import {
-  handleAvailableActionsGetAll,
-  handleAvailableActionsGet,
-} from "@/route/available/actions";
-import {
-  handleAvailableCredentialsGetAll,
-  handleAvailableCredentialsGet,
-} from "@/route/available/credentials";
+// Workflow routes
+import { handleWorkflowCreate } from "@/route/workflow/create";
+import { handleWorkflowDelete } from "@/route/workflow/delete";
+import { handleWorkflowGet, handleWorkflowGetAll } from "@/route/workflow/get";
+import { handleWorkflowUpdate } from "@/route/workflow/update";
 
 const api = new Hono();
 

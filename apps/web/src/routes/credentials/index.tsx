@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useAuthStore } from "@/store/auth";
-import { CredentialsTable } from "@/components/tables/credentials-table";
 import { CredentialDialog } from "@/components/credentials/form/dialog";
+import { CredentialsTable } from "@/components/tables/credentials-table";
+import { useAuthStore } from "@/store/auth";
 
 export const Route = createFileRoute("/credentials/")({
   component: RouteComponent,
@@ -22,10 +22,10 @@ export const Route = createFileRoute("/credentials/")({
 function RouteComponent() {
   return (
     <div className="container mx-auto py-8">
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Credentials</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="font-bold text-2xl">Credentials</h1>
+          <p className="mt-1 text-muted-foreground">
             Manage your API credentials for different platforms.
           </p>
         </div>

@@ -17,7 +17,7 @@ export function TelegramCredentialForm() {
           onChange={(e) => updateFormField("botToken", e.target.value)}
           required
         />
-        <p className="text-sm text-muted-foreground mt-1">
+        <p className="mt-1 text-muted-foreground text-sm">
           Get your bot token from @BotFather on Telegram
         </p>
       </div>

@@ -14,7 +14,25 @@ import {
   ReactFlow,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useCallback, useEffect, useMemo } from "react";
+import { Check, Copy } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import { useTheme } from "@/components/theme-provider";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useCreateExecutionMutation } from "@/hooks/mutation/executions";
+import {
+  useCreateWorkflowMutation,
+  useUpdateWorkflowMutation,
+} from "@/hooks/mutation/workflows";
+import { useWorkflowQuery } from "@/hooks/query/workflows";
+import { useWorkflowStore } from "@/store";
 import {
   InputPixelNode,
   OutputPixelNode,
@@ -26,26 +44,6 @@ import { TelegramNode } from "./node/telegram";
 import { WebhookNode } from "./node/webhook";
 import { WorkflowNode } from "./node/workflow";
 import { Sidebar } from "./sidebar";
-import { useWorkflowStore } from "@/store";
-import { useTheme } from "@/components/theme-provider";
-import { useWorkflowQuery } from "@/hooks/query/workflows";
-import {
-  useUpdateWorkflowMutation,
-  useCreateWorkflowMutation,
-} from "@/hooks/mutation/workflows";
-
-import { useCreateExecutionMutation } from "@/hooks/mutation/executions";
-import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Copy, Check } from "lucide-react";
-import { useState } from "react";
 import { WebhookUrlDisplay } from "./webhook-url-display";
 
 interface EditorProps {
@@ -151,7 +149,7 @@ export function Editor({ workflowId }: EditorProps) {
 
   useEffect(() => {
     if (workflow && workflow.workflowNodes && workflow.workflowConnections) {
-      let nodesArray: Node[] = workflow.workflowNodes.map((node) => ({
+      const nodesArray: Node[] = workflow.workflowNodes.map((node) => ({
         id: node.id,
         type: node.type,
         position: node.position,
@@ -225,7 +223,7 @@ export function Editor({ workflowId }: EditorProps) {
   const handleSave = () => {
     // Validation
     const errors: string[] = [];
-    let nodesToValidate = nodes;
+    const nodesToValidate = nodes;
 
     // Check nodes have required data
     nodesToValidate.forEach((node) => {
@@ -281,7 +279,7 @@ export function Editor({ workflowId }: EditorProps) {
     }
 
     // Save - use the validated nodes as-is
-    let nodesToSave = nodesToValidate;
+    const nodesToSave = nodesToValidate;
 
     const nodesObj = Object.fromEntries(
       nodesToSave.map((node) => [
@@ -518,7 +516,7 @@ export function Editor({ workflowId }: EditorProps) {
   );
 
   return (
-    <div className="h-full flex gap-2">
+    <div className="flex h-full gap-2">
       <Sidebar
         onAddNode={(type) => addNode(type)}
         handleSave={handleSave}
@@ -532,7 +530,7 @@ export function Editor({ workflowId }: EditorProps) {
           isPending: createExecutionMutation.isPending,
         })}
       />
-      <div className="flex-1 flex flex-col">
+      <div className="flex flex-1 flex-col">
         <WebhookUrlDisplay workflow={workflow} />
         <ReactFlow
           nodes={nodes}
@@ -576,12 +574,12 @@ export function Editor({ workflowId }: EditorProps) {
 
               return (
                 <div key={index} className="space-y-2">
-                  <div className="flex items-center gap-2 p-3 bg-muted rounded-md">
+                  <div className="flex items-center gap-2 rounded-md bg-muted p-3">
                     <div className="flex-1">
-                      <div className="text-sm font-medium">
+                      <div className="font-medium text-sm">
                         {webhook.method} {webhook.path}
                       </div>
-                      <code className="text-xs break-all text-muted-foreground">
+                      <code className="break-all text-muted-foreground text-xs">
                         {webhookUrl}
                       </code>
                     </div>
@@ -604,11 +602,11 @@ export function Editor({ workflowId }: EditorProps) {
 
                   {(Object.keys(webhook.queryParameters).length > 0 ||
                     Object.keys(webhook.bodyParameters).length > 0) && (
-                    <div className="text-xs text-muted-foreground ml-3 space-y-2">
+                    <div className="ml-3 space-y-2 text-muted-foreground text-xs">
                       {Object.keys(webhook.queryParameters).length > 0 && (
                         <div>
                           <strong>Query parameters:</strong>
-                          <ul className="list-disc list-inside mt-1">
+                          <ul className="mt-1 list-inside list-disc">
                             {Object.entries(webhook.queryParameters).map(
                               ([key, param]) => (
                                 <li key={key}>
@@ -624,7 +622,7 @@ export function Editor({ workflowId }: EditorProps) {
                       {Object.keys(webhook.bodyParameters).length > 0 && (
                         <div>
                           <strong>Body parameters:</strong>
-                          <ul className="list-disc list-inside mt-1">
+                          <ul className="mt-1 list-inside list-disc">
                             {Object.entries(webhook.bodyParameters).map(
                               ([key, param]) => (
                                 <li key={key}>
@@ -643,7 +641,7 @@ export function Editor({ workflowId }: EditorProps) {
               );
             })}
 
-            <div className="text-sm text-muted-foreground">
+            <div className="text-muted-foreground text-sm">
               <p>
                 <strong>Webhook URLs:</strong> These URLs can be used directly
                 to trigger your workflow.

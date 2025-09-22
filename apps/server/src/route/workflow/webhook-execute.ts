@@ -1,6 +1,6 @@
 import { prisma } from "@repo/database";
-import { Worker } from "../../classes/worker";
 import type { Context } from "hono";
+import { Worker } from "../../classes/worker";
 
 export const handleWebhookExecute = async (c: Context) => {
   try {

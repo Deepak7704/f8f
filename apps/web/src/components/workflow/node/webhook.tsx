@@ -1,7 +1,7 @@
-import { Handle, Position, type NodeProps } from "@xyflow/react";
+import { Handle, type NodeProps, Position } from "@xyflow/react";
+import { Webhook, X } from "lucide-react";
 import { useState } from "react";
 import { WebhookDialog } from "@/components/form/webhook/dialogs/dialog";
-import { Webhook, X } from "lucide-react";
 import { useWorkflowStore } from "@/store";
 
 interface WebhookNodeData {
@@ -37,20 +37,20 @@ export function WebhookNode({ data, id }: NodeProps) {
   return (
     <>
       <div
-        className="px-4 py-2 shadow-md rounded-md bg-background border-2 border-border cursor-pointer hover:border-accent relative"
+        className="relative cursor-pointer rounded-md border-2 border-border bg-background px-4 py-2 shadow-md hover:border-accent"
         onClick={() => setIsDialogOpen(true)}
       >
         <button
           onClick={handleDelete}
-          className="absolute top-1 right-1 p-1 rounded-full hover:bg-destructive hover:text-destructive-foreground transition-colors"
+          className="absolute top-1 right-1 rounded-full p-1 transition-colors hover:bg-destructive hover:text-destructive-foreground"
           title="Delete node"
         >
-          <X className="w-3 h-3" />
+          <X className="h-3 w-3" />
         </button>
         <div className="flex items-center">
-          <Webhook className="w-4 h-4 mr-2" />
+          <Webhook className="mr-2 h-4 w-4" />
           <div className="ml-2">
-            <div className="text-lg font-bold text-foreground">Webhook</div>
+            <div className="font-bold text-foreground text-lg">Webhook</div>
             <div className="text-muted-foreground text-sm">
               {nodeData.path ? `Path: ${nodeData.path}` : "Configure webhook"}
             </div>
@@ -60,7 +60,7 @@ export function WebhookNode({ data, id }: NodeProps) {
         <Handle
           type="source"
           position={Position.Bottom}
-          className="w-3 h-3 bg-green-500"
+          className="h-3 w-3 bg-green-500"
         />
       </div>
 

@@ -1,13 +1,14 @@
 import mongoose, { type Mongoose } from "mongoose";
 import { PrismaClient } from "./generated/prisma";
+
 export * from "./generated/prisma";
 
 declare global {
   var __DB__:
     | {
-      prisma: PrismaClient;
-      mongoose: Mongoose;
-    }
+        prisma: PrismaClient;
+        mongoose: Mongoose;
+      }
     | undefined;
 }
 

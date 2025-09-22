@@ -1,3 +1,6 @@
+import { Check, Copy } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -6,9 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Copy, Check } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
 import type { Workflow } from "@/hooks/query/workflows";
 
 interface WebhookUrlDisplayProps {
@@ -24,7 +24,7 @@ export function WebhookUrlDisplay({ workflow }: WebhookUrlDisplayProps) {
 
   // Find webhook nodes with URLs
   const webhookNodes = workflow.workflowNodes?.filter(
-    (node) => node.type === "webhook" && (node.data as any)?.url
+    (node) => node.type === "webhook" && (node.data as any)?.url,
   );
 
   if (!webhookNodes || webhookNodes.length === 0) {
@@ -63,18 +63,18 @@ export function WebhookUrlDisplay({ workflow }: WebhookUrlDisplayProps) {
               return (
                 <div
                   key={node.id}
-                  className="flex items-center justify-between p-3 bg-muted rounded-md"
+                  className="flex items-center justify-between rounded-md bg-muted p-3"
                 >
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-sm font-medium text-muted-foreground">
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex items-center gap-2">
+                      <span className="font-medium text-muted-foreground text-sm">
                         {method}
                       </span>
-                      <span className="text-sm text-muted-foreground">
+                      <span className="text-muted-foreground text-sm">
                         {path}
                       </span>
                     </div>
-                    <code className="text-sm break-all text-foreground">
+                    <code className="break-all text-foreground text-sm">
                       {url}
                     </code>
                   </div>

@@ -1,15 +1,15 @@
-import { useState } from "react";
-import React from "react";
+import { X } from "lucide-react";
+import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -17,7 +17,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { X } from "lucide-react";
 
 interface EmailFormData {
   to: string;
@@ -163,7 +162,7 @@ export function EmailDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+      <DialogContent className="max-h-[80vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Configure Email Action</DialogTitle>
         </DialogHeader>
@@ -189,7 +188,7 @@ export function EmailDialog({
                       typeof availableParameters[key] === "object" &&
                       availableParameters[key]?.value !== undefined,
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Workflow Parameters
                     </div>
                   )}
@@ -214,7 +213,7 @@ export function EmailDialog({
                       availableParameters[key]?.type &&
                       availableParameters[key]?.value === undefined,
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Simple Webhook Parameters
                     </div>
                   )}
@@ -236,7 +235,7 @@ export function EmailDialog({
                   {Object.keys(availableParameters).some(
                     (key) => key.includes(".query.") || key.includes(".body."),
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Full Webhook Parameters
                     </div>
                   )}
@@ -263,7 +262,7 @@ export function EmailDialog({
                       typeof availableParameters[key] === "string" &&
                       availableParameters[key].includes(", "),
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Node Outputs
                     </div>
                   )}
@@ -274,7 +273,7 @@ export function EmailDialog({
                         typeof value === "string" &&
                         value.includes(", "),
                     )
-                    .map(([nodeId, outputKeys]) =>
+                    .flatMap(([nodeId, outputKeys]) =>
                       (outputKeys as string)
                         .split(", ")
                         .map((outputKey: string) => (
@@ -285,13 +284,12 @@ export function EmailDialog({
                             {nodeId}.{outputKey}
                           </SelectItem>
                         )),
-                    )
-                    .flat()}
+                    )}
                 </SelectContent>
               </Select>
             </div>
             {!validation.to && (
-              <p className="text-sm text-red-500 mt-1">
+              <p className="mt-1 text-red-500 text-sm">
                 Valid email address required
               </p>
             )}
@@ -320,7 +318,7 @@ export function EmailDialog({
                       typeof availableParameters[key] === "object" &&
                       availableParameters[key]?.value !== undefined,
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Workflow Parameters
                     </div>
                   )}
@@ -345,7 +343,7 @@ export function EmailDialog({
                       availableParameters[key]?.type &&
                       availableParameters[key]?.value === undefined,
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Simple Webhook Parameters
                     </div>
                   )}
@@ -367,7 +365,7 @@ export function EmailDialog({
                   {Object.keys(availableParameters).some(
                     (key) => key.includes(".query.") || key.includes(".body."),
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Full Webhook Parameters
                     </div>
                   )}
@@ -394,7 +392,7 @@ export function EmailDialog({
                       typeof availableParameters[key] === "string" &&
                       availableParameters[key].includes(", "),
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Node Outputs
                     </div>
                   )}
@@ -405,7 +403,7 @@ export function EmailDialog({
                         typeof value === "string" &&
                         value.includes(", "),
                     )
-                    .map(([nodeId, outputKeys]) =>
+                    .flatMap(([nodeId, outputKeys]) =>
                       (outputKeys as string)
                         .split(", ")
                         .map((outputKey: string) => (
@@ -416,13 +414,12 @@ export function EmailDialog({
                             {nodeId}.{outputKey}
                           </SelectItem>
                         )),
-                    )
-                    .flat()}
+                    )}
                 </SelectContent>
               </Select>
             </div>
             {!validation.subject && (
-              <p className="text-sm text-red-500 mt-1">Subject is required</p>
+              <p className="mt-1 text-red-500 text-sm">Subject is required</p>
             )}
           </div>
 
@@ -447,7 +444,7 @@ export function EmailDialog({
                       typeof availableParameters[key] === "object" &&
                       availableParameters[key]?.value !== undefined,
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Workflow Parameters
                     </div>
                   )}
@@ -472,7 +469,7 @@ export function EmailDialog({
                       availableParameters[key]?.type &&
                       availableParameters[key]?.value === undefined,
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Simple Webhook Parameters
                     </div>
                   )}
@@ -494,7 +491,7 @@ export function EmailDialog({
                   {Object.keys(availableParameters).some(
                     (key) => key.includes(".query.") || key.includes(".body."),
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Full Webhook Parameters
                     </div>
                   )}
@@ -521,7 +518,7 @@ export function EmailDialog({
                       typeof availableParameters[key] === "string" &&
                       availableParameters[key].includes(", "),
                   ) && (
-                    <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                    <div className="px-2 py-1.5 font-semibold text-muted-foreground text-sm">
                       Node Outputs
                     </div>
                   )}
@@ -532,7 +529,7 @@ export function EmailDialog({
                         typeof value === "string" &&
                         value.includes(", "),
                     )
-                    .map(([nodeId, outputKeys]) =>
+                    .flatMap(([nodeId, outputKeys]) =>
                       (outputKeys as string)
                         .split(", ")
                         .map((outputKey: string) => (
@@ -543,13 +540,12 @@ export function EmailDialog({
                             {nodeId}.{outputKey}
                           </SelectItem>
                         )),
-                    )
-                    .flat()}
+                    )}
                 </SelectContent>
               </Select>
             </div>
             {!validation.body && (
-              <p className="text-sm text-red-500 mt-1">Body is required</p>
+              <p className="mt-1 text-red-500 text-sm">Body is required</p>
             )}
           </div>
         </div>

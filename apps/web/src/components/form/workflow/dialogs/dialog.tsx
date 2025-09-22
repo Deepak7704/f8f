@@ -1,16 +1,16 @@
+import { X } from "lucide-react";
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Badge } from "@/components/ui/badge";
-import { X } from "lucide-react";
 
 interface WorkflowFormData {
   title: string;
@@ -140,7 +140,7 @@ export function WorkflowDialog({
               placeholder="My Workflow"
             />
             {!validation.title && (
-              <p className="text-sm text-red-500 mt-1">Title is required</p>
+              <p className="mt-1 text-red-500 text-sm">Title is required</p>
             )}
           </div>
 
@@ -232,7 +232,7 @@ export function WorkflowDialog({
                 </Button>
               </div>
               {!validation.parameters && (
-                <p className="text-sm text-red-500 mt-1">
+                <p className="mt-1 text-red-500 text-sm">
                   At least one parameter is required
                 </p>
               )}

@@ -1,6 +1,6 @@
-import factory from "@/lib/factory";
 import { prisma } from "@repo/database";
 import type { Context } from "hono";
+import factory from "@/lib/factory";
 
 export const handleAvailableTriggersGetAll = factory.createHandlers(
   async (c: Context) => {
