@@ -1,6 +1,4 @@
 import { useForm } from "@tanstack/react-form";
-import { useCredentialsQuery } from "@/hooks/query/credentials";
-import type { Credential } from "@/hooks/mutation/credentials";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,6 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { Credential } from "@/hooks/mutation/credentials";
+import { useCredentialsQuery } from "@/hooks/query/credentials";
 
 interface MailWatchNodeData {
   watchedEmail?: string;
@@ -94,7 +94,7 @@ export function MailWatchDialog({
                   onChange={(e) => field.handleChange(e.target.value)}
                 />
                 {field.state.meta.errors.length > 0 && (
-                  <p className="text-sm text-red-500">
+                  <p className="text-red-500 text-sm">
                     {field.state.meta.errors[0]}
                   </p>
                 )}
@@ -127,7 +127,7 @@ export function MailWatchDialog({
                   </SelectContent>
                 </Select>
                 {field.state.meta.errors.length > 0 && (
-                  <p className="text-sm text-red-500">
+                  <p className="text-red-500 text-sm">
                     {field.state.meta.errors[0]}
                   </p>
                 )}

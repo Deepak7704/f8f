@@ -1,8 +1,8 @@
-import { sendEmail } from "../../nodes/email";
-import { sendTelegramMessage } from "../../nodes/telegram";
-import { receiveGmailEmails } from "../../nodes/mail-watch/index";
 import { generateAIResponse } from "../../nodes/agent/index";
+import { sendEmail } from "../../nodes/email";
+import { receiveGmailEmails } from "../../nodes/mail-watch/index";
 import { sendAutomatedResponse } from "../../nodes/send-response/index";
+import { sendTelegramMessage } from "../../nodes/telegram";
 
 export class NodeRunner {
   static replaceParameters(

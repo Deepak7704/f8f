@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { useCreateCredentialMutation } from "@/hooks/mutation/credentials";
 import { useCredentialFormStore } from "@/store/credentials";
+import { GmailCredentialForm } from "./platforms/gmail/input-form";
 import { ResendCredentialForm } from "./platforms/resend/input-form";
 import { TelegramCredentialForm } from "./platforms/telegram/input-form";
 
@@ -25,6 +26,11 @@ const supportedPlatforms = [
     value: "resend",
     label: "Resend",
     description: "API key for Resend email service",
+  },
+  {
+    value: "gmail",
+    label: "Gmail",
+    description: "OAuth credentials for Gmail API access",
   },
   // Add more platforms as needed
 ];
@@ -75,6 +81,25 @@ export function CredentialInputForm({ onSuccess }: CredentialInputFormProps) {
       return;
     }
 
+    if (selectedPlatform === "gmail") {
+      if (!formData.client_id) {
+        toast.error("Client ID is required for Gmail");
+        return;
+      }
+      if (!formData.client_secret) {
+        toast.error("Client secret is required for Gmail");
+        return;
+      }
+      if (!formData.access_token) {
+        toast.error("Access token is required for Gmail");
+        return;
+      }
+      if (!formData.refresh_token) {
+        toast.error("Refresh token is required for Gmail");
+        return;
+      }
+    }
+
     const credentialData = {
       title: title.trim(),
       platform: selectedPlatform,
@@ -103,6 +128,8 @@ export function CredentialInputForm({ onSuccess }: CredentialInputFormProps) {
         return <TelegramCredentialForm />;
       case "resend":
         return <ResendCredentialForm />;
+      case "gmail":
+        return <GmailCredentialForm />;
       default:
         return null;
     }

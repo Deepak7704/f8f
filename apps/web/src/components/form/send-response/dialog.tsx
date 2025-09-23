@@ -1,6 +1,4 @@
 import { useForm } from "@tanstack/react-form";
-import { useCredentialsQuery } from "@/hooks/query/credentials";
-import type { Credential } from "@/hooks/mutation/credentials";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,6 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { Credential } from "@/hooks/mutation/credentials";
+import { useCredentialsQuery } from "@/hooks/query/credentials";
 
 interface SendResponseNodeData {
   subject?: string;
@@ -93,11 +93,11 @@ export function SendResponseDialog({
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
                 />
-                <p className="text-sm text-muted-foreground">
+                <p className="text-muted-foreground text-sm">
                   Use {"{subject}"} to reference the original subject
                 </p>
                 {field.state.meta.errors.length > 0 && (
-                  <p className="text-sm text-red-500">
+                  <p className="text-red-500 text-sm">
                     {field.state.meta.errors[0]}
                   </p>
                 )}
@@ -130,7 +130,7 @@ export function SendResponseDialog({
                   </SelectContent>
                 </Select>
                 {field.state.meta.errors.length > 0 && (
-                  <p className="text-sm text-red-500">
+                  <p className="text-red-500 text-sm">
                     {field.state.meta.errors[0]}
                   </p>
                 )}

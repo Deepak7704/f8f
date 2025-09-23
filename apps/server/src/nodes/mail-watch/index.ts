@@ -1,5 +1,5 @@
-import { google } from "googleapis";
 import { prisma, type TaskStatus } from "@repo/database";
+import { google } from "googleapis";
 
 export interface MailWatchConfig {
   watchedEmail: string;

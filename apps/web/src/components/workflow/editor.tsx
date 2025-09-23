@@ -33,15 +33,15 @@ import {
 } from "@/hooks/mutation/workflows";
 import { useWorkflowQuery } from "@/hooks/query/workflows";
 import { useWorkflowStore } from "@/store";
+import { AgentNode } from "./node/agent";
 import {
   InputPixelNode,
   OutputPixelNode,
   PixelNode,
   ProcessPixelNode,
 } from "./node/custom";
-import { AgentNode } from "./node/agent";
-import { EmailCheckerNode } from "./node/email-checker";
 import { EmailNode } from "./node/email";
+import { EmailCheckerNode } from "./node/email-checker";
 import { MailWatchNode } from "./node/mail-watch";
 import { SendResponseNode } from "./node/send-response";
 import { TelegramNode } from "./node/telegram";
@@ -443,7 +443,7 @@ export function Editor({ workflowId }: EditorProps) {
                 >) || {},
               url:
                 node.data.url ||
-                `${process.env.REACT_APP_API_URL || "http://localhost:3000"}/api/webhook/execute/${createdWorkflow.id}${node.data.path}`,
+                `${import.meta.env.VITE_SERVER_URL || "http://localhost:3000"}/api/webhook/execute/${createdWorkflow.id}${node.data.path}`,
             }));
             setWebhookUrls(webhookInfo);
             setShowWebhookModal(true);

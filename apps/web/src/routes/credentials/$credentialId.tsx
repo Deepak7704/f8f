@@ -99,7 +99,7 @@ function RouteComponent() {
       key.toLowerCase().includes("secret")
         ? "••••••••••••••••"
         : credential.data[key],
-    ])
+    ]),
   );
 
   return (

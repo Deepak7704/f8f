@@ -10,9 +10,7 @@ export const handleAvailableActionsGetAll = factory.createHandlers(
       });
 
       // Add mail watch action if not exists
-      const gmailReceivingExists = actions.some(
-        (a) => a.name === "mail-watch",
-      );
+      const gmailReceivingExists = actions.some((a) => a.name === "mail-watch");
       if (!gmailReceivingExists) {
         await prisma.availableActions.create({
           data: {

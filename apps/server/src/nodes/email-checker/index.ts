@@ -1,5 +1,5 @@
-import * as cron from "node-cron";
 import { prisma } from "@repo/database";
+import * as cron from "node-cron";
 import { receiveGmailEmails } from "../mail-watch";
 
 export interface EmailCheckerConfig {

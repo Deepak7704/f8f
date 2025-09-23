@@ -66,7 +66,7 @@ export function Sidebar({
     <div
       className={cn(
         "flex w-64 flex-col gap-2 border border-border bg-background p-4 dark:border-border dark:bg-background",
-        className
+        className,
       )}
     >
       <h2 className="mb-4 font-semibold text-foreground text-lg dark:text-foreground">
