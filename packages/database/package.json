@@ -13,14 +13,14 @@
   "devDependencies": {
     "@types/bun": "latest",
     "@types/mongoose": "^5.11.97",
-    "prisma": "^6.16.1"
+    "prisma": "^6.16.2"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
-    "@prisma/client": "^6.16.1",
+    "@prisma/client": "^6.16.2",
     "dotenv": "^17.2.2",
-    "mongoose": "^8.18.1"
+    "mongoose": "^8.18.2"
   }
 }
