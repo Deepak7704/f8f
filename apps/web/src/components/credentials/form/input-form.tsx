@@ -13,6 +13,7 @@ import {
 import { useCreateCredentialMutation } from "@/hooks/mutation/credentials";
 import { useCredentialFormStore } from "@/store/credentials";
 import { GmailCredentialForm } from "./platforms/gmail/input-form";
+import { OpenRouterCredentialForm } from "./platforms/openrouter/input-form";
 import { ResendCredentialForm } from "./platforms/resend/input-form";
 import { TelegramCredentialForm } from "./platforms/telegram/input-form";
 
@@ -31,6 +32,11 @@ const supportedPlatforms = [
     value: "gmail",
     label: "Gmail",
     description: "OAuth credentials for Gmail API access",
+  },
+  {
+    value: "openrouter",
+    label: "OpenRouter",
+    description: "API key for OpenRouter AI models",
   },
   // Add more platforms as needed
 ];
@@ -85,6 +91,11 @@ export function CredentialInputForm({ onSuccess }: CredentialInputFormProps) {
       return;
     }
 
+    if (selectedPlatform === "openrouter" && !formData.apiKey) {
+      toast.error("API key is required for OpenRouter");
+      return;
+    }
+
     const credentialData = {
       title: title.trim(),
       platform: selectedPlatform,
@@ -115,6 +126,8 @@ export function CredentialInputForm({ onSuccess }: CredentialInputFormProps) {
         return <ResendCredentialForm />;
       case "gmail":
         return <GmailCredentialForm />;
+      case "openrouter":
+        return <OpenRouterCredentialForm />;
       default:
         return null;
     }

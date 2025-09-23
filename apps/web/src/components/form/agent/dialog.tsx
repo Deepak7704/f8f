@@ -51,7 +51,7 @@ export function AgentDialog({
   const { data: credentials } = useCredentialsQuery();
 
   const openaiCredentials =
-    credentials?.filter((c: Credential) => c.platform === "openai") || [];
+    credentials?.filter((c: Credential) => c.platform === "openrouter") || [];
 
   const form = useForm({
     defaultValues: {
@@ -70,7 +70,7 @@ export function AgentDialog({
         <DialogHeader>
           <DialogTitle>Configure AI Agent</DialogTitle>
           <DialogDescription>
-            Set up the prompt and AI credentials for automated response
+            Set up the prompt and OpenRouter credentials for automated response
             generation.
           </DialogDescription>
         </DialogHeader>
@@ -91,13 +91,13 @@ export function AgentDialog({
             }}
             children={(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>OpenAI Credentials</Label>
+                <Label htmlFor={field.name}>OpenRouter Credentials</Label>
                 <Select
                   value={field.state.value}
                   onValueChange={(value) => field.handleChange(value)}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select OpenAI credentials" />
+                    <SelectValue placeholder="Select OpenRouter credentials" />
                   </SelectTrigger>
                   <SelectContent>
                     {openaiCredentials.map((cred: Credential) => (
@@ -105,8 +105,24 @@ export function AgentDialog({
                         {cred.title}
                       </SelectItem>
                     ))}
+                    {openaiCredentials.length === 0 && (
+                      <SelectItem value="" disabled>
+                        No OpenRouter credentials available
+                      </SelectItem>
+                    )}
                   </SelectContent>
                 </Select>
+                {openaiCredentials.length === 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => (window.location.href = "/credentials")}
+                    className="mt-2 w-full"
+                  >
+                    Add OpenRouter Credential
+                  </Button>
+                )}
                 {field.state.meta.errors.length > 0 && (
                   <p className="text-red-500 text-sm">
                     {field.state.meta.errors[0]}

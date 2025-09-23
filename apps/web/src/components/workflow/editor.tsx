@@ -170,12 +170,18 @@ export function Editor({ workflowId }: EditorProps) {
   }, [nodes, setWebhookParameters, setNodeOutputs]);
 
   useEffect(() => {
-    if (workflow && workflow.nodes && workflow.connections) {
+    if (workflow && workflow.nodes) {
+      if (!workflow.connections) {
+        workflow.connections = {};
+      }
       const nodesArray: Node[] = Object.entries(workflow.nodes).map(
         ([id, node]: [string, any]) => ({
           id,
           type: node.type,
-          position: node.position,
+          position: {
+            x: Math.max(0, node.position.x),
+            y: Math.max(0, node.position.y),
+          },
           data: node.data,
           draggable: true,
           selectable: true,
