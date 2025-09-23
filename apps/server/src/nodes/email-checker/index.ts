@@ -43,7 +43,7 @@ class EmailChecker {
           },
         });
 
-        // Trigger Gmail Receiving Node
+        // Trigger mail watch Node
         const result = await receiveGmailEmails({
           watchedEmail: this.config.watchedEmail,
           credentialId: this.config.credentialId,

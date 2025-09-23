@@ -25,6 +25,10 @@ const nodeOptions = [
   { type: "workflow", label: "Workflow" },
   { type: "email", label: "Email" },
   { type: "telegram", label: "Telegram" },
+  { type: "agent", label: "AI Agent" },
+  { type: "mail-watch", label: "Mail Watch" },
+  { type: "send-response", label: "Send Response" },
+  { type: "email-checker", label: "Email Checker" },
   // { type: "pixelNode", label: "Pixel Node" },
   // { type: "inputPixelNode", label: "Input Pixel Node" },
   // { type: "outputPixelNode", label: "Output Pixel Node" },
@@ -62,7 +66,7 @@ export function Sidebar({
     <div
       className={cn(
         "flex w-64 flex-col gap-2 border border-border bg-background p-4 dark:border-border dark:bg-background",
-        className,
+        className
       )}
     >
       <h2 className="mb-4 font-semibold text-foreground text-lg dark:text-foreground">

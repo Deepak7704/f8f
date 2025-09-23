@@ -1,7 +1,7 @@
 import { google } from "googleapis";
 import { prisma, type TaskStatus } from "@repo/database";
 
-export interface GmailReceivingConfig {
+export interface MailWatchConfig {
   watchedEmail: string;
   credentialId: string;
   workflowId: string;
@@ -9,7 +9,7 @@ export interface GmailReceivingConfig {
   userId: string;
 }
 
-export async function receiveGmailEmails(config: GmailReceivingConfig) {
+export async function receiveGmailEmails(config: MailWatchConfig) {
   try {
     // Get credential data
     const credential = await prisma.credential.findUnique({

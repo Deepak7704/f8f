@@ -163,7 +163,7 @@ export class NodeRunner {
           };
         }
 
-        case "gmail-receiving": {
+        case "mail-watch": {
           const gmailResult = await receiveGmailEmails({
             watchedEmail: processedData.watchedEmail,
             credentialId: processedData.credentialId,

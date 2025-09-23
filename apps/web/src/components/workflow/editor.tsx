@@ -39,8 +39,11 @@ import {
   PixelNode,
   ProcessPixelNode,
 } from "./node/custom";
+import { AgentNode } from "./node/agent";
+import { EmailCheckerNode } from "./node/email-checker";
 import { EmailNode } from "./node/email";
-import { GmailReceivingNode } from "./node/mail-watch";
+import { MailWatchNode } from "./node/mail-watch";
+import { SendResponseNode } from "./node/send-response";
 import { TelegramNode } from "./node/telegram";
 import { WebhookNode } from "./node/webhook";
 import { WorkflowNode } from "./node/workflow";
@@ -143,6 +146,24 @@ export function Editor({ workflowId }: EditorProps) {
         outputs[node.id] = {
           sent: "Boolean indicating if message was sent successfully",
         };
+      } else if (node.type === "agent") {
+        outputs[node.id] = {
+          response: "AI-generated response text",
+        };
+      } else if (node.type === "mail-watch") {
+        outputs[node.id] = {
+          receivedMessages: "Array of received email messages",
+          count: "Number of messages received",
+        };
+      } else if (node.type === "send-response") {
+        outputs[node.id] = {
+          sent: "Boolean indicating if response was sent successfully",
+          messageId: "ID of the sent message",
+        };
+      } else if (node.type === "email-checker") {
+        outputs[node.id] = {
+          result: "Result of email checking operation",
+        };
       }
     });
     setNodeOutputs(outputs);
@@ -244,6 +265,30 @@ export function Editor({ workflowId }: EditorProps) {
         if (!node.data.path) {
           errors.push(
             `Webhook node "${node.id}" is missing required field (path).`,
+          );
+        }
+      } else if (node.type === "agent") {
+        if (!node.data.prompt || !node.data.credentialId) {
+          errors.push(
+            `Agent node "${node.id}" is missing required fields (prompt, credentialId).`,
+          );
+        }
+      } else if (node.type === "mail-watch") {
+        if (!node.data.watchedEmail || !node.data.credentialId) {
+          errors.push(
+            `Mail watch node "${node.id}" is missing required fields (watchedEmail, credentialId).`,
+          );
+        }
+      } else if (node.type === "send-response") {
+        if (!node.data.subject || !node.data.credentialId) {
+          errors.push(
+            `Send Response node "${node.id}" is missing required fields (subject, credentialId).`,
+          );
+        }
+      } else if (node.type === "email-checker") {
+        if (!node.data.credentialId) {
+          errors.push(
+            `Email Checker node "${node.id}" is missing required field (credentialId).`,
           );
         }
       }
@@ -505,6 +550,54 @@ export function Editor({ workflowId }: EditorProps) {
             onUpdate: updateNodeData,
             onDelete: handleDeleteNode,
             availableFields: [],
+          }}
+        />
+      ),
+      agent: (props: any) => (
+        <AgentNode
+          {...props}
+          data={{
+            ...props.data,
+            onUpdate: updateNodeData,
+            onDelete: handleDeleteNode,
+            workflowParameters,
+            webhookParameters,
+          }}
+        />
+      ),
+      "mail-watch": (props: any) => (
+        <MailWatchNode
+          {...props}
+          data={{
+            ...props.data,
+            onUpdate: updateNodeData,
+            onDelete: handleDeleteNode,
+            workflowParameters,
+            webhookParameters,
+          }}
+        />
+      ),
+      "send-response": (props: any) => (
+        <SendResponseNode
+          {...props}
+          data={{
+            ...props.data,
+            onUpdate: updateNodeData,
+            onDelete: handleDeleteNode,
+            workflowParameters,
+            webhookParameters,
+          }}
+        />
+      ),
+      "email-checker": (props: any) => (
+        <EmailCheckerNode
+          {...props}
+          data={{
+            ...props.data,
+            onUpdate: updateNodeData,
+            onDelete: handleDeleteNode,
+            workflowParameters,
+            webhookParameters,
           }}
         />
       ),

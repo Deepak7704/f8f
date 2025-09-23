@@ -9,14 +9,14 @@ export const handleAvailableActionsGetAll = factory.createHandlers(
         orderBy: { name: "asc" },
       });
 
-      // Add Gmail Receiving action if not exists
+      // Add mail watch action if not exists
       const gmailReceivingExists = actions.some(
-        (a) => a.name === "gmail-receiving",
+        (a) => a.name === "mail-watch",
       );
       if (!gmailReceivingExists) {
         await prisma.availableActions.create({
           data: {
-            name: "gmail-receiving",
+            name: "mail-watch",
             description: "Receive and parse emails from Gmail",
             parameters: {
               watchedEmail: { type: "string", required: true },

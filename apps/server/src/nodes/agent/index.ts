@@ -1,4 +1,5 @@
-import OpenAI from "openai";
+import { ChatOpenAI } from "@langchain/openai";
+import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { prisma, type TaskStatus } from "@repo/database";
 
 export interface AgentConfig {
@@ -29,10 +30,22 @@ export async function generateAIResponse(
       throw new Error("OpenAI API key not found in credential");
     }
 
-    // Initialize OpenAI client
-    const openai = new OpenAI({
-      apiKey: api_key,
-    });
+    // Initialize ChatOpenAI client with OpenRouter
+    const chat = new ChatOpenAI(
+      {
+        model: "x-ai/grok-4-fast:free",
+        temperature: 0.7,
+        streaming: false,
+        apiKey: api_key,
+      },
+      {
+        baseURL: "https://openrouter.ai/api/v1",
+        defaultHeaders: {
+          "HTTP-Referer": process.env.SITE_URL || "",
+          "X-Title": process.env.SITE_NAME || "",
+        },
+      },
+    );
 
     // Prepare the prompt with email data
     const fullPrompt = config.prompt
@@ -42,24 +55,14 @@ export async function generateAIResponse(
       .replace("{to}", receivedMessage.to || "");
 
     // Generate response
-    const completion = await openai.chat.completions.create({
-      model: "gpt-3.5-turbo",
-      messages: [
-        {
-          role: "system",
-          content:
-            "You are an AI assistant that generates helpful email responses. Keep responses professional and concise.",
-        },
-        {
-          role: "user",
-          content: fullPrompt,
-        },
-      ],
-      max_tokens: 500,
-      temperature: 0.7,
-    });
+    const aiResponse = await chat.invoke([
+      new SystemMessage(
+        "You are an AI assistant that generates helpful email responses. Keep responses professional and concise.",
+      ),
+      new HumanMessage(fullPrompt),
+    ]);
 
-    const response = completion.choices[0]?.message?.content?.trim();
+    const response = aiResponse.content as string;
 
     if (!response) {
       throw new Error("No response generated from AI");

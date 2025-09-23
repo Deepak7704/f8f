@@ -1,20 +1,20 @@
 import { Handle, type NodeProps, Position } from "@xyflow/react";
 import { Mail, X } from "lucide-react";
 import { useState } from "react";
-import { GmailReceivingDialog } from "@/components/form/mail-watch/dialog";
+import { MailWatchDialog } from "@/components/form/mail-watch/dialog";
 
-interface GmailReceivingNodeData {
+interface MailWatchNodeData {
   watchedEmail?: string;
   credentialId?: string;
   onUpdate?: (nodeId: string, newData: any) => void;
   onDelete?: (nodeId: string) => void;
 }
 
-export function GmailReceivingNode({ data, id }: NodeProps) {
+export function MailWatchNode({ data, id }: NodeProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const nodeData = data as GmailReceivingNodeData;
+  const nodeData = data as MailWatchNodeData;
 
-  const handleSave = (formData: GmailReceivingNodeData) => {
+  const handleSave = (formData: MailWatchNodeData) => {
     if (nodeData.onUpdate) {
       nodeData.onUpdate(id, { ...nodeData, ...formData });
     }
@@ -43,9 +43,7 @@ export function GmailReceivingNode({ data, id }: NodeProps) {
         <div className="flex items-center">
           <Mail className="mr-2 h-4 w-4" />
           <div className="ml-2">
-            <div className="font-bold text-foreground text-lg">
-              Gmail Receiving
-            </div>
+            <div className="font-bold text-foreground text-lg">Mail Watch</div>
             <div className="text-muted-foreground text-sm">
               {nodeData.watchedEmail
                 ? `Watching: ${nodeData.watchedEmail}`
@@ -66,7 +64,7 @@ export function GmailReceivingNode({ data, id }: NodeProps) {
         />
       </div>
 
-      <GmailReceivingDialog
+      <MailWatchDialog
         isOpen={isDialogOpen}
         onOpenChange={setIsDialogOpen}
         initialData={nodeData}

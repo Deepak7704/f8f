@@ -20,24 +20,27 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-interface GmailReceivingNodeData {
+interface MailWatchNodeData {
   watchedEmail?: string;
   credentialId?: string;
 }
 
-interface GmailReceivingDialogProps {
+interface MailWatchDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  initialData: GmailReceivingNodeData;
-  onSave: (data: GmailReceivingNodeData) => void;
+  initialData: MailWatchNodeData;
+  onSave: (data: MailWatchNodeData) => void;
 }
 
-export function GmailReceivingDialog({
+export function MailWatchDialog({
   isOpen,
   onOpenChange,
   initialData,
   onSave,
-}: GmailReceivingDialogProps) {
+}: MailWatchDialogProps) {
+  // Only render when dialog is open to prevent unnecessary API calls
+  if (!isOpen) return null;
+
   const { data: credentials } = useCredentialsQuery();
 
   const gmailCredentials =
@@ -58,7 +61,7 @@ export function GmailReceivingDialog({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Configure Gmail Receiving</DialogTitle>
+          <DialogTitle>Configure Mail Watch</DialogTitle>
           <DialogDescription>
             Set up the email address to watch and select Gmail credentials.
           </DialogDescription>

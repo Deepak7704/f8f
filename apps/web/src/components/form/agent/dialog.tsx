@@ -45,6 +45,9 @@ export function AgentDialog({
   initialData,
   onSave,
 }: AgentDialogProps) {
+  // Only render when dialog is open to prevent unnecessary API calls
+  if (!isOpen) return null;
+
   const { data: credentials } = useCredentialsQuery();
 
   const openaiCredentials =
