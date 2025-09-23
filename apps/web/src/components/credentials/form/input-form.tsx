@@ -70,6 +70,10 @@ export function CredentialInputForm({ onSuccess }: CredentialInputFormProps) {
       return;
     }
 
+    if (selectedPlatform === "gmail") {
+      return;
+    }
+
     // Validate required fields based on platform
     if (selectedPlatform === "telegram" && !formData.botToken) {
       toast.error("Bot token is required for Telegram");
@@ -79,25 +83,6 @@ export function CredentialInputForm({ onSuccess }: CredentialInputFormProps) {
     if (selectedPlatform === "resend" && !formData.apiKey) {
       toast.error("API key is required for Resend");
       return;
-    }
-
-    if (selectedPlatform === "gmail") {
-      if (!formData.client_id) {
-        toast.error("Client ID is required for Gmail");
-        return;
-      }
-      if (!formData.client_secret) {
-        toast.error("Client secret is required for Gmail");
-        return;
-      }
-      if (!formData.access_token) {
-        toast.error("Access token is required for Gmail");
-        return;
-      }
-      if (!formData.refresh_token) {
-        toast.error("Refresh token is required for Gmail");
-        return;
-      }
     }
 
     const credentialData = {
@@ -171,13 +156,17 @@ export function CredentialInputForm({ onSuccess }: CredentialInputFormProps) {
         </div>
       )}
 
-      <Button
-        type="submit"
-        className="w-full"
-        disabled={createCredentialMutation.isPending}
-      >
-        {createCredentialMutation.isPending ? "Creating..." : "Add Credential"}
-      </Button>
+      {selectedPlatform !== "gmail" && (
+        <Button
+          type="submit"
+          className="w-full"
+          disabled={createCredentialMutation.isPending}
+        >
+          {createCredentialMutation.isPending
+            ? "Creating..."
+            : "Add Credential"}
+        </Button>
+      )}
     </form>
   );
 }

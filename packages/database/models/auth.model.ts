@@ -5,14 +5,14 @@ const { Schema, model } = mongoose;
 const userSchema = new Schema(
   {
     _id: { type: String },
-    name: { type: String, required: true },
+    name: { type: String },
     email: { type: String, required: true, unique: true },
-    emailVerified: { type: Boolean, required: true },
+    emailVerified: { type: Boolean, default: false },
     image: { type: String },
-    createdAt: { type: Date, required: true },
-    updatedAt: { type: Date, required: true },
+    createdAt: { type: Date, default: Date.now },
+    updatedAt: { type: Date, default: Date.now },
   },
-  { collection: "user" },
+  { collection: "user" }
 );
 
 const sessionSchema = new Schema(
@@ -20,13 +20,13 @@ const sessionSchema = new Schema(
     _id: { type: String },
     expiresAt: { type: Date, required: true },
     token: { type: String, required: true, unique: true },
-    createdAt: { type: Date, required: true },
-    updatedAt: { type: Date, required: true },
+    createdAt: { type: Date, default: Date.now },
+    updatedAt: { type: Date, default: Date.now },
     ipAddress: { type: String },
     userAgent: { type: String },
     userId: { type: String, ref: "User", required: true },
   },
-  { collection: "session" },
+  { collection: "session" }
 );
 
 const accountSchema = new Schema(
@@ -42,10 +42,15 @@ const accountSchema = new Schema(
     refreshTokenExpiresAt: { type: Date },
     scope: { type: String },
     password: { type: String },
-    createdAt: { type: Date, required: true },
-    updatedAt: { type: Date, required: true },
+    createdAt: { type: Date, default: Date.now },
+    updatedAt: { type: Date, default: Date.now },
   },
-  { collection: "account" },
+  {
+    collection: "account",
+    indexes: [
+      { key: { accountId: 1, providerId: 1 }, unique: true },
+    ],
+  }
 );
 
 const verificationSchema = new Schema(
@@ -54,10 +59,10 @@ const verificationSchema = new Schema(
     identifier: { type: String, required: true },
     value: { type: String, required: true },
     expiresAt: { type: Date, required: true },
-    createdAt: { type: Date },
-    updatedAt: { type: Date },
+    createdAt: { type: Date, default: Date.now },
+    updatedAt: { type: Date, default: Date.now },
   },
-  { collection: "verification" },
+  { collection: "verification" }
 );
 
 const User = model("User", userSchema);
