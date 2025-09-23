@@ -101,7 +101,7 @@ export function AgentDialog({
                   </SelectTrigger>
                   <SelectContent>
                     {openaiCredentials.map((cred: Credential) => (
-                      <SelectItem key={cred.id} value={cred.id}>
+                      <SelectItem key={cred._id} value={cred._id}>
                         {cred.title}
                       </SelectItem>
                     ))}

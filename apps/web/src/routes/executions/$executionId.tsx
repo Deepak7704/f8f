@@ -92,7 +92,7 @@ function RouteComponent() {
         <div>
           <h1 className="font-bold text-3xl">Execution Details</h1>
           <p className="font-mono text-muted-foreground text-sm">
-            ID: {execution.id.slice(-8)}
+            ID: {execution._id.slice(-8)}
           </p>
         </div>
         <Badge

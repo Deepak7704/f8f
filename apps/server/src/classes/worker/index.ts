@@ -56,7 +56,17 @@ export class Worker {
         nodeOutputs,
       };
 
-      for (const node of sortedNodes) {
+      // Filter out workflow nodes from execution
+      const executableNodes = sortedNodes.filter(
+        (node) => node.type !== "workflow",
+      );
+
+      // Update total tasks
+      await Execution.findByIdAndUpdate(executionId, {
+        totalTasks: executableNodes.length,
+      });
+
+      for (const node of executableNodes) {
         const result = await NodeRunner.execute(node, executionContext);
 
         if (!result.success) {

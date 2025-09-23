@@ -11,8 +11,12 @@ export class GraphRunner {
       throw new Error("Workflow not found");
     }
 
-    const nodes = Object.values(workflow.nodes || {}) as any[];
-    const connections = Object.values(workflow.connections || {}) as any[];
+    const nodes = Object.entries(workflow.nodes || {}).map(
+      ([id, node]: [string, any]) => ({ id, ...node }),
+    );
+    const connections = Object.entries(workflow.connections || {}).map(
+      ([id, conn]: [string, any]) => ({ id, ...conn }),
+    );
 
     // Build adjacency list: nodeId -> list of target nodeIds
     const adjList: Map<string, string[]> = new Map();
@@ -27,11 +31,11 @@ export class GraphRunner {
 
     // Build graph
     connections.forEach((conn) => {
-      if (adjList.has(conn.sourceId)) {
-        adjList.get(conn.sourceId)!.push(conn.targetId);
+      if (adjList.has(conn.source)) {
+        adjList.get(conn.source)!.push(conn.target);
       }
-      if (indegree.has(conn.targetId)) {
-        indegree.set(conn.targetId, indegree.get(conn.targetId)! + 1);
+      if (indegree.has(conn.target)) {
+        indegree.set(conn.target, indegree.get(conn.target)! + 1);
       }
     });
 

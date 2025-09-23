@@ -170,55 +170,29 @@ export function Editor({ workflowId }: EditorProps) {
   }, [nodes, setWebhookParameters, setNodeOutputs]);
 
   useEffect(() => {
-    if (workflow && workflow.workflowNodes && workflow.workflowConnections) {
-      const nodesArray: Node[] = workflow.workflowNodes.map((node) => ({
-        id: node.id,
-        type: node.type,
-        position: node.position,
-        data: node.data,
-        draggable: true,
-        selectable: true,
-      }));
-
-      // Handle workflow nodes - only add one if it exists in the saved workflow
-      const workflowNodes = workflow.workflowNodes.filter(
-        (node) => node.type === "workflow",
+    if (workflow && workflow.nodes && workflow.connections) {
+      const nodesArray: Node[] = Object.entries(workflow.nodes).map(
+        ([id, node]: [string, any]) => ({
+          id,
+          type: node.type,
+          position: node.position,
+          data: node.data,
+          draggable: true,
+          selectable: true,
+        }),
       );
 
-      if (workflowNodes.length > 0) {
-        // Use the first workflow node and update its title
-        const workflowNode = workflowNodes[0];
-        const updatedNode = {
-          ...workflowNode,
-          data: { ...workflowNode.data, title: workflow.title },
-        };
-        const index = nodesArray.findIndex((n) => n.id === workflowNode.id);
-        nodesArray[index] = updatedNode;
+      const edgesArray: Edge[] = Object.entries(workflow.connections).map(
+        ([id, conn]: [string, any]) => ({
+          id,
+          source: conn.source,
+          target: conn.target,
+        }),
+      );
 
-        // Remove any extra workflow nodes
-        workflowNodes.slice(1).forEach((extraNode) => {
-          const extraIndex = nodesArray.findIndex((n) => n.id === extraNode.id);
-          if (extraIndex !== -1) {
-            nodesArray.splice(extraIndex, 1);
-          }
-        });
-      }
-
-      const edgesArray: Edge[] = workflow.workflowConnections.map((conn) => ({
-        id: conn.id,
-        source: conn.sourceId,
-        target: conn.targetId,
-        sourceHandle: conn.sourceHandle,
-        targetHandle: conn.targetHandle,
-      }));
       setNodes(nodesArray);
       setEdges(edgesArray);
-
-      // Set workflow parameters from the workflow node
-      const currentWorkflowNode = nodesArray.find((n) => n.type === "workflow");
-      if (currentWorkflowNode && currentWorkflowNode.data.parameters) {
-        setWorkflowParameters(currentWorkflowNode.data.parameters);
-      }
+      setWorkflowName(workflow.title);
     }
   }, [workflow, setNodes, setEdges, setWorkflowParameters]);
 
@@ -419,7 +393,7 @@ export function Editor({ workflowId }: EditorProps) {
           window.history.replaceState(
             null,
             "",
-            `/workflows/${createdWorkflow.id}`,
+            `/workflows/${createdWorkflow._id}`,
           );
 
           // Show webhook URLs for webhook nodes
@@ -443,7 +417,7 @@ export function Editor({ workflowId }: EditorProps) {
                 >) || {},
               url:
                 node.data.url ||
-                `${import.meta.env.VITE_SERVER_URL || "http://localhost:3000"}/api/webhook/execute/${createdWorkflow.id}${node.data.path}`,
+                `${import.meta.env.VITE_SERVER_URL || "http://localhost:3000"}/api/webhook/execute/${createdWorkflow._id}${node.data.path}`,
             }));
             setWebhookUrls(webhookInfo);
             setShowWebhookModal(true);
@@ -470,7 +444,7 @@ export function Editor({ workflowId }: EditorProps) {
       {
         onSuccess: (execution) => {
           toast.success("Workflow execution started", {
-            description: `Execution ID: ${execution.id}`,
+            description: `Execution ID: ${execution._id}`,
           });
         },
         onError: () => {
@@ -612,7 +586,9 @@ export function Editor({ workflowId }: EditorProps) {
   return (
     <div className="flex h-full gap-2">
       <Sidebar
-        onAddNode={(type) => addNode(type)}
+        onAddNode={(type) => {
+          addNode(type);
+        }}
         handleSave={handleSave}
         handleExecute={handleExecute}
         updateWorkflowMutation={() => ({

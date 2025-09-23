@@ -23,9 +23,11 @@ export function WebhookUrlDisplay({ workflow }: WebhookUrlDisplayProps) {
   }
 
   // Find webhook nodes with URLs
-  const webhookNodes = workflow.workflowNodes?.filter(
-    (node) => node.type === "webhook" && (node.data as any)?.url,
-  );
+  const webhookNodes = Object.entries(workflow.nodes || {})
+    .filter(
+      ([id, node]: [string, any]) => node.type === "webhook" && node.data?.url,
+    )
+    .map(([id, node]) => ({ id, ...node }));
 
   if (!webhookNodes || webhookNodes.length === 0) {
     return null;

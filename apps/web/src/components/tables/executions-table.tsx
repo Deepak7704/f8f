@@ -30,7 +30,7 @@ const columns: ColumnDef<Execution>[] = [
   {
     id: "workflow",
     header: "Workflow",
-    cell: ({ row }) => (row.original.workflow as any)?.title || "Unknown",
+    cell: ({ row }) => (row.original.workflowId as any)?.title || "Unknown",
   },
   {
     accessorKey: "status",

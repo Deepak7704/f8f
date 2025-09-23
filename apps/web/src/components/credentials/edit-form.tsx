@@ -96,14 +96,14 @@ export function CredentialEditForm({
     };
 
     updateCredentialMutation.mutate(
-      { id: credential.id, data: credentialData },
+      { id: credential._id, data: credentialData },
       {
         onSuccess: () => {
           toast.success("Credential updated successfully");
           // Invalidate credentials query to refresh the table
           queryClient.invalidateQueries({ queryKey: ["credentials"] });
           queryClient.invalidateQueries({
-            queryKey: ["credential", credential.id],
+            queryKey: ["credential", credential._id],
           });
           // Call onSuccess callback (e.g., to close dialog)
           onSuccess?.();
