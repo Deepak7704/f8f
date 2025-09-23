@@ -115,7 +115,7 @@ function RouteComponent() {
                 {credential.platform}
               </Badge>
               <span className="font-mono text-muted-foreground text-sm">
-                ID: {credential.id.slice(-8)}
+                ID: {credential._id.slice(-8)}
               </span>
             </div>
           </div>

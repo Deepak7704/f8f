@@ -1,4 +1,4 @@
-import { prisma } from "@repo/database";
+import { Credential } from "@repo/database";
 import type { Context } from "hono";
 import factory from "@/lib/factory";
 
@@ -14,8 +14,9 @@ export const handleCredentialUpdate = factory.createHandlers(
       const { title, platform, data } = await c.req.json();
 
       // Check if credential exists
-      const existingCredential = await prisma.credential.findUnique({
-        where: { id, userId: user.id },
+      const existingCredential = await Credential.findOne({
+        _id: id,
+        userId: user.id,
       });
 
       if (!existingCredential) {
@@ -40,10 +41,11 @@ export const handleCredentialUpdate = factory.createHandlers(
         updateData.data = data;
       }
 
-      const updatedCredential = await prisma.credential.update({
-        where: { id, userId: user.id },
-        data: updateData,
-      });
+      const updatedCredential = await Credential.findByIdAndUpdate(
+        id,
+        updateData,
+        { new: true },
+      );
 
       return c.json(updatedCredential, 200);
     } catch (error) {

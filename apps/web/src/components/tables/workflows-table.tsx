@@ -6,7 +6,7 @@ import { DataTable } from "@/components/ui/data-table";
 import { useWorkflowsQuery } from "@/hooks/query/workflows";
 
 type Workflow = {
-  id: string;
+  _id: string;
   title: string;
   enabled: boolean;
   userId: string;
@@ -23,7 +23,7 @@ const columns: ColumnDef<Workflow>[] = [
     cell: ({ row }) => (
       <Link
         to="/workflows/$workflowId"
-        params={{ workflowId: row.original.id }}
+        params={{ workflowId: row.original._id }}
         className="text-gray-600 hover:underline"
       >
         {row.getValue("title")}

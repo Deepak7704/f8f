@@ -1,5 +1,5 @@
 export interface Workflow {
-  id: string;
+  _id: string;
   title: string;
   enabled: boolean;
   nodes: Record<string, any>; // JSON field for node data
@@ -23,7 +23,7 @@ export interface UpdateWorkflowRequest {
 }
 
 export interface WorkflowResponse {
-  id: string;
+  _id: string;
   title: string;
   enabled: boolean;
   nodes: Record<string, any>;
@@ -42,7 +42,7 @@ export enum TaskStatus {
 }
 
 export interface Execution {
-  id: string;
+  _id: string;
   workflowId: string;
   workflow: Workflow;
   status: TaskStatus;

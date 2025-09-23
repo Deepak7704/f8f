@@ -1,4 +1,4 @@
-import { prisma } from "@repo/database";
+import { Credential } from "@repo/database";
 import type { Context } from "hono";
 import factory from "@/lib/factory";
 
@@ -14,13 +14,11 @@ export const handleCredentialCreate = factory.createHandlers(
       }
 
       const user = c.get("user");
-      const result = await prisma.credential.create({
-        data: {
-          title: title.trim(),
-          platform: platform.trim(),
-          data: data || {},
-          userId: user.id,
-        },
+      const result = await Credential.create({
+        title: title.trim(),
+        platform: platform.trim(),
+        data: data || {},
+        userId: user.id,
       });
 
       return c.json(result, 201);

@@ -4,7 +4,6 @@ const { Schema, model } = mongoose;
 
 const userSchema = new Schema(
   {
-    _id: { type: String },
     name: { type: String },
     email: { type: String, required: true, unique: true },
     emailVerified: { type: Boolean, default: false },
@@ -12,12 +11,11 @@ const userSchema = new Schema(
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },
   },
-  { collection: "user" }
+  { collection: "user" },
 );
 
 const sessionSchema = new Schema(
   {
-    _id: { type: String },
     expiresAt: { type: Date, required: true },
     token: { type: String, required: true, unique: true },
     createdAt: { type: Date, default: Date.now },
@@ -26,12 +24,11 @@ const sessionSchema = new Schema(
     userAgent: { type: String },
     userId: { type: String, ref: "User", required: true },
   },
-  { collection: "session" }
+  { collection: "session" },
 );
 
 const accountSchema = new Schema(
   {
-    _id: { type: String },
     accountId: { type: String, required: true },
     providerId: { type: String, required: true },
     userId: { type: String, ref: "User", required: true },
@@ -47,22 +44,19 @@ const accountSchema = new Schema(
   },
   {
     collection: "account",
-    indexes: [
-      { key: { accountId: 1, providerId: 1 }, unique: true },
-    ],
-  }
+    indexes: [{ key: { accountId: 1, providerId: 1 }, unique: true }],
+  },
 );
 
 const verificationSchema = new Schema(
   {
-    _id: { type: String },
     identifier: { type: String, required: true },
     value: { type: String, required: true },
     expiresAt: { type: Date, required: true },
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },
   },
-  { collection: "verification" }
+  { collection: "verification" },
 );
 
 const User = model("User", userSchema);

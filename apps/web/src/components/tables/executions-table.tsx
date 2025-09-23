@@ -15,15 +15,15 @@ enum TaskStatus {
 
 const columns: ColumnDef<Execution>[] = [
   {
-    accessorKey: "id",
+    accessorKey: "_id",
     header: "ID",
     cell: ({ row }) => (
       <Link
         to="/executions/$executionId"
-        params={{ executionId: row.original.id }}
+        params={{ executionId: row.original._id }}
         className="font-mono text-gray-600 text-sm hover:underline"
       >
-        {(row.getValue("id") as string).slice(-8)}
+        {(row.getValue("_id") as string).slice(-8)}
       </Link>
     ),
   },

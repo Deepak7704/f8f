@@ -6,20 +6,14 @@
     ".": "./index.ts",
     "./*": "./*.ts"
   },
-  "scripts": {
-    "db:generate": "bunx --bun prisma generate",
-    "db:push": "bunx --bun prisma db push"
-  },
   "devDependencies": {
     "@types/bun": "latest",
-    "@types/mongoose": "^5.11.97",
-    "prisma": "^6.16.2"
+    "@types/mongoose": "^5.11.97"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
-    "@prisma/client": "^6.16.2",
     "dotenv": "^17.2.2",
     "mongoose": "^8.18.2"
   }

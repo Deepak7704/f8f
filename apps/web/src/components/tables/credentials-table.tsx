@@ -13,7 +13,7 @@ const columns: ColumnDef<Credential>[] = [
     cell: ({ row }) => (
       <Link
         to="/credentials/$credentialId"
-        params={{ credentialId: row.original.id }}
+        params={{ credentialId: row.original._id }}
         className="text-gray-600 hover:underline"
       >
         {row.getValue("title")}

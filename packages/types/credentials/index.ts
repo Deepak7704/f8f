@@ -1,5 +1,5 @@
 export interface Credential {
-  id: string;
+  _id: string;
   title: string;
   platform: string;
   data: Record<string, any>; // JSON field for credential data
@@ -20,7 +20,7 @@ export interface UpdateCredentialRequest {
 }
 
 export interface CredentialResponse {
-  id: string;
+  _id: string;
   title: string;
   platform: string;
   data: Record<string, any>;

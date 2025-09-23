@@ -1,4 +1,4 @@
-import { prisma } from "@repo/database";
+import { Execution, Workflow } from "@repo/database";
 import type { Context } from "hono";
 import { Worker } from "../../classes/worker";
 
@@ -42,10 +42,7 @@ export const handleWebhookExecute = async (c: Context) => {
     }
 
     // Find workflow
-    const workflow = await prisma.workflow.findUnique({
-      where: { id: workflowId },
-      include: { workflowNodes: true },
-    });
+    const workflow = await Workflow.findById(workflowId);
 
     if (!workflow) {
       return c.json({ error: "Workflow not found" }, 404);
@@ -56,8 +53,9 @@ export const handleWebhookExecute = async (c: Context) => {
     }
 
     // Find webhook node that matches method and path
-    const webhookNode = workflow.workflowNodes.find(
-      (node) =>
+    const nodes = Object.values(workflow.nodes || {}) as any[];
+    const webhookNode = nodes.find(
+      (node: any) =>
         node.type === "webhook" &&
         node.data?.method === method &&
         node.data?.path === path,
@@ -93,25 +91,23 @@ export const handleWebhookExecute = async (c: Context) => {
 
     try {
       // Create execution
-      const execution = await prisma.execution.create({
-        data: {
-          workflowId,
-          userId: workflow.userId,
-          inputPayload: {
-            method,
-            headers,
-            body,
-            query,
-            nodeId: webhookNode.id, // Add nodeId to know which webhook triggered
-          },
-          totalTasks: 0, // Will be updated by worker
+      const execution = await Execution.create({
+        workflowId,
+        userId: workflow.userId,
+        inputPayload: {
+          method,
+          headers,
+          body,
+          query,
+          nodeId: webhookNode.id, // Add nodeId to know which webhook triggered
         },
+        totalTasks: 0, // Will be updated by worker
       });
 
       // Start worker
-      await Worker.start(execution.id, workflow.userId);
+      await Worker.start(execution._id!.toString(), workflow.userId);
 
-      return c.json({ executionId: execution.id }, 200);
+      return c.json({ executionId: execution._id!.toString() }, 200);
     } catch (error) {
       return c.json(
         {

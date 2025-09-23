@@ -1,4 +1,4 @@
-import { prisma } from "@repo/database";
+import { Execution, Workflow } from "@repo/database";
 import type { Context } from "hono";
 import factory from "@/lib/factory";
 
@@ -6,13 +6,9 @@ export const handleExecutionGetAll = factory.createHandlers(
   async (c: Context) => {
     try {
       const user = c.get("user");
-      const executions = await prisma.execution.findMany({
-        where: { userId: user.id },
-        include: {
-          workflow: true,
-        },
-        orderBy: { createdAt: "desc" },
-      });
+      const executions = await Execution.find({ userId: user.id })
+        .populate("workflowId")
+        .sort({ createdAt: -1 });
       return c.json(executions, 200);
     } catch (error) {
       console.error("Error fetching executions:", error);
@@ -29,12 +25,10 @@ export const handleExecutionGet = factory.createHandlers(async (c: Context) => {
       return c.json({ error: "ID is required" }, 400);
     }
 
-    const execution = await prisma.execution.findUnique({
-      where: { id, userId: user.id },
-      include: {
-        workflow: true,
-      },
-    });
+    const execution = await Execution.findOne({
+      _id: id,
+      userId: user.id,
+    }).populate("workflowId");
 
     if (!execution) {
       return c.json({ error: "Execution not found" }, 404);
@@ -56,21 +50,18 @@ export const handleExecutionGetByWorkflow = factory.createHandlers(
       }
 
       // Ensure workflow belongs to user
-      const workflow = await prisma.workflow.findUnique({
-        where: { id: workflowId, userId: user.id },
+      const workflow = await Workflow.findOne({
+        _id: workflowId,
+        userId: user.id,
       });
 
       if (!workflow) {
         return c.json({ error: "Workflow not found" }, 404);
       }
 
-      const executions = await prisma.execution.findMany({
-        where: { workflowId, userId: user.id },
-        include: {
-          workflow: true,
-        },
-        orderBy: { createdAt: "desc" },
-      });
+      const executions = await Execution.find({ workflowId, userId: user.id })
+        .populate("workflowId")
+        .sort({ createdAt: -1 });
 
       return c.json(executions, 200);
     } catch (error) {

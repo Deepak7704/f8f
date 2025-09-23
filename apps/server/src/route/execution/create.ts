@@ -1,7 +1,9 @@
-import { prisma, type TaskStatus } from "@repo/database";
+import { Execution, Workflow } from "@repo/database";
 import type { Context } from "hono";
 import factory from "@/lib/factory";
 import { Worker } from "../../classes/worker";
+
+type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
 
 export const handleExecutionCreate = factory.createHandlers(
   async (c: Context) => {
@@ -14,24 +16,23 @@ export const handleExecutionCreate = factory.createHandlers(
 
       const user = c.get("user");
       // Verify workflow exists and belongs to user
-      const workflow = await prisma.workflow.findUnique({
-        where: { id: workflowId, userId: user.id },
+      const workflow = await Workflow.findOne({
+        _id: workflowId,
+        userId: user.id,
       });
 
       if (!workflow) {
         return c.json({ error: "Workflow not found" }, 404);
       }
 
-      const result = await prisma.execution.create({
-        data: {
-          workflowId,
-          status: "pending" as TaskStatus,
-          totalTasks: 0,
-          taskDone: 0,
-          inputPayload: inputPayload || {},
-          outputPayload: {},
-          userId: user.id,
-        },
+      const result = await Execution.create({
+        workflowId,
+        status: "pending" as TaskStatus,
+        totalTasks: 0,
+        taskDone: 0,
+        inputPayload: inputPayload || {},
+        outputPayload: {},
+        userId: user.id,
       });
 
       // Check if user is busy
@@ -43,7 +44,7 @@ export const handleExecutionCreate = factory.createHandlers(
       }
 
       // Start worker asynchronously
-      Worker.start(result.id, user.id).catch((error) => {
+      Worker.start(result._id!.toString(), user.id).catch((error) => {
         console.error("Worker error:", error);
       });
 

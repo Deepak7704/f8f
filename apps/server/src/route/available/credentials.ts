@@ -1,14 +1,13 @@
-import { prisma } from "@repo/database";
+import { AvailableCredentialsApplications } from "@repo/database";
 import type { Context } from "hono";
 import factory from "@/lib/factory";
 
 export const handleAvailableCredentialsGetAll = factory.createHandlers(
   async (c: Context) => {
     try {
-      const credentials =
-        await prisma.availableCredentialsApplications.findMany({
-          orderBy: { name: "asc" },
-        });
+      const credentials = await AvailableCredentialsApplications.find().sort({
+        name: 1,
+      });
       return c.json(credentials, 200);
     } catch (error) {
       console.error("Error fetching available credential applications:", error);
@@ -28,10 +27,7 @@ export const handleAvailableCredentialsGet = factory.createHandlers(
         return c.json({ error: "ID is required" }, 400);
       }
 
-      const credential =
-        await prisma.availableCredentialsApplications.findUnique({
-          where: { id },
-        });
+      const credential = await AvailableCredentialsApplications.findById(id);
 
       if (!credential) {
         return c.json(

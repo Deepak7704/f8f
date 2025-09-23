@@ -2,10 +2,10 @@ import { useMutation } from "@tanstack/react-query";
 import axiosInstance from "@/lib/api";
 
 export type Execution = {
-  id: string;
+  _id: string;
   workflowId: string;
   workflow: {
-    id: string;
+    _id: string;
     title: string;
     enabled: boolean;
     nodes: Record<string, any>;

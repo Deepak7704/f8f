@@ -2,7 +2,6 @@ import { model, Schema } from "mongoose";
 
 const workflow = new Schema(
   {
-    _id: { type: String },
     title: { type: String, required: true },
     enabled: { type: Boolean, default: false },
     nodes: {
@@ -20,7 +19,6 @@ const workflow = new Schema(
 
 const credential = new Schema(
   {
-    _id: { type: String },
     title: { type: String, required: true },
     platform: { type: String, required: true },
     data: {
@@ -38,7 +36,6 @@ const EMAIL_WATCH_LIST_STATUS = ["pending", "processed", "sent"];
 
 const execution = new Schema(
   {
-    _id: { type: String },
     workflowId: { type: String, ref: "Workflow", required: true },
     status: {
       type: String,
@@ -99,7 +96,6 @@ const available_credentials_applications = new Schema(
 
 const emailWatchResponseList = new Schema(
   {
-    _id: { type: String },
     email: { type: String, required: true },
     workflowId: { type: String, ref: "Workflow", required: true },
     executionId: { type: String, ref: "Execution", required: true },

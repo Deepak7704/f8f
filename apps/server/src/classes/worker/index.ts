@@ -1,6 +1,8 @@
-import { prisma, type TaskStatus } from "@repo/database";
+import { Execution } from "@repo/database";
 import { NodeRunner } from "../node";
 import { Workflow } from "../workflow";
+
+type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
 
 export class Worker {
   private static activeWorkflows: Map<string, string> = new Map(); // userId -> workflowId
@@ -14,9 +16,7 @@ export class Worker {
       throw new Error("User already has an active workflow");
     }
 
-    const execution = await prisma.execution.findUnique({
-      where: { id: executionId },
-    });
+    const execution = await Execution.findById(executionId);
     if (!execution) {
       throw new Error("Execution not found");
     }
@@ -26,9 +26,8 @@ export class Worker {
 
     try {
       // Update execution to in_progress
-      await prisma.execution.update({
-        where: { id: executionId },
-        data: { status: "in_progress" as TaskStatus },
+      await Execution.findByIdAndUpdate(executionId, {
+        status: "in_progress" as TaskStatus,
       });
 
       // Get sorted nodes
@@ -62,12 +61,9 @@ export class Worker {
 
         if (!result.success) {
           // Stop execution on failure
-          await prisma.execution.update({
-            where: { id: executionId },
-            data: {
-              status: "failed" as TaskStatus,
-              error: { message: result.error },
-            },
+          await Execution.findByIdAndUpdate(executionId, {
+            status: "failed" as TaskStatus,
+            error: { message: result.error },
           });
           break;
         }
@@ -76,29 +72,22 @@ export class Worker {
         nodeOutputs[node.id] = result.output;
 
         // Update progress
-        await prisma.execution.update({
-          where: { id: executionId },
-          data: {
-            taskDone: { increment: 1 },
-            outputPayload: result.output,
-          },
+        await Execution.findByIdAndUpdate(executionId, {
+          $inc: { taskDone: 1 },
+          outputPayload: result.output,
         });
       }
 
       // If all succeeded, mark completed
-      await prisma.execution.update({
-        where: { id: executionId },
-        data: { status: "completed" as TaskStatus },
+      await Execution.findByIdAndUpdate(executionId, {
+        status: "completed" as TaskStatus,
       });
     } catch (error) {
       // Handle cycle or other errors
-      await prisma.execution.update({
-        where: { id: executionId },
-        data: {
-          status: "failed" as TaskStatus,
-          error: {
-            message: error instanceof Error ? error.message : "Unknown error",
-          },
+      await Execution.findByIdAndUpdate(executionId, {
+        status: "failed" as TaskStatus,
+        error: {
+          message: error instanceof Error ? error.message : "Unknown error",
         },
       });
     } finally {

@@ -1,4 +1,4 @@
-import { prisma } from "@repo/database";
+import { Workflow } from "@repo/database";
 import type { Context } from "hono";
 import factory from "@/lib/factory";
 
@@ -6,13 +6,8 @@ export const handleWorkflowGetAll = factory.createHandlers(
   async (c: Context) => {
     try {
       const user = c.get("user");
-      const workflows = await prisma.workflow.findMany({
-        where: { userId: user.id },
-        include: {
-          workflowNodes: true,
-          workflowConnections: true,
-        },
-        orderBy: { createdAt: "desc" },
+      const workflows = await Workflow.find({ userId: user.id }).sort({
+        createdAt: -1,
       });
       return c.json(workflows, 200);
     } catch (error) {
@@ -30,36 +25,38 @@ export const handleWorkflowGet = factory.createHandlers(async (c: Context) => {
       return c.json({ error: "ID is required" }, 400);
     }
 
-    const workflow = await prisma.workflow.findUnique({
-      where: { id, userId: user.id },
-      include: {
-        workflowNodes: true,
-        workflowConnections: true,
-      },
-    });
+    const workflow = await Workflow.findOne({ _id: id, userId: user.id });
 
     if (!workflow) {
       return c.json({ error: "Workflow not found" }, 404);
     }
 
+    // Add webhook URLs to webhook nodes
     const workflowWithUrls = {
-      ...workflow,
-      workflowNodes: workflow.workflowNodes.map((node) => {
-        if (node.type === "webhook") {
-          const baseUrl =
-            process.env.BETTER_AUTH_URL || "http://localhost:3000";
-          const path = (node.data as any)?.path || "/";
-          const url = `${baseUrl}/api/webhook/execute/${workflow.id}${path}`;
-          return {
-            ...node,
-            data: {
-              ...(node.data as object),
-              url,
-            },
-          };
-        }
-        return node;
-      }),
+      ...workflow.toObject(),
+      nodes: Object.fromEntries(
+        Object.entries(workflow.nodes || {}).map(
+          ([nodeId, node]: [string, any]) => {
+            if (node.type === "webhook") {
+              const baseUrl =
+                process.env.BETTER_AUTH_URL || "http://localhost:3000";
+              const path = node.data?.path || "/";
+              const url = `${baseUrl}/api/webhook/execute/${workflow._id}${path}`;
+              return [
+                nodeId,
+                {
+                  ...node,
+                  data: {
+                    ...node.data,
+                    url,
+                  },
+                },
+              ];
+            }
+            return [nodeId, node];
+          },
+        ),
+      ),
     };
 
     return c.json(workflowWithUrls, 200);

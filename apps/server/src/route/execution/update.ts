@@ -1,4 +1,4 @@
-import { prisma } from "@repo/database";
+import { Execution } from "@repo/database";
 import type { Context } from "hono";
 import factory from "@/lib/factory";
 
@@ -15,8 +15,9 @@ export const handleExecutionUpdate = factory.createHandlers(
         await c.req.json();
 
       // Check if execution exists
-      const existingExecution = await prisma.execution.findUnique({
-        where: { id, userId: user.id },
+      const existingExecution = await Execution.findOne({
+        _id: id,
+        userId: user.id,
       });
 
       if (!existingExecution) {
@@ -57,13 +58,11 @@ export const handleExecutionUpdate = factory.createHandlers(
         updateData.error = error;
       }
 
-      const updatedExecution = await prisma.execution.update({
-        where: { id, userId: user.id },
-        data: updateData,
-        include: {
-          workflow: true,
-        },
-      });
+      const updatedExecution = await Execution.findByIdAndUpdate(
+        id,
+        updateData,
+        { new: true },
+      ).populate("workflowId");
 
       return c.json(updatedExecution, 200);
     } catch (error) {

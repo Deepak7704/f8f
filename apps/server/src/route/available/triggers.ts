@@ -1,13 +1,11 @@
-import { prisma } from "@repo/database";
+import { AvailableTriggers } from "@repo/database";
 import type { Context } from "hono";
 import factory from "@/lib/factory";
 
 export const handleAvailableTriggersGetAll = factory.createHandlers(
   async (c: Context) => {
     try {
-      const triggers = await prisma.availableTriggers.findMany({
-        orderBy: { name: "asc" },
-      });
+      const triggers = await AvailableTriggers.find().sort({ name: 1 });
       return c.json(triggers, 200);
     } catch (error) {
       console.error("Error fetching available triggers:", error);
@@ -24,9 +22,7 @@ export const handleAvailableTriggersGet = factory.createHandlers(
         return c.json({ error: "ID is required" }, 400);
       }
 
-      const trigger = await prisma.availableTriggers.findUnique({
-        where: { id },
-      });
+      const trigger = await AvailableTriggers.findById(id);
 
       if (!trigger) {
         return c.json({ error: "Available trigger not found" }, 404);

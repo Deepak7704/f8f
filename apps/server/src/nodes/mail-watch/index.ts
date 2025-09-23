@@ -1,5 +1,10 @@
-import { prisma, type TaskStatus } from "@repo/database";
+import { Credential, EmailWatchResponseList, Execution } from "@repo/database";
+
+type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
+
 import { google } from "googleapis";
+import { decrypt } from "@/lib/encryption";
+import { decryptTokens, refreshGmailToken } from "@/lib/gmail-oauth";
 
 export interface MailWatchConfig {
   watchedEmail: string;
@@ -12,23 +17,52 @@ export interface MailWatchConfig {
 export async function receiveGmailEmails(config: MailWatchConfig) {
   try {
     // Get credential data
-    const credential = await prisma.credential.findUnique({
-      where: { id: config.credentialId },
-    });
+    const credential = await Credential.findById(config.credentialId);
 
     if (!credential || !credential.data) {
       throw new Error("Gmail credential not found");
     }
 
-    const { access_token, refresh_token, client_id, client_secret } =
-      credential.data as any;
+    // Decrypt tokens
+    const tokens = decryptTokens(credential.data);
+    if (!tokens) {
+      throw new Error("Failed to decrypt Gmail tokens");
+    }
+
+    let { access_token, refresh_token } = tokens;
+    const expires_at = (credential.data as any).expires_at;
+
+    // Check if token is expired or will expire soon (within 5 minutes)
+    const now = new Date();
+    const expiresAt = new Date(expires_at);
+    const fiveMinutesFromNow = new Date(now.getTime() + 5 * 60 * 1000);
+
+    if (expiresAt <= fiveMinutesFromNow) {
+      console.log("Access token expired or expiring soon, refreshing...");
+      const refreshedTokens = await refreshGmailToken(refresh_token);
+      if (refreshedTokens) {
+        access_token = decrypt(refreshedTokens.access_token);
+        refresh_token = decrypt(refreshedTokens.refresh_token);
+
+        // Update credential with new tokens
+        await Credential.findByIdAndUpdate(config.credentialId, {
+          data: {
+            access_token: refreshedTokens.access_token,
+            refresh_token: refreshedTokens.refresh_token,
+            expires_at: refreshedTokens.expires_at.toISOString(),
+          },
+        });
+      } else {
+        throw new Error("Failed to refresh Gmail access token");
+      }
+    }
 
     // Set up OAuth2 client
     const oauth2Client = new google.auth.OAuth2(
-      client_id,
-      client_secret,
+      process.env.GOOGLE_CLIENT_ID,
+      process.env.GOOGLE_CLIENT_SECRET,
       process.env.GOOGLE_REDIRECT_URI ||
-        "http://localhost:3001/auth/google/callback",
+        "http://localhost:3000/api/auth/callback/google",
     );
 
     oauth2Client.setCredentials({
@@ -90,15 +124,13 @@ export async function receiveGmailEmails(config: MailWatchConfig) {
       };
 
       // Save to EmailWatchResponseList
-      await prisma.emailWatchResponseList.create({
-        data: {
-          email: config.watchedEmail,
-          workflowId: config.workflowId,
-          executionId: config.executionId,
-          userId: config.userId,
-          receivedMessage,
-          status: "pending",
-        },
+      await EmailWatchResponseList.create({
+        email: config.watchedEmail,
+        workflowId: config.workflowId,
+        executionId: config.executionId,
+        userId: config.userId,
+        receivedMessage,
+        status: "pending",
       });
 
       receivedMessages.push(receivedMessage);
@@ -114,9 +146,8 @@ export async function receiveGmailEmails(config: MailWatchConfig) {
     }
 
     // Update execution status
-    await prisma.execution.update({
-      where: { id: config.executionId },
-      data: { status: "in_progress" as TaskStatus },
+    await Execution.findByIdAndUpdate(config.executionId, {
+      status: "in_progress" as TaskStatus,
     });
 
     return {

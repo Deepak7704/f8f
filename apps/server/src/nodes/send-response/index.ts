@@ -1,4 +1,7 @@
-import { prisma, type TaskStatus } from "@repo/database";
+import { Credential, EmailWatchResponseList, Execution } from "@repo/database";
+
+type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
+
 import { google } from "googleapis";
 
 export interface SendResponseConfig {
@@ -16,9 +19,7 @@ export async function sendAutomatedResponse(
 ) {
   try {
     // Get Gmail credential
-    const credential = await prisma.credential.findUnique({
-      where: { id: config.credentialId },
-    });
+    const credential = await Credential.findById(config.credentialId);
 
     if (!credential || !credential.data) {
       throw new Error("Gmail credential not found");
@@ -32,7 +33,7 @@ export async function sendAutomatedResponse(
       client_id,
       client_secret,
       process.env.GOOGLE_REDIRECT_URI ||
-        "http://localhost:3001/auth/google/callback",
+        "http://localhost:3000/api/auth/google/callback",
     );
 
     oauth2Client.setCredentials({
@@ -71,27 +72,21 @@ export async function sendAutomatedResponse(
     });
 
     // Update EmailWatchResponseList status
-    const emailEntry = await prisma.emailWatchResponseList.findFirst({
-      where: {
-        workflowId: config.workflowId,
-        executionId: config.executionId,
-        userId: config.userId,
-      },
+    const emailEntry = await EmailWatchResponseList.findOne({
+      workflowId: config.workflowId,
+      executionId: config.executionId,
+      userId: config.userId,
     });
 
     if (emailEntry) {
-      await prisma.emailWatchResponseList.update({
-        where: { id: emailEntry.id },
-        data: {
-          status: "sent",
-        },
+      await EmailWatchResponseList.findByIdAndUpdate(emailEntry._id, {
+        status: "sent",
       });
     }
 
     // Update execution status if successful
-    await prisma.execution.update({
-      where: { id: config.executionId },
-      data: { status: "completed" as TaskStatus },
+    await Execution.findByIdAndUpdate(config.executionId, {
+      status: "completed" as TaskStatus,
     });
 
     return {

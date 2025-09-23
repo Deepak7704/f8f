@@ -1,18 +1,18 @@
-import { prisma } from "@repo/database";
+import { Workflow } from "@repo/database";
 
 export class GraphRunner {
   static async getSortedNodes(
     workflowId: string,
   ): Promise<{ id: string; type: string; data: Record<string, any> }[]> {
-    // Fetch nodes and connections for the workflow
-    const [nodes, connections] = await Promise.all([
-      prisma.workflowNode.findMany({
-        where: { workflowId },
-      }),
-      prisma.workflowConnection.findMany({
-        where: { workflowId },
-      }),
-    ]);
+    // Fetch workflow with embedded nodes and connections
+    const workflow = await Workflow.findById(workflowId);
+
+    if (!workflow) {
+      throw new Error("Workflow not found");
+    }
+
+    const nodes = Object.values(workflow.nodes || {}) as any[];
+    const connections = Object.values(workflow.connections || {}) as any[];
 
     // Build adjacency list: nodeId -> list of target nodeIds
     const adjList: Map<string, string[]> = new Map();

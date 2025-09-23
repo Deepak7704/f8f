@@ -1,6 +1,8 @@
-import { prisma } from "@repo/database";
+import { Execution } from "@repo/database";
 import * as cron from "node-cron";
 import { receiveGmailEmails } from "../mail-watch";
+
+type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
 
 export interface EmailCheckerConfig {
   workflowId: string;
@@ -29,17 +31,15 @@ class EmailChecker {
         console.log("Checking for new emails...");
 
         // Create a new execution for this check
-        const execution = await prisma.execution.create({
-          data: {
-            workflowId: this.config.workflowId,
-            userId: this.config.userId,
-            status: "in_progress",
-            totalTasks: 1,
-            taskDone: 0,
-            inputPayload: {
-              trigger: "email-checker",
-              watchedEmail: this.config.watchedEmail,
-            },
+        const execution = await Execution.create({
+          workflowId: this.config.workflowId,
+          userId: this.config.userId,
+          status: "in_progress" as TaskStatus,
+          totalTasks: 1,
+          taskDone: 0,
+          inputPayload: {
+            trigger: "email-checker",
+            watchedEmail: this.config.watchedEmail,
           },
         });
 
@@ -48,30 +48,24 @@ class EmailChecker {
           watchedEmail: this.config.watchedEmail,
           credentialId: this.config.credentialId,
           workflowId: this.config.workflowId,
-          executionId: execution.id,
+          executionId: execution._id!.toString(),
           userId: this.config.userId,
         });
 
         if (result?.success && result?.count && result.count > 0) {
           // Update execution as completed
-          await prisma.execution.update({
-            where: { id: execution.id },
-            data: {
-              status: "completed",
-              taskDone: 1,
-              outputPayload: result,
-            },
+          await Execution.findByIdAndUpdate(execution._id, {
+            status: "completed" as TaskStatus,
+            taskDone: 1,
+            outputPayload: result,
           });
           console.log(`Processed ${result.count} new emails`);
         } else {
           // Update execution as completed with no emails
-          await prisma.execution.update({
-            where: { id: execution.id },
-            data: {
-              status: "completed",
-              taskDone: 1,
-              outputPayload: result,
-            },
+          await Execution.findByIdAndUpdate(execution._id, {
+            status: "completed" as TaskStatus,
+            taskDone: 1,
+            outputPayload: result,
           });
           console.log("No new emails found");
         }
@@ -79,21 +73,18 @@ class EmailChecker {
         console.error("Error in email checker:", error);
         // Create failed execution if needed
         try {
-          await prisma.execution.create({
-            data: {
-              workflowId: this.config.workflowId,
-              userId: this.config.userId,
-              status: "failed",
-              totalTasks: 1,
-              taskDone: 0,
-              inputPayload: {
-                trigger: "email-checker",
-                error: error instanceof Error ? error.message : "Unknown error",
-              },
-              error: {
-                message:
-                  error instanceof Error ? error.message : "Unknown error",
-              },
+          await Execution.create({
+            workflowId: this.config.workflowId,
+            userId: this.config.userId,
+            status: "failed" as TaskStatus,
+            totalTasks: 1,
+            taskDone: 0,
+            inputPayload: {
+              trigger: "email-checker",
+              error: error instanceof Error ? error.message : "Unknown error",
+            },
+            error: {
+              message: error instanceof Error ? error.message : "Unknown error",
             },
           });
         } catch (dbError) {

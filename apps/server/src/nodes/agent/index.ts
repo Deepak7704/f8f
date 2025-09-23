@@ -1,6 +1,8 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { ChatOpenAI } from "@langchain/openai";
-import { prisma, type TaskStatus } from "@repo/database";
+import { Credential, EmailWatchResponseList, Execution } from "@repo/database";
+
+type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
 
 export interface AgentConfig {
   prompt: string;
@@ -16,9 +18,7 @@ export async function generateAIResponse(
 ) {
   try {
     // Get OpenAI credential
-    const credential = await prisma.credential.findUnique({
-      where: { id: config.credentialId },
-    });
+    const credential = await Credential.findById(config.credentialId);
 
     if (!credential || !credential.data) {
       throw new Error("OpenAI credential not found");
@@ -69,28 +69,22 @@ export async function generateAIResponse(
     }
 
     // Find and update the EmailWatchResponseList entry
-    const emailEntry = await prisma.emailWatchResponseList.findFirst({
-      where: {
-        workflowId: config.workflowId,
-        executionId: config.executionId,
-        userId: config.userId,
-      },
+    const emailEntry = await EmailWatchResponseList.findOne({
+      workflowId: config.workflowId,
+      executionId: config.executionId,
+      userId: config.userId,
     });
 
     if (emailEntry) {
-      await prisma.emailWatchResponseList.update({
-        where: { id: emailEntry.id },
-        data: {
-          response,
-          status: "processed",
-        },
+      await EmailWatchResponseList.findByIdAndUpdate(emailEntry._id, {
+        response,
+        status: "processed",
       });
     }
 
     // Update execution status if successful
-    await prisma.execution.update({
-      where: { id: config.executionId },
-      data: { status: "in_progress" as TaskStatus },
+    await Execution.findByIdAndUpdate(config.executionId, {
+      status: "in_progress" as TaskStatus,
     });
 
     return {

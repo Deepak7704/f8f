@@ -1,4 +1,4 @@
-import { prisma } from "@repo/database";
+import { Execution } from "@repo/database";
 import type { Context } from "hono";
 import factory from "@/lib/factory";
 
@@ -12,17 +12,16 @@ export const handleExecutionDelete = factory.createHandlers(
       }
 
       // Check if execution exists
-      const existingExecution = await prisma.execution.findUnique({
-        where: { id, userId: user.id },
+      const existingExecution = await Execution.findOne({
+        _id: id,
+        userId: user.id,
       });
 
       if (!existingExecution) {
         return c.json({ error: "Execution not found" }, 404);
       }
 
-      await prisma.execution.delete({
-        where: { id, userId: user.id },
-      });
+      await Execution.findByIdAndDelete(id);
 
       return c.json({ message: "Execution deleted successfully" }, 200);
     } catch (error) {
