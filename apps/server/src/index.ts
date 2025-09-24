@@ -6,6 +6,9 @@ import { auth } from "./lib/auth";
 import { handleWebhookExecute } from "./route/workflow/webhook-execute";
 import { appRouter } from "./routers";
 import { Worker } from "./classes/worker";
+import { startEmailMonitor } from "./lib/email-monitor";
+import { startWorkflowProcessor } from "./lib/workflow-processor";
+import "@repo/database";
 
 interface User {
   id: string;
@@ -69,6 +72,8 @@ app.get("/", (c) => {
 app.route("/api/v1", appRouter);
 
 Worker.startAllCrons().catch(console.error);
+startEmailMonitor();
+startWorkflowProcessor();
 
 const port = process.env.PORT || 3000;
 

@@ -5,16 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/ui/data-table";
 import { useWorkflowsQuery } from "@/hooks/query/workflows";
 
-type Workflow = {
-  _id: string;
-  title: string;
-  enabled: boolean;
-  userId: string;
-  createdAt: string;
-  updatedAt: string;
-  workflowNodes: any[];
-  workflowConnections: any[];
-};
+import type { Workflow } from "@/hooks/query/workflows";
 
 const columns: ColumnDef<Workflow>[] = [
   {
@@ -40,14 +31,14 @@ const columns: ColumnDef<Workflow>[] = [
     ),
   },
   {
-    accessorKey: "workflowNodes",
+    accessorKey: "nodes",
     header: "Nodes",
-    cell: ({ row }) => row.original.workflowNodes?.length || 0,
+    cell: ({ row }) => Object.keys(row.original.nodes || {}).length,
   },
   {
-    accessorKey: "workflowConnections",
+    accessorKey: "connections",
     header: "Connections",
-    cell: ({ row }) => row.original.workflowConnections?.length || 0,
+    cell: ({ row }) => Object.keys(row.original.connections || {}).length,
   },
   {
     accessorKey: "createdAt",

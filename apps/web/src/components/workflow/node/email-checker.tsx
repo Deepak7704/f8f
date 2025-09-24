@@ -6,7 +6,6 @@ import { EmailCheckerDialog } from "@/components/form/email-checker/dialog";
 interface EmailCheckerNodeData {
   pollInterval?: string;
   credentialId?: string;
-  watchedEmail?: string;
   onUpdate?: (nodeId: string, newData: any) => void;
   onDelete?: (nodeId: string) => void;
 }

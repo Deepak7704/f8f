@@ -1,9 +1,9 @@
 import { Execution } from "@repo/database";
 import { NodeRunner } from "../node";
 import { Workflow } from "../workflow";
-import { ScheduledTask } from "node-cron";
+import { type ScheduledTask } from "node-cron";
 import { Workflow as WorkflowModel } from "@repo/database";
-import { checkEmailsAndTrigger } from "../../nodes/email-checker/index";
+import { addToMailWatch } from "../../nodes/email-checker/index";
 
 type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
 
@@ -60,9 +60,9 @@ export class Worker {
         nodeOutputs,
       };
 
-      // Filter out workflow nodes from execution
+      // Filter out workflow and trigger nodes from execution
       const executableNodes = sortedNodes.filter(
-        (node) => node.type !== "workflow",
+        (node) => node.type !== "workflow" && node.type !== "email-checker",
       );
 
       // Update total tasks
@@ -120,6 +120,13 @@ export class Worker {
 
   static async startAllCrons(): Promise<void> {
     try {
+      // Ensure database connection is ready
+      const { mongoose } = await import("@repo/database");
+
+      if (mongoose.connection.readyState !== 1) {
+        return;
+      }
+
       // Find all enabled workflows with email-checker node
       const workflows = await WorkflowModel.find({ enabled: true });
 
@@ -129,16 +136,29 @@ export class Worker {
           (node: any) => node.type === "email-checker",
         );
 
-        if (emailCheckerNode) {
-          // Start cron for this workflow
-          await checkEmailsAndTrigger({
-            pollInterval: emailCheckerNode.data.pollInterval || "*/5 * * * *",
-            email: emailCheckerNode.data.email,
-            appPassword: emailCheckerNode.data.appPassword,
-            workflowId: workflow._id.toString(),
-            userId: workflow.userId,
-          });
-          console.log(`Started cron for workflow: ${workflow._id}`);
+        if (emailCheckerNode && emailCheckerNode.data.credentialId) {
+          try {
+            // Add to mail watch for this workflow
+            const result = await addToMailWatch({
+              pollInterval: emailCheckerNode.data.pollInterval || "*/5 * * * *",
+              credentialId: emailCheckerNode.data.credentialId,
+              workflowId: workflow._id.toString(),
+              userId: workflow.userId,
+            });
+
+            if (result.success) {
+            } else {
+              console.error(
+                `Failed to start cron for workflow ${workflow._id}: ${result.error}`,
+              );
+            }
+          } catch (error) {
+            console.error(
+              `Error starting cron for workflow ${workflow._id}:`,
+              error,
+            );
+            // Continue with other workflows instead of crashing
+          }
         }
       }
     } catch (error) {

@@ -37,7 +37,6 @@ export const handleCredentialGet = factory.createHandlers(
       const credential = await Credential.findById(id);
 
       if (!credential || credential.userId !== user.id) {
-        console.log("Credential not found or not owned by user");
         return c.json({ error: "Credential not found" }, 404);
       }
 

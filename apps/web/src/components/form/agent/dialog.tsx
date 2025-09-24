@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Credential } from "@/hooks/mutation/credentials";
+import type { Credential } from "@/hooks/query/credentials";
 import { useCredentialsQuery } from "@/hooks/query/credentials";
 
 interface AgentNodeData {
@@ -106,7 +106,7 @@ export function AgentDialog({
                       </SelectItem>
                     ))}
                     {openaiCredentials.length === 0 && (
-                      <SelectItem value="" disabled>
+                      <SelectItem value="no-credentials" disabled>
                         No OpenRouter credentials available
                       </SelectItem>
                     )}

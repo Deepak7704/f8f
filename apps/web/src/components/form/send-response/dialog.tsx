@@ -17,13 +17,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { Credential } from "@/hooks/mutation/credentials";
+import type { Credential } from "@/hooks/query/credentials";
 import { useCredentialsQuery } from "@/hooks/query/credentials";
 
 interface SendResponseNodeData {
   subject?: string;
-  email?: string;
-  appPassword?: string;
+  credentialId?: string;
 }
 
 interface SendResponseDialogProps {
@@ -31,6 +30,11 @@ interface SendResponseDialogProps {
   onOpenChange: (open: boolean) => void;
   initialData: SendResponseNodeData;
   onSave: (data: SendResponseNodeData) => void;
+}
+
+interface SendResponseNodeData {
+  subject?: string;
+  credentialId?: string;
 }
 
 export function SendResponseDialog({
@@ -50,8 +54,7 @@ export function SendResponseDialog({
   const form = useForm({
     defaultValues: {
       subject: initialData.subject || "Re: {subject}",
-      email: initialData.email || "",
-      appPassword: initialData.appPassword || "",
+      credentialId: initialData.credentialId || "",
     },
     onSubmit: async ({ value }) => {
       onSave(value);
@@ -108,50 +111,40 @@ export function SendResponseDialog({
           />
 
           <form.Field
-            name="email"
+            name="credentialId"
             validators={{
               onChange: ({ value }) =>
-                !value ? "Email is required" : undefined,
+                !value ? "Gmail credential is required" : undefined,
             }}
             children={(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Email Address</Label>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  type="email"
-                  placeholder="example@gmail.com"
+                <Label htmlFor={field.name}>Gmail Credentials</Label>
+                <Select
                   value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                />
-                {field.state.meta.errors.length > 0 && (
-                  <p className="text-red-500 text-sm">
-                    {field.state.meta.errors[0]}
+                  onValueChange={(value) => field.handleChange(value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select Gmail credentials" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {gmailCredentials.map((cred: Credential) => (
+                      <SelectItem key={cred._id} value={cred._id}>
+                        {cred.title}
+                      </SelectItem>
+                    ))}
+                    {gmailCredentials.length === 0 && (
+                      <SelectItem value="no-credentials" disabled>
+                        No Gmail credentials available
+                      </SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
+                {gmailCredentials.length === 0 && (
+                  <p className="text-muted-foreground text-sm mt-2">
+                    No Gmail credentials available. Please add one in the
+                    Credentials page.
                   </p>
                 )}
-              </div>
-            )}
-          />
-
-          <form.Field
-            name="appPassword"
-            validators={{
-              onChange: ({ value }) =>
-                !value ? "App password is required" : undefined,
-            }}
-            children={(field) => (
-              <div className="space-y-2">
-                <Label htmlFor={field.name}>App Password</Label>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  type="password"
-                  placeholder="Enter Gmail app password"
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                />
                 {field.state.meta.errors.length > 0 && (
                   <p className="text-red-500 text-sm">
                     {field.state.meta.errors[0]}

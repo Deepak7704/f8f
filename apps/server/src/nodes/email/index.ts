@@ -15,7 +15,6 @@ export async function sendEmail(
       html,
     });
   } catch (error) {
-    console.log("Error sending email:", error);
     return false;
   }
 

@@ -17,20 +17,10 @@ export const handleWebhookExecute = async (c: Context) => {
         : "";
     const path = pathParam ? `/${pathParam}` : "/";
 
-    console.log(
-      "Webhook execute request - Workflow:",
-      workflowId,
-      "Path:",
-      path,
-      "Method:",
-      method,
-    );
-
     if (!workflowId) {
       return c.json({ error: "Workflow ID is required" }, 400);
     }
 
-    console.log("Method:", method);
     const headers = Object.fromEntries(c.req.raw.headers.entries());
     const query = Object.fromEntries(new URL(c.req.url).searchParams.entries());
 

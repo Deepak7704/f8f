@@ -2,7 +2,7 @@ import { Workflow } from "@repo/database";
 import type { Context } from "hono";
 import factory from "@/lib/factory";
 import { Worker } from "../../classes/worker";
-import { checkEmailsAndTrigger } from "../../nodes/email-checker/index";
+import { addToMailWatch } from "../../nodes/email-checker/index";
 
 export const handleWorkflowUpdate = factory.createHandlers(
   async (c: Context) => {
@@ -52,10 +52,9 @@ export const handleWorkflowUpdate = factory.createHandlers(
           (node: any) => node.type === "email-checker",
         );
         if (emailCheckerNode) {
-          await checkEmailsAndTrigger({
+          await addToMailWatch({
             pollInterval: emailCheckerNode.data.pollInterval || "*/5 * * * *",
-            email: emailCheckerNode.data.email,
-            appPassword: emailCheckerNode.data.appPassword,
+            credentialId: emailCheckerNode.data.credentialId,
             workflowId: id,
             userId: user.id,
           });

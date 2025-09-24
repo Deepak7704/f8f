@@ -2,7 +2,7 @@ import { generateAIResponse } from "../../nodes/agent/index";
 import { sendEmail } from "../../nodes/email";
 import { sendAutomatedResponse } from "../../nodes/send-response/index";
 import { sendTelegramMessage } from "../../nodes/telegram";
-import { checkEmailsAndTrigger } from "../../nodes/email-checker/index";
+import { addToMailWatch } from "../../nodes/email-checker/index";
 
 export class NodeRunner {
   static replaceParameters(
@@ -164,10 +164,9 @@ export class NodeRunner {
         }
 
         case "email-checker": {
-          const checkResult = await checkEmailsAndTrigger({
+          const checkResult = await addToMailWatch({
             pollInterval: processedData.pollInterval,
-            email: processedData.email,
-            appPassword: processedData.appPassword,
+            credentialId: processedData.credentialId,
             workflowId: executionData?.inputPayload?.workflowId || "",
             userId: executionData?.inputPayload?.userId || "",
           });
@@ -178,7 +177,7 @@ export class NodeRunner {
 
           return {
             success: true,
-            output: { started: checkResult.started },
+            output: { added: checkResult.added },
           };
         }
 
@@ -186,13 +185,12 @@ export class NodeRunner {
           // Get email data from inputPayload (for email-checker triggered executions)
           const emailData = executionData?.inputPayload?.body || {};
 
-          // If no email data, use defaults or skip
+          // If no email data, skip processing
           if (!emailData.subject && !emailData.body) {
-            console.warn("No email data for agent, using defaults");
-            // Use default prompt or skip
+            console.log("No email data for agent, skipping AI generation");
             return {
               success: true,
-              output: { response: "No email data available" },
+              output: { response: "" },
             };
           }
 
@@ -241,8 +239,7 @@ export class NodeRunner {
             gmailOutput,
             {
               subject: processedData.subject,
-              email: processedData.email,
-              appPassword: processedData.appPassword,
+              credentialId: processedData.credentialId,
               workflowId: executionData?.inputPayload?.workflowId || "",
               executionId: executionData?.inputPayload?.executionId || "",
               userId: executionData?.inputPayload?.userId || "",

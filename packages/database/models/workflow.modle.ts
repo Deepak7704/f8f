@@ -97,6 +97,7 @@ const available_credentials_applications = new Schema(
 const emailWatchResponseList = new Schema(
   {
     email: { type: String, required: true },
+    emailFrom: { type: String, required: true },
     workflowId: { type: String, ref: "Workflow", required: true },
     executionId: { type: String, ref: "Execution", required: true },
     userId: { type: String, ref: "User", required: true },

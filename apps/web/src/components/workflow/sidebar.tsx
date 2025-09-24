@@ -51,7 +51,6 @@ export function Sidebar({
   };
 
   const handleDialogSave = () => {
-    console.log("Saving workflow:", workflowName);
     // Set the workflow name in the global store
     if (workflowName.trim()) {
       setWorkflowName(workflowName.trim());

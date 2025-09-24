@@ -6,8 +6,7 @@ import nodemailer from "nodemailer";
 
 export interface SendResponseConfig {
   subject: string;
-  email: string;
-  appPassword: string;
+  credentialId: string;
   workflowId: string;
   executionId: string;
   userId: string;
@@ -19,11 +18,62 @@ export async function sendAutomatedResponse(
   config: SendResponseConfig,
 ) {
   try {
-    const { email, appPassword } = config;
+    // Get Gmail credential
+    const { Credential } = await import("@repo/database");
+    const credential = await Credential.findById(config.credentialId);
+
+    if (!credential || !credential.data) {
+      throw new Error("Gmail credential not found");
+    }
+
+    const credentialData = credential.data as any;
+
+    // Check if this is an app password credential
+    if (
+      credentialData.auth_type !== "app_password" &&
+      !credentialData.appPassword
+    ) {
+      throw new Error(
+        "Only app password credentials are supported for sending emails. Please use app password credentials.",
+      );
+    }
+
+    const email = credentialData.email || credential.title;
+    const appPassword =
+      credentialData.app_password || credentialData.appPassword;
+
+    if (!email || !appPassword) {
+      throw new Error(
+        "Email and app password not found in credential. Please ensure the credential has both email and app_password fields.",
+      );
+    }
 
     // Check if we have valid email data
     if (!originalMessage.from) {
-      throw new Error("No recipient email address available");
+      console.log("No sender email address available, skipping send");
+
+      // Update EmailWatchResponseList status if exists
+      const emailEntry = await EmailWatchResponseList.findOne({
+        workflowId: config.workflowId,
+        executionId: config.executionId,
+        userId: config.userId,
+      });
+
+      if (emailEntry) {
+        await EmailWatchResponseList.findByIdAndUpdate(emailEntry._id, {
+          status: "sent",
+        });
+      }
+
+      // Update execution status
+      await Execution.findByIdAndUpdate(config.executionId, {
+        status: "completed" as TaskStatus,
+      });
+
+      return {
+        success: true,
+        messageId: "skipped",
+      };
     }
 
     // Create transporter

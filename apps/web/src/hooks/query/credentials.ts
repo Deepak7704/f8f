@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import axiosInstance from "@/lib/api";
 import type { Credential } from "../mutation/credentials";
 
+export type { Credential };
+
 export const useCredentialsQuery = () => {
   return useQuery({
     queryKey: ["credentials"],

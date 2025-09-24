@@ -29,7 +29,8 @@ export async function generateAIResponse(
       throw new Error("OpenAI credential not found");
     }
 
-    const { api_key } = credential.data as any;
+    const credentialData = credential.data as any;
+    const api_key = credentialData.api_key || credentialData.apiKey;
 
     if (!api_key) {
       throw new Error("OpenAI API key not found in credential");

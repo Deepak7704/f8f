@@ -20,11 +20,6 @@ import {
   handleCredentialGetAll,
 } from "@/route/credential/get";
 import { handleCredentialUpdate } from "@/route/credential/update";
-import {
-  handleCreateGmailCredential,
-  handleGmailOAuthCallback,
-  handleStartGmailOAuth,
-} from "@/route/credentials/create-gmail";
 // Execution routes
 import { handleExecutionCreate } from "@/route/execution/create";
 import { handleExecutionDelete } from "@/route/execution/delete";
@@ -53,9 +48,6 @@ api
 // Credential endpoints
 api
   .post("/credential", ...handleCredentialCreate)
-  .post("/credentials/create-gmail", ...handleCreateGmailCredential)
-  .post("/credentials/start-gmail-oauth", ...handleStartGmailOAuth)
-  .get("/credentials/gmail-callback", ...handleGmailOAuthCallback)
   .get("/credential", ...handleCredentialGetAll)
   .get("/credential/:id", ...handleCredentialGet)
   .patch("/credential/:id", ...handleCredentialUpdate)

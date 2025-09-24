@@ -54,7 +54,6 @@ async function seed() {
     { name: "workflow", description: "Workflow trigger", parameters: {} },
   ]);
 
-  console.log("Seeded AvailableActions and AvailableTriggers");
 }
 
 seed().catch(console.error);

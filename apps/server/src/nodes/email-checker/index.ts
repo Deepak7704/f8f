@@ -1,155 +1,79 @@
-import * as cron from "node-cron";
-import Imap from "node-imap";
-import { simpleParser } from "mailparser";
-import { Execution, EmailWatchResponseList } from "@repo/database";
-import { Worker } from "../../classes/worker";
+import { Credential } from "@repo/database";
+import { mailWatch } from "../../lib/mail-watch";
 
 interface CheckEmailsConfig {
   pollInterval: string;
-  email: string;
-  appPassword: string;
+  credentialId: string;
   workflowId: string;
   userId: string;
+  watchedEmail?: string;
 }
 
-function getImapConfig(credential: any) {
-  return {
-    user: credential.email,
-    password: credential.app_password,
-    host: "imap.gmail.com",
-    port: 993,
-    tls: true,
-  };
-}
-
-export async function checkEmailsAndTrigger(
+export async function addToMailWatch(
   config: CheckEmailsConfig,
-): Promise<{ success: boolean; error?: string; started?: boolean }> {
+): Promise<{ success: boolean; error?: string; added?: boolean }> {
   try {
-    // Check if cron already exists for this workflow
-    if (Worker.activeCrons.has(config.workflowId)) {
-      console.log(`Cron already running for workflow: ${config.workflowId}`);
-      return { success: true, started: false };
+    // Check if already in mailWatch
+    const existing = mailWatch.find(
+      (item) =>
+        item.workflowId === config.workflowId && item.userId === config.userId,
+    );
+    if (existing) {
+      return { success: true, added: false };
     }
 
-    // Validate watchedEmail (basic check)
-    // if (!config.watchedEmail || !config.watchedEmail.includes("@")) {
-    //   throw new Error("Invalid watchedEmail");
-    // }
+    // Get Gmail credential
+    const credential = await Credential.findById(config.credentialId);
 
-    const imapConfig = {
-      user: config.email,
-      password: config.appPassword,
-      host: "imap.gmail.com",
-      port: 993,
-      tls: true,
-    };
+    if (!credential || !credential.data) {
+      throw new Error("Gmail credential not found");
+    }
 
-    // Set up cron job to poll emails via IMAP
-    const task = cron.schedule(config.pollInterval, async () => {
-      try {
-        const emails = await getEmails(imapConfig, "INBOX", "latest:10");
-        for (const [uid, parsedEmail] of Object.entries(emails)) {
-          try {
-            // Create execution with email data
-            const execution = await Execution.create({
-              workflowId: config.workflowId,
-              userId: config.userId,
-              inputPayload: {
-                body: {
-                  subject: parsedEmail.subject,
-                  from: parsedEmail.from?.text,
-                  body: parsedEmail.text,
-                  messageId: uid,
-                },
-              },
-            });
+    const credentialData = credential.data as any;
 
-            // Start the execution
-            await Worker.start(execution._id.toString(), config.userId);
+    // Check if this is an app password credential (for IMAP)
+    if (
+      credentialData.auth_type === "app_password" ||
+      credentialData.appPassword
+    ) {
+      const appPassword =
+        credentialData.app_password || credentialData.appPassword;
+      const email = credentialData.email || credential.title;
 
-            console.log(
-              `Processed email UID ${uid} for workflow: ${config.workflowId}`,
-            );
-          } catch (execError) {
-            console.error(`Error processing email UID ${uid}:`, execError);
-          }
-        }
-      } catch (error) {
-        console.error("Error polling emails via IMAP:", error);
+      if (!appPassword || !email) {
+        throw new Error(
+          "Email and app password not found in credential. Please ensure the credential has both email and app_password fields.",
+        );
       }
-    });
 
-    // Store the cron
-    Worker.activeCrons.set(config.workflowId, task);
+      // Validate watchedEmail matches credential email
+      if (config.watchedEmail && config.watchedEmail !== email) {
+        throw new Error(
+          `Watched email (${config.watchedEmail}) does not match credential email (${email}). Please ensure they match.`,
+        );
+      }
 
-    return { success: true, started: true };
+      // Add to mailWatch
+      mailWatch.push({
+        email,
+        appPassword,
+        workflowId: config.workflowId,
+        userId: config.userId,
+        pollInterval: config.pollInterval,
+      });
+
+      return { success: true, added: true };
+    } else {
+      // OAuth-based credential (not supported for IMAP)
+      throw new Error(
+        "OAuth credentials are not supported for IMAP email checking. Please use app password credentials instead.",
+      );
+    }
   } catch (error) {
-    console.error("Error setting up email checker:", error);
+    console.error("Error adding to mail watch:", error);
     return {
       success: false,
       error: error instanceof Error ? error.message : "Unknown error",
     };
   }
-}
-
-async function getEmails(imapConfig: any, folder: string, range: string) {
-  return new Promise((resolve, reject) => {
-    const imap = new Imap(imapConfig);
-
-    imap.once("ready", () => {
-      imap.openBox(folder, false, (err, mailbox) => {
-        if (err) {
-          reject(err);
-          return;
-        }
-
-        const total = mailbox.messages.total;
-        if (total === 0) {
-          resolve({});
-          return;
-        }
-
-        const rangeStart = total - parseInt(range.split(":")[1]) + 1;
-        const fetchRange =
-          range.split(":")[0] === "latest"
-            ? `${rangeStart < 0 ? 1 : rangeStart}:${total}`
-            : range;
-
-        const fetch = imap.seq.fetch(fetchRange, {
-          bodies: "TEXT",
-          struct: true,
-        });
-
-        const emails: any = {};
-
-        fetch.on("message", (msg, seqno) => {
-          let body = "";
-          msg.on("body", (stream) => {
-            stream.on("data", (chunk) => {
-              body += chunk.toString("utf8");
-            });
-          });
-          msg.once("end", () => {
-            emails[seqno] = body;
-          });
-        });
-
-        fetch.once("end", async () => {
-          imap.end();
-          const parsedEmails: any = {};
-          for (const [seqno, email] of Object.entries(emails)) {
-            parsedEmails[seqno] = await simpleParser(email as string);
-          }
-          resolve(parsedEmails);
-        });
-      });
-    });
-
-    imap.on("error", (err) => {
-      reject(err);
-    });
-
-    imap.connect();
-  });
 }
