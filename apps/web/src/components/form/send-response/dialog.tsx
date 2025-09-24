@@ -22,7 +22,8 @@ import { useCredentialsQuery } from "@/hooks/query/credentials";
 
 interface SendResponseNodeData {
   subject?: string;
-  credentialId?: string;
+  email?: string;
+  appPassword?: string;
 }
 
 interface SendResponseDialogProps {
@@ -49,7 +50,8 @@ export function SendResponseDialog({
   const form = useForm({
     defaultValues: {
       subject: initialData.subject || "Re: {subject}",
-      credentialId: initialData.credentialId || "",
+      email: initialData.email || "",
+      appPassword: initialData.appPassword || "",
     },
     onSubmit: async ({ value }) => {
       onSave(value);
@@ -106,29 +108,50 @@ export function SendResponseDialog({
           />
 
           <form.Field
-            name="credentialId"
+            name="email"
             validators={{
               onChange: ({ value }) =>
-                !value ? "Gmail credential is required" : undefined,
+                !value ? "Email is required" : undefined,
             }}
             children={(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Gmail Credentials</Label>
-                <Select
+                <Label htmlFor={field.name}>Email Address</Label>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="email"
+                  placeholder="example@gmail.com"
                   value={field.state.value}
-                  onValueChange={(value) => field.handleChange(value)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select Gmail credentials" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {gmailCredentials.map((cred: Credential) => (
-                      <SelectItem key={cred._id} value={cred._id}>
-                        {cred.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
+                {field.state.meta.errors.length > 0 && (
+                  <p className="text-red-500 text-sm">
+                    {field.state.meta.errors[0]}
+                  </p>
+                )}
+              </div>
+            )}
+          />
+
+          <form.Field
+            name="appPassword"
+            validators={{
+              onChange: ({ value }) =>
+                !value ? "App password is required" : undefined,
+            }}
+            children={(field) => (
+              <div className="space-y-2">
+                <Label htmlFor={field.name}>App Password</Label>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="password"
+                  placeholder="Enter Gmail app password"
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
                 {field.state.meta.errors.length > 0 && (
                   <p className="text-red-500 text-sm">
                     {field.state.meta.errors[0]}

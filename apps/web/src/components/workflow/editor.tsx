@@ -42,7 +42,6 @@ import {
 } from "./node/custom";
 import { EmailNode } from "./node/email";
 import { EmailCheckerNode } from "./node/email-checker";
-import { MailWatchNode } from "./node/mail-watch";
 import { SendResponseNode } from "./node/send-response";
 import { TelegramNode } from "./node/telegram";
 import { WebhookNode } from "./node/webhook";
@@ -150,11 +149,6 @@ export function Editor({ workflowId }: EditorProps) {
         outputs[node.id] = {
           response: "AI-generated response text",
         };
-      } else if (node.type === "mail-watch") {
-        outputs[node.id] = {
-          receivedMessages: "Array of received email messages",
-          count: "Number of messages received",
-        };
       } else if (node.type === "send-response") {
         outputs[node.id] = {
           sent: "Boolean indicating if response was sent successfully",
@@ -251,12 +245,6 @@ export function Editor({ workflowId }: EditorProps) {
         if (!node.data.prompt || !node.data.credentialId) {
           errors.push(
             `Agent node "${node.id}" is missing required fields (prompt, credentialId).`,
-          );
-        }
-      } else if (node.type === "mail-watch") {
-        if (!node.data.watchedEmail || !node.data.credentialId) {
-          errors.push(
-            `Mail watch node "${node.id}" is missing required fields (watchedEmail, credentialId).`,
           );
         }
       } else if (node.type === "send-response") {
@@ -535,18 +523,6 @@ export function Editor({ workflowId }: EditorProps) {
       ),
       agent: (props: any) => (
         <AgentNode
-          {...props}
-          data={{
-            ...props.data,
-            onUpdate: updateNodeData,
-            onDelete: handleDeleteNode,
-            workflowParameters,
-            webhookParameters,
-          }}
-        />
-      ),
-      "mail-watch": (props: any) => (
-        <MailWatchNode
           {...props}
           data={{
             ...props.data,

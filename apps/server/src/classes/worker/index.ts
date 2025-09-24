@@ -1,11 +1,15 @@
 import { Execution } from "@repo/database";
 import { NodeRunner } from "../node";
 import { Workflow } from "../workflow";
+import { ScheduledTask } from "node-cron";
+import { Workflow as WorkflowModel } from "@repo/database";
+import { checkEmailsAndTrigger } from "../../nodes/email-checker/index";
 
 type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
 
 export class Worker {
   private static activeWorkflows: Map<string, string> = new Map(); // userId -> workflowId
+  static activeCrons: Map<string, ScheduledTask> = new Map(); // workflowId -> cron task
 
   static isUserBusy(userId: string): boolean {
     return Worker.activeWorkflows.has(userId);
@@ -103,6 +107,42 @@ export class Worker {
     } finally {
       // Clear active workflow
       Worker.activeWorkflows.delete(userId);
+    }
+  }
+
+  static stopCron(workflowId: string): void {
+    const cron = Worker.activeCrons.get(workflowId);
+    if (cron) {
+      cron.stop();
+      Worker.activeCrons.delete(workflowId);
+    }
+  }
+
+  static async startAllCrons(): Promise<void> {
+    try {
+      // Find all enabled workflows with email-checker node
+      const workflows = await WorkflowModel.find({ enabled: true });
+
+      for (const workflow of workflows) {
+        const nodes = workflow.nodes as Record<string, any>;
+        const emailCheckerNode = Object.values(nodes).find(
+          (node: any) => node.type === "email-checker",
+        );
+
+        if (emailCheckerNode) {
+          // Start cron for this workflow
+          await checkEmailsAndTrigger({
+            pollInterval: emailCheckerNode.data.pollInterval || "*/5 * * * *",
+            email: emailCheckerNode.data.email,
+            appPassword: emailCheckerNode.data.appPassword,
+            workflowId: workflow._id.toString(),
+            userId: workflow.userId,
+          });
+          console.log(`Started cron for workflow: ${workflow._id}`);
+        }
+      }
+    } catch (error) {
+      console.error("Error starting all crons:", error);
     }
   }
 }

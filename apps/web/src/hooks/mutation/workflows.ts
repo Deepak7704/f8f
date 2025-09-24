@@ -24,7 +24,7 @@ export const useCreateWorkflowMutation = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["workflows"] });
-      queryClient.invalidateQueries({ queryKey: ["workflow", data.id] });
+      queryClient.invalidateQueries({ queryKey: ["workflow", data._id] });
     },
   });
 };
@@ -46,7 +46,7 @@ export const useUpdateWorkflowMutation = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["workflows"] });
-      queryClient.invalidateQueries({ queryKey: ["workflow", data.id] });
+      queryClient.invalidateQueries({ queryKey: ["workflow", data._id] });
     },
   });
 };

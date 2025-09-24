@@ -14,17 +14,6 @@ async function seed() {
       parameters: { message: "string" },
     },
     {
-      name: "mail-watch",
-      description: "Watch for incoming emails",
-      parameters: {
-        watchedEmail: "string",
-        credentialId: "string",
-        workflowId: "string",
-        executionId: "string",
-        userId: "string",
-      },
-    },
-    {
       name: "email-checker",
       description: "Periodically check for new emails",
       parameters: {

@@ -1,8 +1,8 @@
 import { generateAIResponse } from "../../nodes/agent/index";
 import { sendEmail } from "../../nodes/email";
-import { receiveGmailEmails } from "../../nodes/mail-watch/index";
 import { sendAutomatedResponse } from "../../nodes/send-response/index";
 import { sendTelegramMessage } from "../../nodes/telegram";
+import { checkEmailsAndTrigger } from "../../nodes/email-checker/index";
 
 export class NodeRunner {
   static replaceParameters(
@@ -163,33 +163,41 @@ export class NodeRunner {
           };
         }
 
-        case "mail-watch": {
-          const gmailResult = await receiveGmailEmails({
-            watchedEmail: processedData.watchedEmail,
-            credentialId: processedData.credentialId,
+        case "email-checker": {
+          const checkResult = await checkEmailsAndTrigger({
+            pollInterval: processedData.pollInterval,
+            email: processedData.email,
+            appPassword: processedData.appPassword,
             workflowId: executionData?.inputPayload?.workflowId || "",
-            executionId: executionData?.inputPayload?.executionId || "",
             userId: executionData?.inputPayload?.userId || "",
           });
 
-          if (!gmailResult.success) {
-            return { success: false, error: gmailResult.error };
+          if (!checkResult.success) {
+            return { success: false, error: checkResult.error };
           }
 
           return {
             success: true,
-            output: {
-              receivedMessages: gmailResult.receivedMessages,
-              count: gmailResult.count,
-            },
+            output: { started: checkResult.started },
           };
         }
 
         case "agent": {
+          // Get email data from inputPayload (for email-checker triggered executions)
+          const emailData = executionData?.inputPayload?.body || {};
+
+          // If no email data, use defaults or skip
+          if (!emailData.subject && !emailData.body) {
+            console.warn("No email data for agent, using defaults");
+            // Use default prompt or skip
+            return {
+              success: true,
+              output: { response: "No email data available" },
+            };
+          }
+
           const agentResult = await generateAIResponse(
-            executionData?.nodeOutputs?.[
-              Object.keys(executionData.nodeOutputs)[0]
-            ]?.receivedMessages?.[0] || {}, // Get from previous node
+            emailData, // Use email data from inputPayload
             {
               prompt: processedData.prompt,
               credentialId: processedData.credentialId,
@@ -211,9 +219,12 @@ export class NodeRunner {
 
         case "send-response": {
           const previousOutputs = executionData?.nodeOutputs || {};
-          const gmailOutput = Object.values(previousOutputs).find(
-            (out: any) => out.receivedMessages,
-          )?.receivedMessages?.[0];
+          // For email-checker triggered executions, use inputPayload for email data
+          const gmailOutput =
+            executionData?.inputPayload?.body ||
+            Object.values(previousOutputs).find(
+              (out: any) => out.receivedMessages,
+            )?.receivedMessages?.[0];
           const agentOutput = Object.values(previousOutputs).find(
             (out: any) => out.response,
           )?.response;
@@ -221,7 +232,7 @@ export class NodeRunner {
           if (!gmailOutput || !agentOutput) {
             return {
               success: false,
-              error: "Missing required data from previous nodes",
+              error: "Missing required data from previous nodes or input",
             };
           }
 
@@ -230,7 +241,8 @@ export class NodeRunner {
             gmailOutput,
             {
               subject: processedData.subject,
-              credentialId: processedData.credentialId,
+              email: processedData.email,
+              appPassword: processedData.appPassword,
               workflowId: executionData?.inputPayload?.workflowId || "",
               executionId: executionData?.inputPayload?.executionId || "",
               userId: executionData?.inputPayload?.userId || "",

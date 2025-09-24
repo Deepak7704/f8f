@@ -1,6 +1,7 @@
 import { Workflow } from "@repo/database";
 import type { Context } from "hono";
 import factory from "@/lib/factory";
+import { Worker } from "../../classes/worker";
 
 export const handleWorkflowDelete = factory.createHandlers(
   async (c: Context) => {
@@ -10,6 +11,8 @@ export const handleWorkflowDelete = factory.createHandlers(
       if (!id) {
         return c.json({ error: "ID is required" }, 400);
       }
+
+      Worker.stopCron(id);
 
       await Workflow.findOneAndDelete({ _id: id, userId: user.id });
 

@@ -5,6 +5,7 @@ import { logger } from "hono/logger";
 import { auth } from "./lib/auth";
 import { handleWebhookExecute } from "./route/workflow/webhook-execute";
 import { appRouter } from "./routers";
+import { Worker } from "./classes/worker";
 
 interface User {
   id: string;
@@ -66,6 +67,8 @@ app.get("/", (c) => {
   return c.text("OK");
 });
 app.route("/api/v1", appRouter);
+
+Worker.startAllCrons().catch(console.error);
 
 const port = process.env.PORT || 3000;
 

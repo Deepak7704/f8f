@@ -21,7 +21,7 @@ export type WorkflowConnection = {
 };
 
 export type Workflow = {
-  id: string;
+  _id: string;
   title: string;
   enabled: boolean;
   userId: string;

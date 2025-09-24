@@ -124,10 +124,22 @@ const AvailableCredentialsApplications = model(
   available_credentials_applications,
 );
 
+const agentNodeResponse = new Schema(
+  {
+    userId: { type: String, ref: "User", required: true },
+    workflowId: { type: String, ref: "Workflow", required: true },
+    executionId: { type: String, ref: "Execution", required: true },
+    response: { type: String, required: true },
+  },
+  { timestamps: true, collection: "agentNodeResponse" },
+);
+
 const EmailWatchResponseList = model(
   "EmailWatchResponseList",
   emailWatchResponseList,
 );
+
+const AgentNodeResponse = model("AgentNodeResponse", agentNodeResponse);
 
 export {
   Workflow,
@@ -137,4 +149,5 @@ export {
   AvailableActions,
   AvailableCredentialsApplications,
   EmailWatchResponseList,
+  AgentNodeResponse,
 };

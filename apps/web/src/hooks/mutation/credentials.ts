@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import axiosInstance from "@/lib/api";
 
 export type Credential = {
-  id: string;
+  _id: string;
   title: string;
   platform: string;
   data: Record<string, any>;

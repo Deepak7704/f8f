@@ -22,8 +22,8 @@ import { useCredentialsQuery } from "@/hooks/query/credentials";
 
 interface EmailCheckerNodeData {
   pollInterval?: string;
-  credentialId?: string;
-  watchedEmail?: string;
+  email?: string;
+  appPassword?: string;
 }
 
 interface EmailCheckerDialogProps {
@@ -61,8 +61,8 @@ export function EmailCheckerDialog({
   const form = useForm({
     defaultValues: {
       pollInterval: initialData.pollInterval || "*/5 * * * *",
-      credentialId: initialData.credentialId || "",
-      watchedEmail: initialData.watchedEmail || "",
+      email: initialData.email || "",
+      appPassword: initialData.appPassword || "",
     },
     onSubmit: async ({ value }) => {
       onSave(value);
@@ -89,14 +89,14 @@ export function EmailCheckerDialog({
           className="space-y-4"
         >
           <form.Field
-            name="watchedEmail"
+            name="email"
             validators={{
               onChange: ({ value }) =>
-                !value ? "Watched email is required" : undefined,
+                !value ? "Email is required" : undefined,
             }}
             children={(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Watched Email Address</Label>
+                <Label htmlFor={field.name}>Email Address</Label>
                 <Input
                   id={field.name}
                   name={field.name}
@@ -116,29 +116,23 @@ export function EmailCheckerDialog({
           />
 
           <form.Field
-            name="credentialId"
+            name="appPassword"
             validators={{
               onChange: ({ value }) =>
-                !value ? "Gmail credential is required" : undefined,
+                !value ? "App password is required" : undefined,
             }}
             children={(field) => (
               <div className="space-y-2">
-                <Label htmlFor={field.name}>Gmail Credentials</Label>
-                <Select
+                <Label htmlFor={field.name}>App Password</Label>
+                <Input
+                  id={field.name}
+                  name={field.name}
+                  type="password"
+                  placeholder="Enter Gmail app password"
                   value={field.state.value}
-                  onValueChange={(value) => field.handleChange(value)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select Gmail credentials" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {gmailCredentials.map((cred: Credential) => (
-                      <SelectItem key={cred._id} value={cred._id}>
-                        {cred.title}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
                 {field.state.meta.errors.length > 0 && (
                   <p className="text-red-500 text-sm">
                     {field.state.meta.errors[0]}

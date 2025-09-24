@@ -2,11 +2,12 @@ import { Credential, EmailWatchResponseList, Execution } from "@repo/database";
 
 type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
 
-import { google } from "googleapis";
+import nodemailer from "nodemailer";
 
 export interface SendResponseConfig {
   subject: string;
-  credentialId: string;
+  email: string;
+  appPassword: string;
   workflowId: string;
   executionId: string;
   userId: string;
@@ -18,58 +19,34 @@ export async function sendAutomatedResponse(
   config: SendResponseConfig,
 ) {
   try {
-    // Get Gmail credential
-    const credential = await Credential.findById(config.credentialId);
+    const { email, appPassword } = config;
 
-    if (!credential || !credential.data) {
-      throw new Error("Gmail credential not found");
+    // Check if we have valid email data
+    if (!originalMessage.from) {
+      throw new Error("No recipient email address available");
     }
 
-    const { access_token, refresh_token, client_id, client_secret } =
-      credential.data as any;
-
-    // Set up OAuth2 client
-    const oauth2Client = new google.auth.OAuth2(
-      client_id,
-      client_secret,
-      process.env.GOOGLE_REDIRECT_URI ||
-        "http://localhost:3000/api/auth/google/callback",
-    );
-
-    oauth2Client.setCredentials({
-      access_token,
-      refresh_token,
-    });
-
-    // Create Gmail API client
-    const gmail = google.gmail({ version: "v1", auth: oauth2Client });
-
-    // Prepare the email
-    const emailLines = [
-      `To: ${originalMessage.from}`,
-      `Subject: ${config.subject}`,
-      `In-Reply-To: ${originalMessage.messageId || ""}`,
-      `References: ${originalMessage.messageId || ""}`,
-      "",
-      response,
-    ];
-
-    const email = emailLines.join("\r\n");
-
-    // Encode the email
-    const encodedEmail = Buffer.from(email)
-      .toString("base64")
-      .replace(/\+/g, "-")
-      .replace(/\//g, "_")
-      .replace(/=+$/, "");
-
-    // Send the email
-    await gmail.users.messages.send({
-      userId: "me",
-      requestBody: {
-        raw: encodedEmail,
+    // Create transporter
+    const transporter = nodemailer.createTransport({
+      service: "Gmail",
+      auth: {
+        user: email,
+        pass: appPassword,
       },
     });
+
+    // Prepare the email
+    const mailOptions = {
+      from: email,
+      to: originalMessage.from,
+      subject: config.subject,
+      text: response,
+      inReplyTo: originalMessage.messageId,
+      references: originalMessage.messageId,
+    };
+
+    // Send the email
+    await transporter.sendMail(mailOptions);
 
     // Update EmailWatchResponseList status
     const emailEntry = await EmailWatchResponseList.findOne({

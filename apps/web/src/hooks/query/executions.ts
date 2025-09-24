@@ -27,19 +27,19 @@ export const useExecutionsQuery = () => {
 
     // Create maps for easy lookup
     const previousStatusMap = new Map(
-      previousExecutions.map((exec) => [exec.id, exec.status]),
+      previousExecutions.map((exec) => [exec._id, exec.status]),
     );
 
     // Check for new failures
     for (const execution of currentExecutions) {
-      const previousStatus = previousStatusMap.get(execution.id);
+      const previousStatus = previousStatusMap.get(execution._id);
 
       // If execution was not failed before but is failed now, and we haven't notified yet
       if (
         previousStatus &&
         previousStatus !== "failed" &&
         execution.status === "failed" &&
-        !notifiedFailuresRef.current.has(execution.id)
+        !notifiedFailuresRef.current.has(execution._id)
       ) {
         // Get workflow title for better toast message
         const workflowTitle =
@@ -51,12 +51,12 @@ export const useExecutionsQuery = () => {
         });
 
         // Mark as notified to prevent duplicate toasts
-        notifiedFailuresRef.current.add(execution.id);
+        notifiedFailuresRef.current.add(execution._id);
       }
 
       // Clean up old notifications if execution is no longer failed (edge case)
       if (execution.status !== "failed") {
-        notifiedFailuresRef.current.delete(execution.id);
+        notifiedFailuresRef.current.delete(execution._id);
       }
     }
 

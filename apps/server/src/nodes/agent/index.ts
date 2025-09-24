@@ -1,6 +1,11 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { ChatOpenAI } from "@langchain/openai";
-import { Credential, EmailWatchResponseList, Execution } from "@repo/database";
+import {
+  AgentNodeResponse,
+  Credential,
+  EmailWatchResponseList,
+  Execution,
+} from "@repo/database";
 
 type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
 
@@ -67,6 +72,14 @@ export async function generateAIResponse(
     if (!response) {
       throw new Error("No response generated from AI");
     }
+
+    // Save the AI response to AgentNodeResponse
+    await AgentNodeResponse.create({
+      userId: config.userId,
+      workflowId: config.workflowId,
+      executionId: config.executionId,
+      response,
+    });
 
     // Find and update the EmailWatchResponseList entry
     const emailEntry = await EmailWatchResponseList.findOne({

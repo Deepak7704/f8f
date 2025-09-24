@@ -2,6 +2,7 @@ import { type Db, MongoClient } from "mongodb";
 import mongoose, { type Mongoose } from "mongoose";
 import { Account, Session, User, Verification } from "./models/auth.model";
 import {
+  AgentNodeResponse,
   AvailableActions,
   AvailableCredentialsApplications,
   AvailableTriggers,
@@ -79,4 +80,5 @@ export {
   AvailableActions,
   AvailableCredentialsApplications,
   EmailWatchResponseList,
+  AgentNodeResponse,
 };

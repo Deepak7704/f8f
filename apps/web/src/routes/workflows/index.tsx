@@ -25,7 +25,7 @@ function RouteComponent() {
       <div className="mb-6 flex items-center justify-between">
         <h1 className="font-bold text-2xl">Workflows</h1>
         <Button asChild>
-          <Link to="/workflows/new">Create Workflow</Link>
+          <Link to="/workflows">Create Workflow</Link>
         </Button>
       </div>
       <WorkflowsTable />

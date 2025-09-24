@@ -31,7 +31,7 @@ const supportedPlatforms = [
   {
     value: "gmail",
     label: "Gmail",
-    description: "OAuth credentials for Gmail API access",
+    description: "Email and app password for Gmail IMAP/SMTP",
   },
   {
     value: "openrouter",
@@ -76,10 +76,6 @@ export function CredentialInputForm({ onSuccess }: CredentialInputFormProps) {
       return;
     }
 
-    if (selectedPlatform === "gmail") {
-      return;
-    }
-
     // Validate required fields based on platform
     if (selectedPlatform === "telegram" && !formData.botToken) {
       toast.error("Bot token is required for Telegram");
@@ -93,6 +89,14 @@ export function CredentialInputForm({ onSuccess }: CredentialInputFormProps) {
 
     if (selectedPlatform === "openrouter" && !formData.apiKey) {
       toast.error("API key is required for OpenRouter");
+      return;
+    }
+
+    if (
+      selectedPlatform === "gmail" &&
+      (!formData.email || !formData.appPassword)
+    ) {
+      toast.error("Email and app password are required for Gmail");
       return;
     }
 
@@ -169,17 +173,13 @@ export function CredentialInputForm({ onSuccess }: CredentialInputFormProps) {
         </div>
       )}
 
-      {selectedPlatform !== "gmail" && (
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={createCredentialMutation.isPending}
-        >
-          {createCredentialMutation.isPending
-            ? "Creating..."
-            : "Add Credential"}
-        </Button>
-      )}
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={createCredentialMutation.isPending}
+      >
+        {createCredentialMutation.isPending ? "Creating..." : "Add Credential"}
+      </Button>
     </form>
   );
 }

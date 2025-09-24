@@ -1,144 +1,155 @@
-import { Execution } from "@repo/database";
 import * as cron from "node-cron";
-import { receiveGmailEmails } from "../mail-watch";
+import Imap from "node-imap";
+import { simpleParser } from "mailparser";
+import { Execution, EmailWatchResponseList } from "@repo/database";
+import { Worker } from "../../classes/worker";
 
-type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
-
-export interface EmailCheckerConfig {
+interface CheckEmailsConfig {
+  pollInterval: string;
+  email: string;
+  appPassword: string;
   workflowId: string;
   userId: string;
-  pollInterval: string; // cron expression, e.g., "*/5 * * * *" for every 5 minutes
-  watchedEmail: string;
-  credentialId: string;
 }
 
-class EmailChecker {
-  private cronJob: cron.ScheduledTask | null = null;
-  private config: EmailCheckerConfig;
+function getImapConfig(credential: any) {
+  return {
+    user: credential.email,
+    password: credential.app_password,
+    host: "imap.gmail.com",
+    port: 993,
+    tls: true,
+  };
+}
 
-  constructor(config: EmailCheckerConfig) {
-    this.config = config;
-  }
-
-  start() {
-    if (this.cronJob) {
-      console.log("Email checker already running");
-      return;
+export async function checkEmailsAndTrigger(
+  config: CheckEmailsConfig,
+): Promise<{ success: boolean; error?: string; started?: boolean }> {
+  try {
+    // Check if cron already exists for this workflow
+    if (Worker.activeCrons.has(config.workflowId)) {
+      console.log(`Cron already running for workflow: ${config.workflowId}`);
+      return { success: true, started: false };
     }
 
-    this.cronJob = cron.schedule(this.config.pollInterval, async () => {
+    // Validate watchedEmail (basic check)
+    // if (!config.watchedEmail || !config.watchedEmail.includes("@")) {
+    //   throw new Error("Invalid watchedEmail");
+    // }
+
+    const imapConfig = {
+      user: config.email,
+      password: config.appPassword,
+      host: "imap.gmail.com",
+      port: 993,
+      tls: true,
+    };
+
+    // Set up cron job to poll emails via IMAP
+    const task = cron.schedule(config.pollInterval, async () => {
       try {
-        console.log("Checking for new emails...");
+        const emails = await getEmails(imapConfig, "INBOX", "latest:10");
+        for (const [uid, parsedEmail] of Object.entries(emails)) {
+          try {
+            // Create execution with email data
+            const execution = await Execution.create({
+              workflowId: config.workflowId,
+              userId: config.userId,
+              inputPayload: {
+                body: {
+                  subject: parsedEmail.subject,
+                  from: parsedEmail.from?.text,
+                  body: parsedEmail.text,
+                  messageId: uid,
+                },
+              },
+            });
 
-        // Create a new execution for this check
-        const execution = await Execution.create({
-          workflowId: this.config.workflowId,
-          userId: this.config.userId,
-          status: "in_progress" as TaskStatus,
-          totalTasks: 1,
-          taskDone: 0,
-          inputPayload: {
-            trigger: "email-checker",
-            watchedEmail: this.config.watchedEmail,
-          },
-        });
+            // Start the execution
+            await Worker.start(execution._id.toString(), config.userId);
 
-        // Trigger mail watch Node
-        const result = await receiveGmailEmails({
-          watchedEmail: this.config.watchedEmail,
-          credentialId: this.config.credentialId,
-          workflowId: this.config.workflowId,
-          executionId: execution._id!.toString(),
-          userId: this.config.userId,
-        });
-
-        if (result?.success && result?.count && result.count > 0) {
-          // Update execution as completed
-          await Execution.findByIdAndUpdate(execution._id, {
-            status: "completed" as TaskStatus,
-            taskDone: 1,
-            outputPayload: result,
-          });
-          console.log(`Processed ${result.count} new emails`);
-        } else {
-          // Update execution as completed with no emails
-          await Execution.findByIdAndUpdate(execution._id, {
-            status: "completed" as TaskStatus,
-            taskDone: 1,
-            outputPayload: result,
-          });
-          console.log("No new emails found");
+            console.log(
+              `Processed email UID ${uid} for workflow: ${config.workflowId}`,
+            );
+          } catch (execError) {
+            console.error(`Error processing email UID ${uid}:`, execError);
+          }
         }
       } catch (error) {
-        console.error("Error in email checker:", error);
-        // Create failed execution if needed
-        try {
-          await Execution.create({
-            workflowId: this.config.workflowId,
-            userId: this.config.userId,
-            status: "failed" as TaskStatus,
-            totalTasks: 1,
-            taskDone: 0,
-            inputPayload: {
-              trigger: "email-checker",
-              error: error instanceof Error ? error.message : "Unknown error",
-            },
-            error: {
-              message: error instanceof Error ? error.message : "Unknown error",
-            },
-          });
-        } catch (dbError) {
-          console.error("Error creating failed execution:", dbError);
-        }
+        console.error("Error polling emails via IMAP:", error);
       }
     });
 
-    console.log(`Email checker started with cron: ${this.config.pollInterval}`);
-  }
+    // Store the cron
+    Worker.activeCrons.set(config.workflowId, task);
 
-  stop() {
-    if (this.cronJob) {
-      this.cronJob.stop();
-      this.cronJob = null;
-      console.log("Email checker stopped");
-    }
-  }
-
-  isRunning() {
-    return this.cronJob !== null;
+    return { success: true, started: true };
+  } catch (error) {
+    console.error("Error setting up email checker:", error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Unknown error",
+    };
   }
 }
 
-// Global registry for active checkers (in production, use a proper store)
-const activeCheckers = new Map<string, EmailChecker>();
+async function getEmails(imapConfig: any, folder: string, range: string) {
+  return new Promise((resolve, reject) => {
+    const imap = new Imap(imapConfig);
 
-export function startEmailChecker(config: EmailCheckerConfig) {
-  const key = `${config.workflowId}-${config.userId}`;
-  const existing = activeCheckers.get(key);
+    imap.once("ready", () => {
+      imap.openBox(folder, false, (err, mailbox) => {
+        if (err) {
+          reject(err);
+          return;
+        }
 
-  if (existing) {
-    existing.stop();
-  }
+        const total = mailbox.messages.total;
+        if (total === 0) {
+          resolve({});
+          return;
+        }
 
-  const checker = new EmailChecker(config);
-  checker.start();
-  activeCheckers.set(key, checker);
+        const rangeStart = total - parseInt(range.split(":")[1]) + 1;
+        const fetchRange =
+          range.split(":")[0] === "latest"
+            ? `${rangeStart < 0 ? 1 : rangeStart}:${total}`
+            : range;
 
-  return checker;
-}
+        const fetch = imap.seq.fetch(fetchRange, {
+          bodies: "TEXT",
+          struct: true,
+        });
 
-export function stopEmailChecker(workflowId: string, userId: string) {
-  const key = `${workflowId}-${userId}`;
-  const checker = activeCheckers.get(key);
+        const emails: any = {};
 
-  if (checker) {
-    checker.stop();
-    activeCheckers.delete(key);
-  }
-}
+        fetch.on("message", (msg, seqno) => {
+          let body = "";
+          msg.on("body", (stream) => {
+            stream.on("data", (chunk) => {
+              body += chunk.toString("utf8");
+            });
+          });
+          msg.once("end", () => {
+            emails[seqno] = body;
+          });
+        });
 
-export function getEmailCheckerStatus(workflowId: string, userId: string) {
-  const key = `${workflowId}-${userId}`;
-  const checker = activeCheckers.get(key);
-  return checker ? checker.isRunning() : false;
+        fetch.once("end", async () => {
+          imap.end();
+          const parsedEmails: any = {};
+          for (const [seqno, email] of Object.entries(emails)) {
+            parsedEmails[seqno] = await simpleParser(email as string);
+          }
+          resolve(parsedEmails);
+        });
+      });
+    });
+
+    imap.on("error", (err) => {
+      reject(err);
+    });
+
+    imap.connect();
+  });
 }

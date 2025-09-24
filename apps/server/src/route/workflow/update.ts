@@ -1,6 +1,8 @@
 import { Workflow } from "@repo/database";
 import type { Context } from "hono";
 import factory from "@/lib/factory";
+import { Worker } from "../../classes/worker";
+import { checkEmailsAndTrigger } from "../../nodes/email-checker/index";
 
 export const handleWorkflowUpdate = factory.createHandlers(
   async (c: Context) => {
@@ -41,6 +43,24 @@ export const handleWorkflowUpdate = factory.createHandlers(
       const workflow = await Workflow.findByIdAndUpdate(id, updateData, {
         new: true,
       });
+
+      // Manage cron for email-checker
+      Worker.stopCron(id); // Stop existing cron
+      if (workflow?.enabled) {
+        const nodes = workflow.nodes as Record<string, any>;
+        const emailCheckerNode = Object.values(nodes).find(
+          (node: any) => node.type === "email-checker",
+        );
+        if (emailCheckerNode) {
+          await checkEmailsAndTrigger({
+            pollInterval: emailCheckerNode.data.pollInterval || "*/5 * * * *",
+            email: emailCheckerNode.data.email,
+            appPassword: emailCheckerNode.data.appPassword,
+            workflowId: id,
+            userId: user.id,
+          });
+        }
+      }
 
       return c.json(workflow, 200);
     } catch (error) {
