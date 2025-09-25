@@ -1,3 +1,7 @@
+### Demo Video
+
+[![f8f Demo Video](https://img.youtube.com/vi/oBaFGeXilY4/0.jpg)](https://www.youtube.com/watch?v=oBaFGeXilY4)
+
 ## TODOs
 
 - [ ] get actuall credntials from APIs
