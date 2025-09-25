@@ -164,6 +164,13 @@ export class NodeRunner {
         }
 
         case "email-checker": {
+          console.log(`Executing email-checker node with data:`, {
+            pollInterval: processedData.pollInterval,
+            credentialId: processedData.credentialId,
+            workflowId: executionData?.inputPayload?.workflowId || "",
+            userId: executionData?.inputPayload?.userId || "",
+          });
+
           const checkResult = await addToMailWatch({
             pollInterval: processedData.pollInterval,
             credentialId: processedData.credentialId,
@@ -171,7 +178,10 @@ export class NodeRunner {
             userId: executionData?.inputPayload?.userId || "",
           });
 
+          console.log(`Email-checker result:`, checkResult);
+
           if (!checkResult.success) {
+            console.error(`Email-checker failed:`, checkResult.error);
             return { success: false, error: checkResult.error };
           }
 
@@ -183,14 +193,15 @@ export class NodeRunner {
 
         case "agent": {
           // Get email data from inputPayload (for email-checker triggered executions)
-          const emailData = executionData?.inputPayload?.body || {};
+          const emailData = executionData?.inputPayload?.emailData ||
+            executionData?.inputPayload?.body || {};
 
           // If no email data, skip processing
           if (!emailData.subject && !emailData.body) {
             console.log("No email data for agent, skipping AI generation");
             return {
               success: true,
-              output: { response: "" },
+              output: { response: "", emailData: null },
             };
           }
 
@@ -202,6 +213,7 @@ export class NodeRunner {
               workflowId: executionData?.inputPayload?.workflowId || "",
               executionId: executionData?.inputPayload?.executionId || "",
               userId: executionData?.inputPayload?.userId || "",
+              emailWatchId: executionData?.inputPayload?.emailWatchId || "",
             },
           );
 
@@ -211,38 +223,55 @@ export class NodeRunner {
 
           return {
             success: true,
-            output: { response: agentResult.response },
+            output: {
+              response: agentResult.response,
+              emailData: emailData, // Pass through email data for send-response node
+              originalMessage: emailData // Alias for backward compatibility
+            },
           };
         }
 
         case "send-response": {
           const previousOutputs = executionData?.nodeOutputs || {};
-          // For email-checker triggered executions, use inputPayload for email data
-          const gmailOutput =
-            executionData?.inputPayload?.body ||
-            Object.values(previousOutputs).find(
-              (out: any) => out.receivedMessages,
-            )?.receivedMessages?.[0];
-          const agentOutput = Object.values(previousOutputs).find(
-            (out: any) => out.response,
-          )?.response;
 
-          if (!gmailOutput || !agentOutput) {
+          // Get email data from multiple sources
+          let emailData = executionData?.inputPayload?.emailData ||
+            executionData?.inputPayload?.body;
+
+          // Also check agent node output for email data
+          const agentNodeOutput = Object.values(previousOutputs).find(
+            (out: any) => out.response && (out.emailData || out.originalMessage)
+          );
+
+          if (agentNodeOutput && (agentNodeOutput.emailData || agentNodeOutput.originalMessage)) {
+            emailData = agentNodeOutput.emailData || agentNodeOutput.originalMessage;
+          }
+
+          // Get AI response from agent node output
+          const agentResponse = agentNodeOutput?.response ||
+            Object.values(previousOutputs).find(
+              (out: any) => out.response
+            )?.response;
+
+          if (!emailData || !agentResponse) {
             return {
               success: false,
-              error: "Missing required data from previous nodes or input",
+              error: `Missing required data: ${!emailData ? 'email data' : ''} ${!agentResponse ? 'agent response' : ''}`,
             };
           }
 
+          console.log(`Sending response to email from: ${emailData.from}`);
+
           const sendResult = await sendAutomatedResponse(
-            agentOutput,
-            gmailOutput,
+            agentResponse,
+            emailData,
             {
               subject: processedData.subject,
               credentialId: processedData.credentialId,
               workflowId: executionData?.inputPayload?.workflowId || "",
               executionId: executionData?.inputPayload?.executionId || "",
               userId: executionData?.inputPayload?.userId || "",
+              emailWatchId: executionData?.inputPayload?.emailWatchId || "",
             },
           );
 

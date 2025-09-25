@@ -6,6 +6,22 @@ import {
   EmailWatchResponseList,
   Execution,
 } from "@repo/database";
+import { decrypt } from "../../lib/encryption";
+
+// Helper function to safely decrypt credentials (handles both encrypted and plain text)
+function safeDecrypt(value: string): string {
+  // Check if value is in encrypted format (iv:authTag:encrypted)
+  if (value.includes(':') && value.split(':').length === 3) {
+    try {
+      return decrypt(value);
+    } catch (error) {
+      console.warn(`Failed to decrypt value, using as plain text:`, error);
+      return value;
+    }
+  }
+  // Return as plain text if not in encrypted format
+  return value;
+}
 
 type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
 
@@ -15,6 +31,7 @@ export interface AgentConfig {
   workflowId: string;
   executionId: string;
   userId: string;
+  emailWatchId?: string;
 }
 
 export async function generateAIResponse(
@@ -30,10 +47,19 @@ export async function generateAIResponse(
     }
 
     const credentialData = credential.data as any;
-    const api_key = credentialData.api_key || credentialData.apiKey;
+    let api_key: string;
 
-    if (!api_key) {
-      throw new Error("OpenAI API key not found in credential");
+    try {
+      const keyValue = credentialData.api_key || credentialData.apiKey;
+      if (!keyValue) {
+        throw new Error("OpenAI API key not found in credential");
+      }
+
+      api_key = safeDecrypt(keyValue);
+      console.log(`🔓 Processed OpenAI API key successfully`);
+    } catch (decryptError) {
+      console.error(`❌ Failed to process OpenAI API key:`, decryptError);
+      throw new Error(`Failed to process API key: ${decryptError instanceof Error ? decryptError.message : 'Unknown error'}`);
     }
 
     // Initialize ChatOpenAI client with OpenRouter
@@ -83,17 +109,27 @@ export async function generateAIResponse(
     });
 
     // Find and update the EmailWatchResponseList entry
-    const emailEntry = await EmailWatchResponseList.findOne({
-      workflowId: config.workflowId,
-      executionId: config.executionId,
-      userId: config.userId,
-    });
+    let emailEntry;
+    if (config.emailWatchId) {
+      // Use direct ID lookup if available
+      emailEntry = await EmailWatchResponseList.findById(config.emailWatchId);
+    } else {
+      // Fall back to query-based lookup
+      emailEntry = await EmailWatchResponseList.findOne({
+        workflowId: config.workflowId,
+        executionId: config.executionId,
+        userId: config.userId,
+      });
+    }
 
     if (emailEntry) {
       await EmailWatchResponseList.findByIdAndUpdate(emailEntry._id, {
         response,
         status: "processed",
       });
+      console.log(`Updated EmailWatchResponseList ${emailEntry._id} with AI response`);
+    } else {
+      console.warn("Could not find EmailWatchResponseList entry to update with response");
     }
 
     // Update execution status if successful

@@ -15,20 +15,29 @@ export class Worker {
   }
 
   static async start(executionId: string, userId: string): Promise<void> {
+    console.log(`Worker.start called: executionId=${executionId}, userId=${userId}`);
+
     if (Worker.isUserBusy(userId)) {
+      console.log(`User ${userId} is busy, rejecting execution`);
       throw new Error("User already has an active workflow");
     }
 
     const execution = await Execution.findById(executionId);
     if (!execution) {
+      console.error(`Execution ${executionId} not found`);
       throw new Error("Execution not found");
     }
 
     const workflowId = execution.workflowId;
+    console.log(`Found execution for workflow ${workflowId}`);
+
     const workflow = await WorkflowModel.findById(workflowId);
     if (!workflow) {
+      console.error(`Workflow ${workflowId} not found`);
       throw new Error("Workflow not found");
     }
+
+    console.log(`Starting execution for workflow: ${workflow.title}`);
     Worker.activeWorkflows.set(userId, workflowId);
 
     try {
@@ -45,13 +54,18 @@ export class Worker {
       const workflowParams = workflowNode?.data?.parameters || {};
 
       // Merge workflow parameters into inputPayload
+      const originalPayload = execution.inputPayload as Record<string, any>;
       const inputPayload = {
-        ...(execution.inputPayload as Record<string, any>),
+        ...originalPayload,
         workflowId: execution.workflowId,
         executionId: execution.id,
         userId: execution.userId,
+        // Preserve emailWatchId if it exists
+        emailWatchId: originalPayload?.emailWatchId,
+        // Preserve emailData if it exists
+        emailData: originalPayload?.emailData,
         body: {
-          ...((execution.inputPayload as Record<string, any>)?.body || {}),
+          ...(originalPayload?.body || {}),
           ...workflowParams, // Workflow parameters take precedence
         },
       };
@@ -69,18 +83,25 @@ export class Worker {
         (node: any) => node.type === "email-checker",
       );
 
+      console.log(`Workflow execution context: hasEmailData=${hasEmailData}, hasEmailChecker=${hasEmailChecker}`);
+      console.log(`Total sorted nodes: ${sortedNodes.length}`, sortedNodes.map(n => ({ id: n.id, type: n.type })));
+
       let executableNodes;
       if (hasEmailChecker && !hasEmailData) {
         // Manual execution with email-checker: only run email-checker
         executableNodes = sortedNodes.filter(
           (node) => node.type === "email-checker",
         );
+        console.log(`Manual execution mode: running only email-checker nodes`);
       } else {
         // Normal execution or background email processing
         executableNodes = sortedNodes.filter(
           (node) => node.type !== "workflow",
         );
+        console.log(`Background/email processing mode: running all non-workflow nodes`);
       }
+
+      console.log(`Executable nodes: ${executableNodes.length}`, executableNodes.map(n => ({ id: n.id, type: n.type })));
 
       // Update total tasks
       await Execution.findByIdAndUpdate(executionId, {
@@ -88,10 +109,13 @@ export class Worker {
       });
 
       for (const node of executableNodes) {
+        console.log(`Executing node: ${node.id} (${node.type})`);
         const result = await NodeRunner.execute(node, executionContext);
+        console.log(`Node ${node.id} result:`, { success: result.success, error: result.error });
 
         if (!result.success) {
           // Stop execution on failure
+          console.error(`Node ${node.id} failed, stopping execution:`, result.error);
           await Execution.findByIdAndUpdate(executionId, {
             status: "failed" as TaskStatus,
             error: { message: result.error },

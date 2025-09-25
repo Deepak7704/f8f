@@ -44,6 +44,7 @@ export const handleExecutionCreate = factory.createHandlers(
       }
 
       // Start worker asynchronously
+      console.log(`Starting worker for execution ${result._id} for user ${user.id}`);
       Worker.start(result._id!.toString(), user.id).catch((error) => {
         console.error("Worker error:", error);
       });

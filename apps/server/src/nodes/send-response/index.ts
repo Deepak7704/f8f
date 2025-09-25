@@ -1,8 +1,24 @@
 import { Credential, EmailWatchResponseList, Execution } from "@repo/database";
+import { decrypt } from "../../lib/encryption";
 
 type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
 
 import nodemailer from "nodemailer";
+
+// Helper function to safely decrypt credentials (handles both encrypted and plain text)
+function safeDecrypt(value: string): string {
+  // Check if value is in encrypted format (iv:authTag:encrypted)
+  if (value.includes(':') && value.split(':').length === 3) {
+    try {
+      return decrypt(value);
+    } catch (error) {
+      console.warn(`Failed to decrypt value, using as plain text:`, error);
+      return value;
+    }
+  }
+  // Return as plain text if not in encrypted format
+  return value;
+}
 
 export interface SendResponseConfig {
   subject: string;
@@ -10,6 +26,7 @@ export interface SendResponseConfig {
   workflowId: string;
   executionId: string;
   userId: string;
+  emailWatchId?: string;
 }
 
 export async function sendAutomatedResponse(
@@ -38,9 +55,18 @@ export async function sendAutomatedResponse(
       );
     }
 
-    const email = credentialData.email || credential.title;
-    const appPassword =
-      credentialData.app_password || credentialData.appPassword;
+    // Safely process the credentials (handles both encrypted and plain text)
+    let email: string;
+    let appPassword: string;
+
+    try {
+      email = safeDecrypt(credentialData.email) || credential.title;
+      appPassword = safeDecrypt(credentialData.app_password || credentialData.appPassword);
+      console.log(`🔓 Processed send-response credentials for ${email}`);
+    } catch (decryptError) {
+      console.error(`❌ Failed to process send-response credentials:`, decryptError);
+      throw new Error(`Failed to process credentials: ${decryptError instanceof Error ? decryptError.message : 'Unknown error'}`);
+    }
 
     if (!email || !appPassword) {
       throw new Error(
@@ -53,11 +79,16 @@ export async function sendAutomatedResponse(
       console.log("No sender email address available, skipping send");
 
       // Update EmailWatchResponseList status if exists
-      const emailEntry = await EmailWatchResponseList.findOne({
-        workflowId: config.workflowId,
-        executionId: config.executionId,
-        userId: config.userId,
-      });
+      let emailEntry;
+      if (config.emailWatchId) {
+        emailEntry = await EmailWatchResponseList.findById(config.emailWatchId);
+      } else {
+        emailEntry = await EmailWatchResponseList.findOne({
+          workflowId: config.workflowId,
+          executionId: config.executionId,
+          userId: config.userId,
+        });
+      }
 
       if (emailEntry) {
         await EmailWatchResponseList.findByIdAndUpdate(emailEntry._id, {
@@ -103,16 +134,26 @@ export async function sendAutomatedResponse(
     await transporter.sendMail(mailOptions);
 
     // Update EmailWatchResponseList status
-    const emailEntry = await EmailWatchResponseList.findOne({
-      workflowId: config.workflowId,
-      executionId: config.executionId,
-      userId: config.userId,
-    });
+    let emailEntry;
+    if (config.emailWatchId) {
+      // Use direct ID lookup if available
+      emailEntry = await EmailWatchResponseList.findById(config.emailWatchId);
+    } else {
+      // Fall back to query-based lookup
+      emailEntry = await EmailWatchResponseList.findOne({
+        workflowId: config.workflowId,
+        executionId: config.executionId,
+        userId: config.userId,
+      });
+    }
 
     if (emailEntry) {
       await EmailWatchResponseList.findByIdAndUpdate(emailEntry._id, {
         status: "sent",
       });
+      console.log(`Updated EmailWatchResponseList ${emailEntry._id} status to sent`);
+    } else {
+      console.warn("Could not find EmailWatchResponseList entry to update status");
     }
 
     // Update execution status if successful
