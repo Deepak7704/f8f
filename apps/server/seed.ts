@@ -53,7 +53,6 @@ async function seed() {
     { name: "webhook", description: "Webhook trigger", parameters: {} },
     { name: "workflow", description: "Workflow trigger", parameters: {} },
   ]);
-
 }
 
 seed().catch(console.error);

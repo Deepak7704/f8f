@@ -86,10 +86,14 @@ export async function sendAutomatedResponse(
     });
 
     // Prepare the email
+    const subject = config.subject.replace(
+      "{subject}",
+      originalMessage.subject || "",
+    );
     const mailOptions = {
       from: email,
       to: originalMessage.from,
-      subject: config.subject,
+      subject,
       text: response,
       inReplyTo: originalMessage.messageId,
       references: originalMessage.messageId,

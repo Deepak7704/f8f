@@ -140,7 +140,7 @@ export function SendResponseDialog({
                   </SelectContent>
                 </Select>
                 {gmailCredentials.length === 0 && (
-                  <p className="text-muted-foreground text-sm mt-2">
+                  <p className="mt-2 text-muted-foreground text-sm">
                     No Gmail credentials available. Please add one in the
                     Credentials page.
                   </p>

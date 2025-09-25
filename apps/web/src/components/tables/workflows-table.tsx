@@ -3,9 +3,8 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { DataTable } from "@/components/ui/data-table";
-import { useWorkflowsQuery } from "@/hooks/query/workflows";
-
 import type { Workflow } from "@/hooks/query/workflows";
+import { useWorkflowsQuery } from "@/hooks/query/workflows";
 
 const columns: ColumnDef<Workflow>[] = [
   {

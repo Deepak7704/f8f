@@ -1,4 +1,5 @@
 import { Credential } from "@repo/database";
+import { getEmails } from "../../lib/email-monitor";
 import { mailWatch } from "../../lib/mail-watch";
 
 interface CheckEmailsConfig {
@@ -13,15 +14,6 @@ export async function addToMailWatch(
   config: CheckEmailsConfig,
 ): Promise<{ success: boolean; error?: string; added?: boolean }> {
   try {
-    // Check if already in mailWatch
-    const existing = mailWatch.find(
-      (item) =>
-        item.workflowId === config.workflowId && item.userId === config.userId,
-    );
-    if (existing) {
-      return { success: true, added: false };
-    }
-
     // Get Gmail credential
     const credential = await Credential.findById(config.credentialId);
 
@@ -29,16 +21,21 @@ export async function addToMailWatch(
       throw new Error("Gmail credential not found");
     }
 
-    const credentialData = credential.data as any;
+    const credentialData = credential.data as {
+      email: string;
+      appPassword: string;
+    };
 
     // Check if this is an app password credential (for IMAP)
-    if (
-      credentialData.auth_type === "app_password" ||
-      credentialData.appPassword
-    ) {
-      const appPassword =
-        credentialData.app_password || credentialData.appPassword;
-      const email = credentialData.email || credential.title;
+    if (credentialData.appPassword) {
+      const appPassword = credentialData.appPassword;
+      const email = credentialData.email;
+
+      // Check if already in mailWatch
+      const key = `${config.userId}-${email}`;
+      if (mailWatch.has(key)) {
+        return { success: true, added: false };
+      }
 
       if (!appPassword || !email) {
         throw new Error(
@@ -53,8 +50,30 @@ export async function addToMailWatch(
         );
       }
 
+      const imapConfig = {
+        user: email,
+        password: appPassword,
+        host: "imap.gmail.com",
+        port: 993,
+        tls: true,
+      };
+
+      // Test IMAP connection before adding
+      try {
+        console.log(`Testing IMAP connection for ${email}`);
+        const testEmails = await getEmails(imapConfig);
+        console.log(
+          `IMAP test successful for ${email}, found ${Object.keys(testEmails as any).length} recent emails`,
+        );
+      } catch (testError) {
+        console.error(`IMAP test failed for ${email}:`, testError);
+        throw new Error(
+          `IMAP connection test failed: ${testError instanceof Error ? testError.message : "Unknown error"}`,
+        );
+      }
+
       // Add to mailWatch
-      mailWatch.push({
+      mailWatch.set(key, {
         email,
         appPassword,
         workflowId: config.workflowId,
@@ -63,12 +82,11 @@ export async function addToMailWatch(
       });
 
       return { success: true, added: true };
-    } else {
-      // OAuth-based credential (not supported for IMAP)
-      throw new Error(
-        "OAuth credentials are not supported for IMAP email checking. Please use app password credentials instead.",
-      );
     }
+    // OAuth-based credential (not supported for IMAP)
+    throw new Error(
+      "OAuth credentials are not supported for IMAP email checking. Please use app password credentials instead.",
+    );
   } catch (error) {
     console.error("Error adding to mail watch:", error);
     return {

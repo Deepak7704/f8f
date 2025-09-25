@@ -1,9 +1,8 @@
-import { Execution } from "@repo/database";
-import { NodeRunner } from "../node";
-import { Workflow } from "../workflow";
-import { type ScheduledTask } from "node-cron";
-import { Workflow as WorkflowModel } from "@repo/database";
+import { Execution, Workflow as WorkflowModel } from "@repo/database";
+import type { ScheduledTask } from "node-cron";
 import { addToMailWatch } from "../../nodes/email-checker/index";
+import { NodeRunner } from "../node";
+import { Workflow, Workflow as WorkflowClass } from "../workflow";
 
 type TaskStatus = "pending" | "in_progress" | "completed" | "failed";
 
@@ -26,6 +25,10 @@ export class Worker {
     }
 
     const workflowId = execution.workflowId;
+    const workflow = await WorkflowModel.findById(workflowId);
+    if (!workflow) {
+      throw new Error("Workflow not found");
+    }
     Worker.activeWorkflows.set(userId, workflowId);
 
     try {
@@ -35,7 +38,7 @@ export class Worker {
       });
 
       // Get sorted nodes
-      const sortedNodes = await Workflow.getSortedNodes(workflowId);
+      const sortedNodes = await WorkflowClass.getSortedNodes(workflowId);
 
       // Get workflow parameters from the workflow node
       const workflowNode = sortedNodes.find((node) => node.type === "workflow");
@@ -60,10 +63,24 @@ export class Worker {
         nodeOutputs,
       };
 
-      // Filter out workflow and trigger nodes from execution
-      const executableNodes = sortedNodes.filter(
-        (node) => node.type !== "workflow" && node.type !== "email-checker",
+      // Filter nodes based on execution type
+      const hasEmailData = !!execution.inputPayload?.body;
+      const hasEmailChecker = Object.values(workflow.nodes || {}).some(
+        (node: any) => node.type === "email-checker",
       );
+
+      let executableNodes;
+      if (hasEmailChecker && !hasEmailData) {
+        // Manual execution with email-checker: only run email-checker
+        executableNodes = sortedNodes.filter(
+          (node) => node.type === "email-checker",
+        );
+      } else {
+        // Normal execution or background email processing
+        executableNodes = sortedNodes.filter(
+          (node) => node.type !== "workflow",
+        );
+      }
 
       // Update total tasks
       await Execution.findByIdAndUpdate(executionId, {
@@ -92,10 +109,20 @@ export class Worker {
         });
       }
 
-      // If all succeeded, mark completed
-      await Execution.findByIdAndUpdate(executionId, {
-        status: "completed" as TaskStatus,
-      });
+      // If all succeeded, mark completed unless it's an email-checker workflow
+      const hasEmailCheckerNode = Object.values(workflow.nodes || {}).some(
+        (node: any) => node.type === "email-checker",
+      );
+      if (hasEmailCheckerNode) {
+        // Keep email-checker workflows running for background processing
+        await Execution.findByIdAndUpdate(executionId, {
+          status: "in_progress" as TaskStatus,
+        });
+      } else {
+        await Execution.findByIdAndUpdate(executionId, {
+          status: "completed" as TaskStatus,
+        });
+      }
     } catch (error) {
       // Handle cycle or other errors
       await Execution.findByIdAndUpdate(executionId, {

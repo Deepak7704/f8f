@@ -1,8 +1,8 @@
 import { generateAIResponse } from "../../nodes/agent/index";
 import { sendEmail } from "../../nodes/email";
+import { addToMailWatch } from "../../nodes/email-checker/index";
 import { sendAutomatedResponse } from "../../nodes/send-response/index";
 import { sendTelegramMessage } from "../../nodes/telegram";
-import { addToMailWatch } from "../../nodes/email-checker/index";
 
 export class NodeRunner {
   static replaceParameters(

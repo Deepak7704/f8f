@@ -1,15 +1,18 @@
-import * as cron from "node-cron";
 import { EmailWatchResponseList, Execution } from "@repo/database";
+import * as cron from "node-cron";
 import { Worker } from "../classes/worker";
 
 export function startWorkflowProcessor() {
+  console.log("Starting workflow processor cron job");
   // Run every minute
   const task = cron.schedule("* * * * *", async () => {
+    console.log("Checking for pending email responses to process");
     try {
       // Fetch pending email watch responses
       const pendingItems = await EmailWatchResponseList.find({
         status: "pending",
       });
+      console.log(`Found ${pendingItems.length} pending email responses`);
 
       for (const item of pendingItems) {
         try {
@@ -28,6 +31,9 @@ export function startWorkflowProcessor() {
           });
 
           // Start the execution
+          console.log(
+            `Starting execution ${execution._id} for email from ${item.emailFrom}`,
+          );
           await Worker.start(execution._id.toString(), item.userId);
         } catch (execError) {
           console.error(

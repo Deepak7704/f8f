@@ -2,13 +2,12 @@ import "dotenv/config";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
-import { auth } from "./lib/auth";
-import { handleWebhookExecute } from "./route/workflow/webhook-execute";
-import { appRouter } from "./routers";
 import { Worker } from "./classes/worker";
+import { auth } from "./lib/auth";
 import { startEmailMonitor } from "./lib/email-monitor";
 import { startWorkflowProcessor } from "./lib/workflow-processor";
-import "@repo/database";
+import { handleWebhookExecute } from "./route/workflow/webhook-execute";
+import { appRouter } from "./routers";
 
 interface User {
   id: string;
