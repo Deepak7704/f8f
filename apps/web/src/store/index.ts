@@ -1,4 +1,6 @@
 import type { Edge, Node } from "@xyflow/react";
+
+import type { Edge as EdgeType, Node as NodeType } from "@repo/types/workflow/graph";
 import { create } from "zustand";
 
 interface AppState {
@@ -12,8 +14,8 @@ export const useAppStore = create<AppState>((set) => ({
 }));
 
 interface WorkflowState {
-  nodes: Node[];
-  edges: Edge[];
+  nodes: NodeType[];
+  edges: EdgeType[];
   workflowParameters: Record<string, any>;
   webhookParameters: {
     queryParameters: Record<string, { type: string; description?: string }>;
@@ -21,9 +23,9 @@ interface WorkflowState {
   };
   nodeOutputs: Record<string, Record<string, any>>;
   workflowName: string;
-  setNodes: (nodes: Node[]) => void;
-  setEdges: (edges: Edge[]) => void;
-  addNode: (type: string) => void;
+  setNodes: (nodes: NodeType[]) => void;
+  setEdges: (edges: EdgeType[]) => void;
+  addNode: (type: NodeType['type']) => void;
   updateNodeData: (nodeId: string, newData: Record<string, any>) => void;
   setWorkflowParameters: (params: Record<string, any>) => void;
   setWebhookParameters: (params: {
@@ -32,6 +34,8 @@ interface WorkflowState {
   }) => void;
   setNodeOutputs: (outputs: Record<string, Record<string, any>>) => void;
   setWorkflowName: (name: string) => void;
+  validateEdge: (edge: EdgeType) => string | null;
+  addEdge: (edge: EdgeType) => void;
 }
 
 export const useWorkflowStore = create<WorkflowState>((set, get) => ({
@@ -50,7 +54,41 @@ export const useWorkflowStore = create<WorkflowState>((set, get) => ({
   setWebhookParameters: (params) => set({ webhookParameters: params }),
   setNodeOutputs: (outputs) => set({ nodeOutputs: outputs }),
   setWorkflowName: (name) => set({ workflowName: name }),
-  addNode: (type) => {
+  validateEdge: (edge) => {
+    const { nodes } = get();
+    const sourceNode = nodes.find((node) => node.id === edge.source);
+    const targetNode = nodes.find((node) => node.id === edge.target);
+
+    if (!sourceNode || !targetNode) {
+      return "Source or target node not found.";
+    }
+
+    // Example validation: Prevent connecting a node to itself
+    if (sourceNode.id === targetNode.id) {
+      return "Cannot connect a node to itself.";
+    }
+
+    // Add more complex validation logic here based on node types
+    if (sourceNode.type === "workflow" && targetNode.type !== "agent") {
+      return "Workflow nodes can only connect to agent nodes.";
+    }
+
+    return null; // Edge is valid
+  },
+  addEdge: (edge) => {
+    const { edges, validateEdge, setEdges } = get();
+    const validationError = validateEdge(edge);
+
+    if (validationError) {
+      console.error("Edge validation error:", validationError);
+      // You might want to display this error to the user in a more friendly way
+      alert(validationError);
+      return;
+    }
+
+    setEdges([...edges, edge]);
+  },
+  addNode: (type: any) => {
     const { nodes } = get();
 
     // Prevent adding multiple workflow nodes
